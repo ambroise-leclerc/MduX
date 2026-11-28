@@ -88,14 +88,16 @@ if(MDUX_CACHE_KIND MATCHES "^(ccache|cppmcache)$" AND NOT CACHE_OPTION STREQUAL 
         "${CACHE_OPTION} executable.")
 endif()
 # cppmcache 0.1.0 can serve an object compiled against a header that one created earlier in the
-# include search order should have replaced (ambroise-leclerc/cppmcache#24). ccache below 4.8 still
-# has a safe degraded mode, module consumers compiled directly; cppmcache is the launcher for every
-# compilation and has none, so an older one is refused rather than used.
-if(MDUX_CACHE_KIND STREQUAL "cppmcache" AND mdux_cache_version VERSION_LESS "0.1.1")
+# include search order should have replaced (ambroise-leclerc/cppmcache#24), and 0.1.2 and earlier
+# one compiled while a header that a __has_include test looks for was absent, after it appears
+# (ambroise-leclerc/cppmcache#33). ccache below 4.8 still has a safe degraded mode, module consumers
+# compiled directly; cppmcache is the launcher for every compilation and has none, so an older one
+# is refused rather than used.
+if(MDUX_CACHE_KIND STREQUAL "cppmcache" AND mdux_cache_version VERSION_LESS "0.1.3")
     message(FATAL_ERROR
-        "cppmcache ${mdux_cache_version} at '${MDUX_CACHE_BINARY}' is too old: 0.1.1 or later is "
-        "required, because 0.1.0 can serve an object compiled against the wrong header "
-        "(ambroise-leclerc/cppmcache#24).")
+        "cppmcache ${mdux_cache_version} at '${MDUX_CACHE_BINARY}' is too old: 0.1.3 or later is "
+        "required, because earlier versions can serve an object compiled against the wrong header "
+        "(ambroise-leclerc/cppmcache#24, ambroise-leclerc/cppmcache#33).")
 endif()
 
 # cppmcache (https://github.com/ambroise-leclerc/cppmcache) is the one cache here that models

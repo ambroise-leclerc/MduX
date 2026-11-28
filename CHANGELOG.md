@@ -27,7 +27,7 @@ because the history is unavailable.
 
 ### Compiler cache: named-module compilations are cached in CI (#392)
 
-- **CI builds go through [cppmcache](https://github.com/ambroise-leclerc/cppmcache) 0.1.2 on all four
+- **CI builds go through [cppmcache](https://github.com/ambroise-leclerc/cppmcache) 0.1.3 on all four
   toolchains**, in place of ccache. ccache could only be trusted with Clang module consumers (#280,
   #386): module interfaces always compiled directly, and on GCC and MSVC every named-module
   compilation bypassed the cache. cppmcache keys a consumer on the content of the BMIs it imports and
@@ -73,7 +73,7 @@ because the history is unavailable.
   it failed however the cache behaved; now that cppmcache registers it on every compiler, that
   would have reached any build using that generator.
 - **Losing the cache can no longer pass silently.** `-DCACHE_OPTION=cppmcache` fails the configure
-  step when cppmcache is missing, not recognised or older than 0.1.1, or when `CACHE_BINARY`
+  step when cppmcache is missing, not recognised or older than 0.1.3, or when `CACHE_BINARY`
   reports ccache or cppmcache while `CACHE_OPTION` names the other, instead of warning and falling
   back, and
   `build.cache.namedModuleIntegrity` is a named step with `--no-tests=error` on all four toolchains,
@@ -84,9 +84,12 @@ because the history is unavailable.
 - **A header that `__has_include` looked for and did not find must reach its includer when it
   appears.** cppmcache 0.1.2 records only the files a compilation read, so such a header, absent
   when the object was cached, was not detected when a pull request created it: the object kept its
-  fallback. The integrity test's fresh-build case now creates one, and fails with 0.1.2. The fix is
-  in cppmcache (ambroise-leclerc/cppmcache#33); this check stays red until a release that contains
-  it is pinned here.
+  fallback. The integrity test's fresh-build case now creates one, and fails with 0.1.2. 0.1.3
+  (ambroise-leclerc/cppmcache#33) watches every place a tested name could resolve, and refuses to
+  cache a compilation whose tests it cannot follow: a macro operand, the operator renamed or built by
+  token pasting, trigraphs, or an option forwarded with `-Xpreprocessor`. It also moves the cache
+  format to 7, so caches saved by 0.1.2 are not read. 0.1.3 is pinned, and `-DCACHE_OPTION=cppmcache`
+  refuses anything older.
 - cppmcache is recorded in `docs/governance/soup-register.toml` as a build tool.
 
 ### Toolchain, CI and dependency versions (#382)

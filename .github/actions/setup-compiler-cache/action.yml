@@ -30,13 +30,13 @@ runs:
     # own actions/cache step is off, because saving and restoring follow this repository's policy.
     # A change of version is a change of the commit, the version and these three digests.
     - name: Install cppmcache
-      uses: ambroise-leclerc/cppmcache@afa2235828b356a00bd15f743affce3f17ad4868 # v0.1.2
+      uses: ambroise-leclerc/cppmcache@0138ea88fb5ab32fc9d0bfc4d4804592bc7463cb # v0.1.3
       with:
-        version: 0.1.2
+        version: 0.1.3
         sha256sums: |
-          e0fc0f6405ed96d58d34fd84c3274bedb1167428d04af49950b60687616720e6  cppmcache-0.1.2-linux-x86_64.tar.gz
-          a25826d1666f3496287716c9f617598d31f240abdc759a87748c6a95a109dffb  cppmcache-0.1.2-macos-arm64.tar.gz
-          0e37e7548700ec9d21a167a2d5405b7945e8dc0a58645e2b4230451c0d0b36e5  cppmcache-0.1.2-windows-x86_64.zip
+          daab65d76ca552546eebd6c1b9bedea10ec5cbd2fa564456bc098516ee13b9c6  cppmcache-0.1.3-linux-x86_64.tar.gz
+          b27c4aefa47e602fca3c917f86975b10ec919bb43af73fd4c8f8904261006996  cppmcache-0.1.3-macos-arm64.tar.gz
+          5bb32c4d0789cf1c27f1a66dc61acd739631de72ff20bae7e6aaf33837872bdb  cppmcache-0.1.3-windows-x86_64.zip
         cache: "false"
 
     # Pull requests restore the newest cache develop saved and never save their own, so one branch

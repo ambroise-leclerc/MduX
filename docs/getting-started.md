@@ -138,7 +138,7 @@ launcher directly, without the triage described above, and module interfaces and
 cached on GCC, Clang and MSVC. A command it does not understand is passed to the compiler unchanged.
 Unlike the other caches, it is never the default, so a cppmcache that is missing or does not
 report a cppmcache version fails the configure step rather than being skipped with a warning. So
-does a cppmcache older than 0.1.1, and a `CACHE_BINARY` that reports ccache or cppmcache when
+does a cppmcache older than 0.1.3, and a `CACHE_BINARY` that reports ccache or cppmcache when
 `CACHE_OPTION` names the other: the option, the launcher and the registered tests always describe
 the same cache.
 

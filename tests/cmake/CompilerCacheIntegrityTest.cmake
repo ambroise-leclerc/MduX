@@ -300,7 +300,8 @@ message(STATUS
 # With it, the case a test for a header gives: Optional.cpp was cached while <fixture/optional.h> was
 # absent, so its compilation read no file of that name, and the pull request creates one. Nothing
 # recorded changes there either; the header has to be found from the name the test was given. With
-# cppmcache 0.1.2, which recorded only the files a compilation read, the probe still prints 1.
+# cppmcache 0.1.2, which recorded only the files a compilation read, the probe still prints 1; 0.1.3
+# watches the places a tested name could resolve (ambroise-leclerc/cppmcache#33).
 if(CACHE_KIND STREQUAL "cppmcache")
     assert_probe("1" "${fixture_build}" shadowprobe)
     assert_probe("1" "${fixture_build}" optionalprobe)
