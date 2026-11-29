@@ -16,8 +16,21 @@ DECISION = "".join(f"### {identifier} {title}\n\ntext\n\n" for identifier, title
     ("AC-01", "Contract"), ("AC-02", "Grammar"), ("AC-03", "Cost"), ("AC-04", "Draw"), ("AC-05", "Binding")
 ))
 GRAMMAR = {
-    "components": [{"name": "Label", "fields": [{"name": "repeat"}, {"name": "format"}]}],
-    "namedValues": {"format": ["Compact"]},
+    "components": [
+        {
+            "name": "Label",
+            "fields": [
+                {"name": "repeat", "domain": "Number"},
+                {"name": "style", "domain": "StyleName"},
+                {"name": "format", "domain": "Number"},
+            ],
+        }
+    ],
+    "fieldDomains": [
+        {"name": "Number", "form": "a positive integer"},
+        {"name": "StyleName", "form": "a member of namedValues.label_style"},
+    ],
+    "namedValues": {"label_style": ["Compact"], "format": ["Compact"]},
     "diagnostics": [{"code": "MDUX-X001"}],
 }
 BASE = {
@@ -377,7 +390,7 @@ class CheckComponentInventoryTests(unittest.TestCase):
 
     def test_accepts_local_field_member_and_diagnostic_entries(self) -> None:
         """Accept a field, a closed-set member and a local diagnostic labelled in all three places."""
-        for entry in ("Label.repeat", "Label.format=Compact", "MDUX-X001"):
+        for entry in ("Label.repeat", "Label.style=Compact", "MDUX-X001"):
             manifest, register = self.labelled_entry(entry)
             document = self.mutated(self.with_local_entry(entry))
             self.assertEqual(self.findings_for(document, manifest=manifest, register=register), [], entry)
@@ -427,7 +440,8 @@ class CheckComponentInventoryTests(unittest.TestCase):
 
     def test_rejects_a_local_entry_the_compiler_does_not_accept(self) -> None:
         """Refuse a label for a field, member or diagnostic absent from the published grammar."""
-        for entry in ("Label.colour", "Label.format=Wide", "MDUX-X002"):
+        # `Label.format=Compact` names a set by the field's own name; the field's domain is no set.
+        for entry in ("Label.colour", "Label.style=Wide", "Label.format=Compact", "MDUX-X002"):
             manifest, register = self.labelled_entry(entry)
             self.assert_one_finding(
                 self.mutated(self.with_local_entry(entry)), f"{entry} is not accepted by the compiler",

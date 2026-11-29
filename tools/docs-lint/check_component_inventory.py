@@ -58,6 +58,7 @@ REGISTER = "docs/parity/requirements.md"
 REGISTER_HEADING = "## Local dictionary extensions"
 # Component, draft record, upstream state, introducing child (ADR-027 D3).
 REGISTER_COLUMNS = 4
+NAMED_VALUE_DOMAIN = "a member of namedValues."
 MARKDOWN_LINK = re.compile(r"\[(?P<text>[^\]]+)\]\([^)]*\)")
 
 COMPONENT_STATUSES = frozenset({"admitted", "provisional", "proposed", "declined"})
@@ -152,9 +153,18 @@ def grammar_accepts(grammar: dict, form: re.Match) -> bool:
     if form["diagnostic"]:
         return any(item.get("code") == form["diagnostic"] for item in grammar.get("diagnostics", []))
     component = next((item for item in grammar.get("components", []) if item.get("name") == form["component"]), None)
-    if component is None or not any(field.get("name") == form["field"] for field in component.get("fields", [])):
+    field = next((item for item in (component or {}).get("fields", []) if item.get("name") == form["field"]), None)
+    if field is None:
         return False
-    return form["member"] is None or form["member"] in grammar.get("namedValues", {}).get(form["field"], [])
+    if form["member"] is None:
+        return True
+    # A field reaches its closed set through its domain, never through its own name: the published
+    # form of such a domain is "a member of namedValues.<set>", as medui_tools_spec reads it too.
+    domain = next((item for item in grammar.get("fieldDomains", []) if item.get("name") == field.get("domain")), {})
+    form_text = domain.get("form", "")
+    if not isinstance(form_text, str) or not form_text.startswith(NAMED_VALUE_DOMAIN):
+        return False
+    return form["member"] in grammar.get("namedValues", {}).get(form_text.removeprefix(NAMED_VALUE_DOMAIN), [])
 
 
 def check_contracts(
