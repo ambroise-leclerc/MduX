@@ -618,7 +618,8 @@ Host tools are not exported. They are build-time only.
 
 ## Regulatory material
 
-`docs/iec62304/`, `docs/iso13485/`, `docs/iso14971/`, `docs/iec62366/` and `docs/iec81001/` are
+`docs/iec62304/`, `docs/iso13485/`, `docs/iso14971/`, `docs/iec62366/`, `docs/iec81001/` and
+`docs/iec60601-1-8/` are
 clause-structured reference modules with a generated per-clause index and JSON Schemas, linted in
 CI by `tools/docs-lint/`.
 

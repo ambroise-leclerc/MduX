@@ -190,7 +190,8 @@ no Vulkan commands. `mdux.draw` plus `mdux.render.vulkan` replaced it.
 
 ## Regulatory material, and what it is for
 
-`docs/iec62304/`, `docs/iso13485/`, `docs/iso14971/`, `docs/iec62366/` and `docs/iec81001/` are
+`docs/iec62304/`, `docs/iso13485/`, `docs/iso14971/`, `docs/iec62366/`, `docs/iec81001/` and
+`docs/iec60601-1-8/` are
 clause-structured reference modules with per-clause indexes and JSON Schemas, linted in CI. They
 state, per clause, either the concrete mechanism this repository provides or that none exists — the
 second answer appears often, and deliberately.

@@ -170,10 +170,13 @@ in `include/` or `src/`.
   discovery helpers, etc.), included from the root `CMakeLists.txt`.
 - `docs/adr/` — Architecture Decision Records (see § "Verified architecture summary" above for how
   their status matters).
-- `docs/iec62304/`, `docs/iso13485/`, `docs/iso14971/`, `docs/iec62366/`, `docs/iec81001/` — the
-  regulatory corpus, one directory per standard: clause-range modules, a generated per-clause
-  `AI-Reference.md`/`.json` index, and `schemas/*.json` field-aligned with the governance types.
-  `tools/docs-lint/` checks all of it in CI.
+- `docs/iec62304/`, `docs/iso13485/`, `docs/iso14971/`, `docs/iec62366/`, `docs/iec81001/`,
+  `docs/iec60601-1-8/` — the regulatory corpus, one directory per standard: clause-range modules, a
+  generated per-clause `AI-Reference.md`/`.json` index, and `schemas/*.json` field-aligned with the
+  governance types. `tools/docs-lint/` checks all of it in CI. `docs/iec60601-1-8/` (alarm systems,
+  issue #389) is the design input for epic #388's alarm components; it has no `schemas/` yet, its
+  clause structure is not yet verified against an authorized copy, and no alarm mechanism exists in
+  the tree — every pointer in it reads "planned under #388" or "not provided".
 - `docs/regulatory-compliance.md` — the scope limits this project claims, and the ones it does not.
 - `docs/governance/` — the citation convention, the shared `Justification` schema, the SOUP
   register, and `superseded-documents.md`, which records every point-in-time document that was
@@ -449,7 +452,7 @@ is one of the things that would have caught that earlier.
 | [`mdux-clang-tidy`](.agents/skills/mdux-clang-tidy/SKILL.md) | Running clang-tidy, interpreting its findings, or remediating static-analysis warnings. | Compilation-database selection, focused analysis, reporting, and the limits of clang-tidy on C++ module interfaces. |
 | [`mdux-cpp23-vulkan-development`](.agents/skills/mdux-cpp23-vulkan-development/SKILL.md) | Changing module interfaces/implementations, Vulkan or Vulkan SC integration, rendering resources, examples, or public APIs. | Module file placement and CMake registration, import/export conventions, the Vulkan/Vulkan SC resource-ownership model, windowing policy, required test/doc updates. |
 | [`mdux-regulated-change`](.agents/skills/mdux-regulated-change/SKILL.md) | A change can affect safety behavior, risk controls, compliance metadata, traceability, auditability, lifecycle documents, or claims about medical-device standards. | Impact classification, affected-artifact identification, proportionate documentation updates, traceability, review/escalation triggers, evidence-vs-intent-vs-certification distinctions. |
-| [`regulatory-citations`](.agents/skills/regulatory-citations/SKILL.md) | Writing or reviewing anything that claims alignment with IEC 62304, ISO 13485, ISO 14971, IEC 62366-1, or IEC 81001-5-1. | Citation-key format, the `Justification` object, the prohibition on reproducing normative text. **Target convention** — see § 2's parity-programme note. |
+| [`regulatory-citations`](.agents/skills/regulatory-citations/SKILL.md) | Writing or reviewing anything that claims alignment with IEC 62304, ISO 13485, ISO 14971, IEC 62366-1, IEC 81001-5-1, or IEC 60601-1-8. | Citation-key format, the `Justification` object, the prohibition on reproducing normative text. **Target convention** — see § 2's parity-programme note. |
 | [`evidence-pipeline`](.agents/skills/evidence-pipeline/SKILL.md) | Adding or modifying a baked asset (font, shader, image, `.medui` screen, ML model) or anything under `generated/`. | Recipe→baker→committed-artifact doctrine, canonical-JSON rules, why `generated/` is never hand-edited. Each kind's **resolved** option set is published as `docs/recipes/<kind>.schema.json` (#264) and checked against every committed report. **Live** — `mdux-shaderbake` and `mdux-mlbake` both register through `mdux_bake_artifact()`, and `generated/shader/` and `generated/model/` are committed and byte-verified. |
 | [`medui-authoring`](.agents/skills/medui-authoring/SKILL.md) | Authoring or discussing a `.medui` screen. | Grammar, component dictionary, theme tokens, text budgets, `@safety_critical`. The machine-readable form of all of it is `docs/medui/grammar.json`, emitted by `mdux-meduic --grammar` from the compiler's own tables (#263) — read that for the *set* of anything, and `mdux-meduic --explain MEDUI-EXXX` for one diagnostic. **Live** — a `.medui` file compiles to a committed artifact, emits `constexpr` C++, and reaches compared pixels; every component the dictionary names draws (epic `#17`, closed). |
 | [`sdf-documents`](.agents/skills/sdf-documents/SKILL.md) | Filling in or reviewing a `software_development_file/` document. | Structure, the summarize-don't-duplicate rule, citing into the corpus. **Live** — `software_development_file/` exists with templates and records (issue `#9`). |

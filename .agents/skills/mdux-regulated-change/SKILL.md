@@ -1,6 +1,6 @@
 ---
 name: mdux-regulated-change
-description: Use whenever a change can affect safety behavior, risk controls, compliance metadata, traceability, auditability, lifecycle documents, or claims about medical-device standards (IEC 62304, IEC 62366, ISO 14971, ISO 13485) in MduX.
+description: Use whenever a change can affect safety behavior, risk controls, compliance metadata, traceability, auditability, lifecycle documents, or claims about medical-device standards (IEC 62304, IEC 62366, ISO 14971, ISO 13485, IEC 81001-5-1, IEC 60601-1-8) in MduX.
 ---
 
 # MduX regulated change handling
@@ -50,6 +50,7 @@ Relevant locations, by standard:
 - IEC 62304 (software lifecycle / safety classification): `docs/iec62304/`.
 - IEC 62366-1 (usability): `docs/iec62366/`.
 - IEC 81001-5-1 (health software security): `docs/iec81001/`.
+- IEC 60601-1-8 (alarm systems): `docs/iec60601-1-8/`.
 - Architecture-level rationale: the relevant file in `docs/adr/` (create a new ADR if the change
   represents a new architectural decision; update an existing one if it revises a prior decision —
   see `docs/adr/README.md` for format and index maintenance).

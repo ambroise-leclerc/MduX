@@ -29,6 +29,13 @@ cleared medical device.
   (`docs/iec81001/README.md`'s own caveat: MduX holds no copy of this standard's text and has
   verified clause-numbering confidence only through §4). Included because a manufacturer building
   a connected device on MduX will need to address it regardless of MduX's own confidence level.
+- **IEC 60601-1-8:2006** (alarm systems, as amended in 2012 and 2020) — added by issue #389 as the
+  design input for the alarm components epic #388 proposes (E1). MduX can at most address the
+  on-screen half of an alarm system: presenting visual alarm signals and delivering acknowledge and
+  pause as closed events. Detection, priority assignment, sound, limits, distribution and logging
+  stay with the device. **No alarm mechanism exists in the tree today**, and the corpus's clause
+  structure is not yet verified against an authorized copy, so it cites top-level clauses only
+  (`docs/iec60601-1-8/README.md`).
 
 ## 2. Artifact mapping
 

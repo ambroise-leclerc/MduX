@@ -25,6 +25,22 @@ because the history is unavailable.
 
 ## Unreleased
 
+### Regulatory corpus: IEC 60601-1-8 (alarm systems) is the sixth standard (#389)
+
+- **`IEC 60601-1-8:2006` joins the closed set of citation identifiers**, in
+  `citation-convention.md`, `mdux-docs-lint`, the `Justification`, `Requirement` and clause-index
+  schemas, and `mdux::governance::kApprovedStandards`. The key names the base edition and stands
+  for the text as amended in 2012 and 2020; the corpus README records why an amendment suffix is
+  not part of it.
+- **`docs/iec60601-1-8/`** — README, three modules (§1–§3, §4–§5, §6) and the generated
+  `AI-Reference.md`/`.json`, the design input for epic #388's alarm components (E1). It draws the
+  boundary per subject: MduX can at most present visual alarm signals and deliver acknowledge and
+  pause as closed events, both planned and neither present; detection, priority assignment, sound,
+  limits, distribution and logging stay with the device.
+- **The clause structure is not yet verified** against an authorized copy, so only top-level
+  clauses are cited and §6 is divided by subject rather than by sub-clause. No `schemas/` yet: the
+  alarm-condition record lands with the E1 governance type it is field-aligned with.
+
 ### Compiler cache: named-module compilations are cached in CI (#392)
 
 - **CI builds go through [cppmcache](https://github.com/ambroise-leclerc/cppmcache) 0.1.3 on all four

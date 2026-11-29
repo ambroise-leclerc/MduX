@@ -8,7 +8,7 @@ without a build.
 Checks, per docs/governance/citation-convention.md and ADR-006:
 
 1. Citation-key format: every "<Standard> §<clause> <title>"-shaped string must use one of
-   the five approved standard identifiers and a well-formed clause number.
+   the six approved standard identifiers and a well-formed clause number.
 2. Justification objects (fenced ```json blocks containing a "justification_id" key) must
    carry all required fields, a justification_id matching JUS-NNN unique across the corpus,
    a standard from the approved set, and evidence_refs[] paths that exist in the repository.
@@ -36,6 +36,7 @@ APPROVED_STANDARDS = (
     "ISO 14971:2019",
     "IEC 62366-1:2015",
     "IEC 81001-5-1:2021",
+    "IEC 60601-1-8:2006",
 )
 
 # "<Standard> §<clause> <title>" - clause is digits and dots, title is free text up to
