@@ -42,6 +42,19 @@ a real hazard, a real requirement, or a real verification case — `tests/govern
 fixtures (`HAZ-001`, `REQ-001`/`REQ-002`) are synthetic test data, not a real risk analysis for this
 project.
 
+### Prospective failure modes recorded by ADRs
+
+Some design decisions introduce software failure modes before any code that could exhibit them
+exists. Those are recorded prospectively in the decision that introduces them, and this file points
+at them rather than copying them:
+
+- [ADR-028](../../../docs/adr/ADR-028-script-support-shaping-in-the-baker.md) decision 6 —
+  `HAZ-SCRIPT-001` to `HAZ-SCRIPT-010`: mis-shaped, misplaced, reordered or wrongly broken clinical
+  text once shaping moves into the font baker for epic #388's script tiers.
+
+They are **not** `Hazard` records in a `ComplianceProgram` and carry no severity, probability or
+acceptability; a manufacturer integrating MduX assesses them in its own device context.
+
 ## 3. Risk evaluation
 
 > `ISO 14971:2019 §6 Risk evaluation`

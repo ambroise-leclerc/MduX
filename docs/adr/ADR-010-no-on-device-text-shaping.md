@@ -184,6 +184,22 @@ Concretely:
    composites and a nesting chain past a fixed depth cap are refused with stable codes; the
    `endoscope-monitor` font gained a `latin1-accented` charset range and `fr-FR` approval on
    the strength of it.
+
+   **Amendment proposed by #396 ([ADR-028](ADR-028-script-support-shaping-in-the-baker.md)),
+   pending maintainer acceptance: the refusal becomes a closed, growing list.** Epic #388's script
+   tiers need exactly what this decision refuses, and Tier 1 already needs mark positioning. ADR-028
+   moves shaping into the baker, implemented in this repository with no shaping library in any
+   target, and lists the features each tier requires. A right-to-left or contextual script, a
+   ligature a script requires, `GPOS` positioning or a CFF outline is admitted only as the ADR-028
+   feature it depends on lands with its tests and its fixture corpus, and only for a locale approved
+   under ADR-028 D5. Until then the mechanisms are the ones in place today, and ADR-028 D7 keeps them
+   distinct: `mdux-textbake`'s declared repertoire refuses an unsupported script's code points
+   (`TXT026`) and widens only with the features its new ranges need; the TrueType parser refuses CFF
+   and CFF2 outlines; and `GSUB`, `GPOS` and `GDEF` are skipped rather than refused, so every run is
+   identity-shaped — safe because the repertoire admits no text that needs them. Hinting is
+   unchanged: its bytecode is stepped over and never applied. The device boundary is unchanged: the runtime still draws positioned glyph
+   runs, and decision 4's exception is not widened. Until ADR-028 is accepted, this decision reads
+   as written above.
 6. The canonical schema that describes both baked packages (`mdux.text.schema`,
    `mdux.font.schema`) is governed and imported by both the host baker and the
    device runtime — one definition, one set of compile flags (ADR-008 decision 1,
@@ -329,4 +345,5 @@ is what makes a rendered mismatch *diagnostic*.
 - **Decision Date**: 2026-08-06
 - **Approved By**: MduX maintainers
 - **Review Date**: (not yet scheduled; review when a later wave proposes widening the
-  script repertoire past Latin/Cyrillic/Greek LTR)
+  script repertoire past Latin/Cyrillic/Greek LTR — epic #388 is that wave, and
+  [ADR-028](ADR-028-script-support-shaping-in-the-baker.md) is its proposed amendment to decision 5)

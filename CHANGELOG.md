@@ -25,6 +25,20 @@ because the history is unavailable.
 
 ## Unreleased
 
+### Script support: shaping moves into the baker (#396)
+
+- **[ADR-028](docs/adr/ADR-028-script-support-shaping-in-the-baker.md) (Proposed)** settles epic
+  #388's open decision 2: OpenType shaping for the four script tiers is implemented in the host font
+  baker, in this repository, with no shaping library in any target. The device boundary does not
+  move — the runtime still draws positioned glyph runs.
+- It lists the features each tier requires, the rules that keep shaped packages byte-identical across
+  MSVC, GCC and Clang, what "approved for a locale" requires as evidence (written as the fields
+  `docs/i18n/locales.json` will carry), and ten prospective failure modes (`HAZ-SCRIPT-001`-`010`),
+  pointed at from the ISO 14971 risk management file.
+- **ADR-010 decision 5** records the proposed amendment: its refusal becomes a closed list that
+  shrinks only as each feature lands with tests and a native-reader-reviewed fixture corpus.
+- No runtime, baker or `generated/` change.
+
 ### Dictionary extension: upstream drafts, versioning and the local-extension rule (#395)
 
 - **[ADR-027](docs/adr/ADR-027-dictionary-extension-and-local-extensions.md) (Proposed)** decides how
