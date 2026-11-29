@@ -144,8 +144,18 @@ def register_extensions(text: str) -> tuple[list[tuple[str, str]], list[str]] | 
     return entries, malformed
 
 
+def grammar_accepts(grammar: dict, form: re.Match) -> bool:
+    """Say whether the compiler's published grammar accepts the field, member or diagnostic `form` names."""
+    if form["diagnostic"]:
+        return any(item.get("code") == form["diagnostic"] for item in grammar.get("diagnostics", []))
+    component = next((item for item in grammar.get("components", []) if item.get("name") == form["component"]), None)
+    if component is None or not any(field.get("name") == form["field"] for field in component.get("fields", [])):
+        return False
+    return form["member"] is None or form["member"] in grammar.get("namedValues", {}).get(form["field"], [])
+
+
 def check_contracts(
-    components: list, criteria: list, local_entries: object, manifest: str, register: str, root: Path
+    components: list, criteria: list, local_entries: object, grammar: dict, manifest: str, register: str, root: Path
 ) -> list[str]:
     """Check ADR-027 D3: every local extension is labelled in all three places, alike, and nothing else is."""
     findings: list[str] = []
@@ -232,6 +242,10 @@ def check_contracts(
         local[entry] = proposal
         if not isinstance(proposal, str) or not proposal.strip():
             findings.append(f"localEntries: {entry} must name its draft record in proposal")
+        # A label for something the compiler does not accept is stale, or names an entry that was
+        # never built; either way it is a claim about the dictionary the dictionary does not bear out.
+        if not grammar_accepts(grammar, form):
+            findings.append(f"localEntries: {entry} is not accepted by the compiler according to {GRAMMAR}")
         if form["diagnostic"]:
             continue
         owner = in_dictionary.get(form["component"])
@@ -408,7 +422,8 @@ def check(root: Path) -> list[str]:
             findings.append(f"{name}: 'declined' records no reason")
     findings.extend(
         check_contracts(
-            components, inventory.get("criteria", []), inventory.get("localEntries", []), manifest, register, root
+            components, inventory.get("criteria", []), inventory.get("localEntries", []), grammar, manifest, register,
+            root,
         )
     )
     return findings

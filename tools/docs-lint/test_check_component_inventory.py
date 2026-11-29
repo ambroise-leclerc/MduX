@@ -15,7 +15,11 @@ import check_component_inventory as inventory
 DECISION = "".join(f"### {identifier} {title}\n\ntext\n\n" for identifier, title in (
     ("AC-01", "Contract"), ("AC-02", "Grammar"), ("AC-03", "Cost"), ("AC-04", "Draw"), ("AC-05", "Binding")
 ))
-GRAMMAR = {"components": [{"name": "Label", "fields": []}]}
+GRAMMAR = {
+    "components": [{"name": "Label", "fields": [{"name": "repeat"}, {"name": "format"}]}],
+    "namedValues": {"format": ["Compact"]},
+    "diagnostics": [{"code": "MDUX-X001"}],
+}
 BASE = {
     "criteria": [
         {"id": "AC-01", "title": "Contract", "rule": "rule.md"},
@@ -417,6 +421,16 @@ class CheckComponentInventoryTests(unittest.TestCase):
             self.mutated(admitted), "Label: owns a local entry and cannot be 'admitted'",
             manifest=manifest, register=register,
         )
+
+
+    def test_rejects_a_local_entry_the_compiler_does_not_accept(self) -> None:
+        """Refuse a label for a field, member or diagnostic absent from the published grammar."""
+        for entry in ("Label.colour", "Label.format=Wide", "MDUX-X002"):
+            manifest, register = self.labelled_entry(entry)
+            self.assert_one_finding(
+                self.mutated(self.with_local_entry(entry)), f"{entry} is not accepted by the compiler",
+                manifest=manifest, register=register,
+            )
 
 
 if __name__ == "__main__":

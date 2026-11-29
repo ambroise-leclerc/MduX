@@ -39,6 +39,7 @@ import mdux.tools.cli;
 import mdux.tools.medui.ast;
 import mdux.tools.medui.diagnostics;
 import mdux.tools.medui.goldens;
+import mdux.tools.medui.grammar;
 import mdux.tools.medui.layout;
 import mdux.tools.medui.parser;
 import mdux.tools.medui.semantic;
@@ -261,10 +262,108 @@ using DictionaryEntry = std::tuple<std::string, std::string, bool>;
     return entries;
 }
 
+/// @brief A closed named value as (field, member), e.g. (`on_press`, `TriggerHalt`).
+using NamedValueEntry = std::pair<std::string, std::string>;
+
+/// @brief Reads the pinned "Closed named values" table, whose continuation rows leave the field blank.
+[[nodiscard]] std::set<NamedValueEntry> contractNamedValues(const std::filesystem::path& checkout) {
+    const std::filesystem::path path = checkout / "spec" / "component-model.md";
+    std::istringstream          lines{readFile(path)};
+    std::set<NamedValueEntry>   entries;
+    bool                        inTable = false;
+    std::string                 field;
+    for (std::string line; std::getline(lines, line);) {
+        if (line.starts_with("| Field | Component | Members |")) {
+            inTable = true;
+            continue;
+        }
+        if (!inTable) {
+            continue;
+        }
+        if (!line.starts_with('|')) {
+            break;
+        }
+        if (line.starts_with("|---")) {
+            continue;
+        }
+        const std::vector<std::string_view> cells = tableCells(line);
+        if (cells.size() != 4) {
+            fail(std::format("{}: malformed closed named-value row '{}'", path.generic_string(), line));
+        }
+        if (const std::vector<std::string> named = backtickValues(cells[0]); !named.empty()) {
+            field = named.front();
+        }
+        const std::vector<std::string> member = backtickValues(cells[2]);
+        if (field.empty() || member.size() != 1) {
+            fail(std::format("{}: closed named-value row '{}' names no single member of a field", path.generic_string(), line));
+        }
+        entries.emplace(field, member.front());
+    }
+    if (entries.empty()) {
+        fail(std::format("{}: closed named-value table is empty or missing", path.generic_string()));
+    }
+    return entries;
+}
+
+/// @brief The closed named values the compiler accepts, from the grammar it publishes.
+[[nodiscard]] std::set<NamedValueEntry> implementedNamedValues() {
+    const json::Value  document = md::grammar();
+    const json::Value* named    = document.find("namedValues");
+    if (named == nullptr) {
+        fail("the compiler's grammar publishes no namedValues");
+    }
+    std::set<NamedValueEntry> entries;
+    for (const json::Member& set : named->members()) {
+        for (const json::Value& value : set.value.elements()) {
+            entries.emplace(set.key, std::string{value.asString().value_or("")});
+        }
+    }
+    return entries;
+}
+
+/// @brief Reads every registered `MEDUI-E###` code from the pinned `spec/diagnostics.md`.
+[[nodiscard]] std::set<std::string> contractDiagnosticCodes(const std::filesystem::path& checkout) {
+    const std::filesystem::path path = checkout / "spec" / "diagnostics.md";
+    std::istringstream          lines{readFile(path)};
+    std::set<std::string>       codes;
+    for (std::string line; std::getline(lines, line);) {
+        if (!line.starts_with("| `MEDUI-E")) {
+            continue;
+        }
+        const std::vector<std::string> code = backtickValues(tableCells(line).front());
+        if (code.size() != 1) {
+            fail(std::format("{}: diagnostic row '{}' names no single code", path.generic_string(), line));
+        }
+        codes.insert(code.front());
+    }
+    if (codes.empty()) {
+        fail(std::format("{}: diagnostic registry is empty or missing", path.generic_string()));
+    }
+    return codes;
+}
+
+[[nodiscard]] std::set<std::string> implementedDiagnosticCodes() {
+    std::set<std::string> codes;
+    for (const md::CodeInfo& entry : md::registry()) {
+        codes.emplace(entry.id);
+    }
+    return codes;
+}
+
+/// @brief Compares every kind of dictionary entry the compiler accepts with the pinned contract.
+///
+/// ADR-027 D3 labels an entry the pin does not define; this exact comparison is what makes an
+/// unlabelled one fail. It admits no local extension, so the first child that lands one also teaches
+/// it to set the entries `medui-conformance.toml` labels aside before comparing.
 void checkComponentDictionary(const std::filesystem::path& checkout, mdux::spec::Checks& checks) {
     checks.expect(implementedDictionary() == contractDictionary(checkout),
                   "the implemented component/field/requiredness set exactly matches the pinned "
                   "spec/component-model.md table");
+    checks.expect(implementedNamedValues() == contractNamedValues(checkout),
+                  "the implemented closed named values exactly match the pinned spec/component-model.md "
+                  "'Closed named values' table");
+    checks.expect(implementedDiagnosticCodes() == contractDiagnosticCodes(checkout),
+                  "the implemented diagnostic codes exactly match the pinned spec/diagnostics.md registry");
 }
 
 [[nodiscard]] std::vector<Case> loadCases(const std::filesystem::path& root) {
