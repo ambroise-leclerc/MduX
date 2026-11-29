@@ -25,6 +25,22 @@ because the history is unavailable.
 
 ## Unreleased
 
+### Dictionary extension: upstream drafts, versioning and the local-extension rule (#395)
+
+- **[ADR-027](docs/adr/ADR-027-dictionary-extension-and-local-extensions.md) (Proposed)** decides how
+  epic #388's roughly sixty components reach the contract-owned `.medui` dictionary: drafted as MedUI
+  decision records first, carried by twelve proposed contract releases in a fixed order, and labelled
+  a *local extension* in three places whenever one lands ahead of its release.
+- **`docs/parity/dictionary-extension/`** holds the drafts — dictionary versioning (introduce,
+  deprecate, retire; a consumer pinned to an older release refuses a newer name with the code an
+  unknown one gets) and one record per family of workstreams B-E — and the sequencing table mapping
+  every epic child to the release it needs. None is filed upstream or accepted; no name in them is an
+  existing API.
+- **The component inventory states each entry's `contract`**, AC-01 names the rule it reads, and
+  `check_component_inventory.py` refuses a local extension missing from `medui-conformance.toml` or the
+  register in `docs/parity/requirements.md`, or a label on a pinned entry. There are no local
+  extensions today. No runtime, schema or `generated/` change.
+
 ### Regulatory corpus: IEC 60601-1-8 (alarm systems) is the sixth standard (#389)
 
 - **`IEC 60601-1-8:2006` joins the closed set of citation identifiers**, in

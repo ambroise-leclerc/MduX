@@ -93,6 +93,8 @@ The entry — its name, fields, field domains and named values — is present in
 pinned by `medui-conformance.toml`, or it is explicitly labelled a local extension there and in
 `docs/parity/`. A local extension is never part of a conformance claim
 ([ADR-015](ADR-015-versioned-sibling-observations.md), [ADR-017](ADR-017-sibling-conformance-gate-status.md)).
+How it is labelled, in which three places, and how it is promoted is the rule of
+[ADR-027](ADR-027-dictionary-extension-and-local-extensions.md) D3, which this criterion reads.
 
 ### AC-02 Closed grammar and governed schema
 
@@ -402,8 +404,11 @@ the gaps this record exists to show.
 ## Implementation Notes
 
 - This record changes no runtime, no schema and no committed artifact under `generated/`.
-- AC-01 depends on the upstream proposal tracked as epic #388 child A2; until then every new entry
-  is a labelled local extension.
+- AC-01 reads the local-extension rule of [ADR-027](ADR-027-dictionary-extension-and-local-extensions.md)
+  D3 (epic #388 child A2): an entry the pinned release does not define is labelled a local extension
+  in `medui-conformance.toml`, `docs/parity/requirements.md` and the inventory, and
+  `check_component_inventory.py` refuses any disagreement among the three. The drafted upstream
+  records and the release each child needs are in `docs/parity/dictionary-extension/`.
 - AC-03's shared cost function is new governed code and needs its own design before the first
   component whose cost depends on a field.
 

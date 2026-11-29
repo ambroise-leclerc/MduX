@@ -39,6 +39,7 @@ import mdux.tools.cli;
 import mdux.tools.medui.ast;
 import mdux.tools.medui.diagnostics;
 import mdux.tools.medui.goldens;
+import mdux.tools.medui.grammar;
 import mdux.tools.medui.layout;
 import mdux.tools.medui.parser;
 import mdux.tools.medui.semantic;
@@ -261,10 +262,229 @@ using DictionaryEntry = std::tuple<std::string, std::string, bool>;
     return entries;
 }
 
+/// @brief A closed named value as (component, field, member), e.g. (`CriticalButton`, `on_press`,
+/// `TriggerHalt`). The component is part of the identity: two components may share a field name, and
+/// a member accepted on the wrong one is an extension like any other.
+using NamedValueEntry = std::tuple<std::string, std::string, std::string>;
+
+/// @brief Reads the pinned "Closed named values" table, whose continuation rows leave the field and
+/// component blank.
+[[nodiscard]] std::set<NamedValueEntry> contractNamedValues(const std::filesystem::path& checkout) {
+    const std::filesystem::path path = checkout / "spec" / "component-model.md";
+    std::istringstream          lines{readFile(path)};
+    std::set<NamedValueEntry>   entries;
+    bool                        inTable = false;
+    std::string                 field;
+    std::string                 component;
+    for (std::string line; std::getline(lines, line);) {
+        if (line.starts_with("| Field | Component | Members |")) {
+            inTable = true;
+            continue;
+        }
+        if (!inTable) {
+            continue;
+        }
+        if (!line.starts_with('|')) {
+            break;
+        }
+        if (line.starts_with("|---")) {
+            continue;
+        }
+        const std::vector<std::string_view> cells = tableCells(line);
+        if (cells.size() != 4) {
+            fail(std::format("{}: malformed closed named-value row '{}'", path.generic_string(), line));
+        }
+        if (const std::vector<std::string> named = backtickValues(cells[0]); !named.empty()) {
+            field = named.front();
+            const std::vector<std::string> owner = backtickValues(cells[1]);
+            if (owner.size() != 1) {
+                fail(std::format("{}: closed named-value row '{}' names no single component", path.generic_string(), line));
+            }
+            component = owner.front();
+        }
+        const std::vector<std::string> member = backtickValues(cells[2]);
+        if (field.empty() || member.size() != 1) {
+            fail(std::format("{}: closed named-value row '{}' names no single member of a field", path.generic_string(), line));
+        }
+        entries.emplace(component, field, member.front());
+    }
+    if (entries.empty()) {
+        fail(std::format("{}: closed named-value table is empty or missing", path.generic_string()));
+    }
+    return entries;
+}
+
+/// @brief The closed named values the compiler accepts, from the grammar it publishes: every member
+/// of a set, on every component field whose domain is that set.
+[[nodiscard]] std::set<NamedValueEntry> implementedNamedValues() {
+    const json::Value  document   = md::grammar();
+    const json::Value* named      = document.find("namedValues");
+    const json::Value* domains    = document.find("fieldDomains");
+    const json::Value* components = document.find("components");
+    if (named == nullptr || domains == nullptr || components == nullptr) {
+        fail("the compiler's grammar publishes no namedValues, fieldDomains or components");
+    }
+    const auto stringAt = [](const json::Value& object, std::string_view key) {
+        const json::Value* value = object.find(key);
+        return value == nullptr ? std::string{} : std::string{value->asString().value_or("")};
+    };
+
+    // A domain whose form is "a member of namedValues.<set>" draws its values from that set.
+    constexpr std::string_view setPrefix = "a member of namedValues.";
+    std::map<std::string, std::string> setOfDomain;
+    for (const json::Value& domain : domains->elements()) {
+        if (const std::string form = stringAt(domain, "form"); form.starts_with(setPrefix)) {
+            setOfDomain.emplace(stringAt(domain, "name"), form.substr(setPrefix.size()));
+        }
+    }
+
+    std::set<NamedValueEntry> entries;
+    for (const json::Value& component : components->elements()) {
+        const json::Value* fields = component.find("fields");
+        if (fields == nullptr) {
+            continue;
+        }
+        for (const json::Value& field : fields->elements()) {
+            const auto set = setOfDomain.find(stringAt(field, "domain"));
+            if (set == setOfDomain.end()) {
+                continue;
+            }
+            const json::Value* members = named->find(set->second);
+            if (members == nullptr) {
+                fail(std::format("the compiler's grammar names namedValues.{} and publishes no such set", set->second));
+            }
+            for (const json::Value& member : members->elements()) {
+                entries.emplace(stringAt(component, "name"), stringAt(field, "name"), std::string{member.asString().value_or("")});
+            }
+        }
+    }
+    return entries;
+}
+
+/// @brief Reads every registered `MEDUI-E###` code from the pinned `spec/diagnostics.md`.
+[[nodiscard]] std::set<std::string> contractDiagnosticCodes(const std::filesystem::path& checkout) {
+    const std::filesystem::path path = checkout / "spec" / "diagnostics.md";
+    std::istringstream          lines{readFile(path)};
+    std::set<std::string>       codes;
+    for (std::string line; std::getline(lines, line);) {
+        if (!line.starts_with("| `MEDUI-E")) {
+            continue;
+        }
+        const std::vector<std::string> code = backtickValues(tableCells(line).front());
+        if (code.size() != 1) {
+            fail(std::format("{}: diagnostic row '{}' names no single code", path.generic_string(), line));
+        }
+        codes.insert(code.front());
+    }
+    if (codes.empty()) {
+        fail(std::format("{}: diagnostic registry is empty or missing", path.generic_string()));
+    }
+    return codes;
+}
+
+[[nodiscard]] std::set<std::string> implementedDiagnosticCodes() {
+    std::set<std::string> codes;
+    for (const md::CodeInfo& entry : md::registry()) {
+        codes.emplace(entry.id);
+    }
+    return codes;
+}
+
+/// @brief One `# local-extension: <Entry> <draft-id>` label of `medui-conformance.toml` (ADR-027 D3),
+/// split into the entry form it names: a component, `Component.field`, `Component.field=Member`, or an
+/// implementation-local `MDUX-X###` diagnostic. The inventory lint checks the form; this only splits it.
+struct LocalLabel {
+    std::string entry;
+    std::string component;
+    std::string field;
+    std::string member;
+    std::string diagnostic;
+};
+
+[[nodiscard]] std::vector<LocalLabel> localExtensionLabels() {
+    const std::filesystem::path path = std::filesystem::path{MDUX_REPO_ROOT} / "medui-conformance.toml";
+    std::istringstream          lines{readFile(path)};
+    constexpr std::string_view  prefix = "# local-extension:";
+    std::vector<LocalLabel>     labels;
+    for (std::string line; std::getline(lines, line);) {
+        if (!line.starts_with(prefix)) {
+            continue;
+        }
+        std::istringstream words{line.substr(prefix.size())};
+        std::string        entry;
+        std::string        draft;
+        std::string        extra;
+        if (!(words >> entry >> draft) || (words >> extra)) {
+            fail(std::format("{}: malformed local-extension label '{}'", path.generic_string(), line));
+        }
+        LocalLabel label{.entry = entry};
+        if (entry.starts_with("MDUX-X")) {
+            label.diagnostic = entry;
+        } else {
+            const std::size_t dot = entry.find('.');
+            label.component       = entry.substr(0, dot);
+            if (dot != std::string::npos) {
+                const std::string rest  = entry.substr(dot + 1);
+                const std::size_t equal = rest.find('=');
+                label.field             = rest.substr(0, equal);
+                if (equal != std::string::npos) {
+                    label.member = rest.substr(equal + 1);
+                }
+            }
+        }
+        labels.push_back(std::move(label));
+    }
+    return labels;
+}
+
+/// @brief Compares every kind of dictionary entry the compiler accepts with the pinned contract.
+///
+/// ADR-027 D3 labels an entry the pin does not define. The comparison is exact once the labelled
+/// entries are set aside, so an unlabelled extension fails it; and a label on an entry the pin does
+/// define fails it too, so a local-extension claim cannot be made about the contract's own entries.
 void checkComponentDictionary(const std::filesystem::path& checkout, mdux::spec::Checks& checks) {
-    checks.expect(implementedDictionary() == contractDictionary(checkout),
-                  "the implemented component/field/requiredness set exactly matches the pinned "
-                  "spec/component-model.md table");
+    const std::set<DictionaryEntry> contract       = contractDictionary(checkout);
+    const std::set<NamedValueEntry> contractValues = contractNamedValues(checkout);
+    const std::set<std::string>     contractCodes  = contractDiagnosticCodes(checkout);
+    std::set<DictionaryEntry>       implemented    = implementedDictionary();
+    std::set<NamedValueEntry>       values         = implementedNamedValues();
+    std::set<std::string>           codes          = implementedDiagnosticCodes();
+
+    for (const LocalLabel& label : localExtensionLabels()) {
+        const auto inComponent = [&label](const auto& entry) { return std::get<0>(entry) == label.component; };
+        const auto inField     = [&](const auto& entry) { return inComponent(entry) && std::get<1>(entry) == label.field; };
+        bool       pinned      = false;
+        if (!label.diagnostic.empty()) {
+            pinned = contractCodes.contains(label.diagnostic);
+            codes.erase(label.diagnostic);
+        } else if (label.field.empty()) {
+            pinned = std::ranges::any_of(contract, inComponent);
+            std::erase_if(implemented, inComponent);
+            std::erase_if(values, inComponent);
+        } else if (label.member.empty()) {
+            pinned = std::ranges::any_of(contract, inField);
+            std::erase_if(implemented, inField);
+            std::erase_if(values, inField);
+        } else {
+            const NamedValueEntry member{label.component, label.field, label.member};
+            pinned = contractValues.contains(member);
+            values.erase(member);
+        }
+        checks.expect(!pinned,
+                      std::format("medui-conformance.toml labels {} a local extension, but the pinned contract "
+                                  "defines it",
+                                  label.entry));
+    }
+
+    checks.expect(implemented == contract,
+                  "the implemented component/field/requiredness set, less labelled local extensions, exactly "
+                  "matches the pinned spec/component-model.md table");
+    checks.expect(values == contractValues,
+                  "the implemented closed named values, less labelled local extensions, exactly match the "
+                  "pinned spec/component-model.md 'Closed named values' table");
+    checks.expect(codes == contractCodes,
+                  "the implemented diagnostic codes, less labelled local extensions, exactly match the pinned "
+                  "spec/diagnostics.md registry");
 }
 
 [[nodiscard]] std::vector<Case> loadCases(const std::filesystem::path& root) {

@@ -82,6 +82,26 @@ extension as implementation-local. It cannot claim an accepted shared profile or
 changed verification semantics. Closing #312's documentation work does not accept either
 upstream proposal or remove these downstream gates.
 
+## Local dictionary extensions
+
+An entry MduX accepts that the release pinned by `medui-conformance.toml` does not define is a
+**local extension** ([ADR-027](../adr/ADR-027-dictionary-extension-and-local-extensions.md) D3). It
+may be a component, a field of a pinned component (`Button.repeat`), a member of a pinned field's
+closed set (`CriticalButton.on_press=PauseAudio`) or an implementation-local diagnostic
+(`MDUX-X001`). It is listed here, by a `# local-extension:` comment line in `medui-conformance.toml`,
+and in `docs/medui/component-inventory.json` — a component as `"contract": "local-extension"`, any
+other entry under `localEntries` — each naming the same draft record;
+`tools/docs-lint/check_component_inventory.py` fails when the three disagree. A local extension is
+implementation-local and no part of any conformance claim, and it is never *admitted* under
+[ADR-026](../adr/ADR-026-component-admission-criteria.md) while it is one. It is promoted, and its
+row removed, by the re-pin that defines it. The drafted upstream records and the release each child
+needs are in [`dictionary-extension/`](dictionary-extension/README.md).
+
+| Entry | Draft record | Upstream state | Introduced by |
+|---|---|---|---|
+
+There are none: every entry in the dictionary is defined by the pinned release.
+
 ## Review disposition
 
 On 7 September 2026, [AM-L approved the PR](https://github.com/ambroise-leclerc/MduX/pull/329#pullrequestreview-5130548324).
