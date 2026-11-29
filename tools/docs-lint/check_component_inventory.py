@@ -30,7 +30,8 @@ half that goes stale without anyone noticing:
 - every component in the dictionary states its `contract`, `pinned` or `local-extension`, and a
   local extension is labelled in all three places ADR-027 D3 names - a `# local-extension:` line in
   `medui-conformance.toml`, a row of the register in `docs/parity/requirements.md`, and this file -
-  while a pinned one appears in neither, and no label names anything else.
+  each naming the same draft record, the register filling every column - while a pinned one appears
+  in neither, no label names anything else, and a local extension is never `admitted`.
 
 Usage:
     python3 tools/docs-lint/check_component_inventory.py [--repo-root PATH]
@@ -51,6 +52,9 @@ DECISION = "docs/adr/ADR-026-component-admission-criteria.md"
 MANIFEST = "medui-conformance.toml"
 REGISTER = "docs/parity/requirements.md"
 REGISTER_HEADING = "## Local dictionary extensions"
+# Component, draft record, upstream state, introducing child (ADR-027 D3).
+REGISTER_COLUMNS = 4
+MARKDOWN_LINK = re.compile(r"\[(?P<text>[^\]]+)\]\([^)]*\)")
 
 COMPONENT_STATUSES = frozenset({"admitted", "provisional", "proposed", "declined"})
 IN_DICTIONARY = frozenset({"admitted", "provisional"})
@@ -78,22 +82,34 @@ def decision_criteria(text: str) -> list[tuple[str, str]]:
     return [(match["id"], match["title"]) for match in CRITERION_HEADING.finditer(text)]
 
 
-def manifest_extensions(text: str) -> tuple[list[str], list[str]]:
-    """Return the names `medui-conformance.toml` labels local extensions, and the malformed labels."""
-    names: list[str] = []
+def manifest_extensions(text: str) -> tuple[list[tuple[str, str]], list[str]]:
+    """Return the (name, draft) pairs `medui-conformance.toml` labels local extensions, and the malformed labels."""
+    labels: list[tuple[str, str]] = []
     malformed: list[str] = []
     for line in text.splitlines():
         if not LOCAL_EXTENSION_PREFIX.match(line):
             continue
         if match := LOCAL_EXTENSION_LINE.match(line):
-            names.append(match["name"])
+            labels.append((match["name"], match["draft"]))
         else:
             malformed.append(line)
-    return names, malformed
+    return labels, malformed
 
 
-def register_extensions(text: str) -> list[str] | None:
-    """Return the component names in the register's table, or None when the section is absent."""
+def register_cell(cell: str) -> str:
+    """Return a register cell's plain text: a Markdown link's text, without code spans or padding."""
+    cell = cell.strip()
+    if link := MARKDOWN_LINK.fullmatch(cell):
+        cell = link["text"]
+    return cell.strip().strip("`").strip()
+
+
+def register_extensions(text: str) -> tuple[list[tuple[str, str]], list[str]] | None:
+    """Return the register's (name, draft) entries and its malformed rows, or None when the section is absent.
+
+    A row is malformed unless it fills every column ADR-027 D3 names: the component, its draft
+    record, its upstream state and the child that introduced it.
+    """
     lines = text.splitlines()
     try:
         start = lines.index(REGISTER_HEADING)
@@ -105,12 +121,20 @@ def register_extensions(text: str) -> list[str] | None:
             break
         if line.startswith("|"):
             rows.append(line)
+    entries: list[tuple[str, str]] = []
+    malformed: list[str] = []
     # The first table row is the header, the second its separator; everything after is an entry.
-    return [row.strip("|").split("|")[0].strip().strip("`") for row in rows[2:]]
+    for row in rows[2:]:
+        cells = [register_cell(cell) for cell in row.strip().strip("|").split("|")]
+        if len(cells) != REGISTER_COLUMNS or not all(cells):
+            malformed.append(row)
+            continue
+        entries.append((cells[0], cells[1]))
+    return entries, malformed
 
 
 def check_contracts(components: list, criteria: list, manifest: str, register: str, root: Path) -> list[str]:
-    """Check ADR-027 D3: every local extension is labelled in all three places, and nothing else is."""
+    """Check ADR-027 D3: every local extension is labelled in all three places, alike, and nothing else is."""
     findings: list[str] = []
     ac01 = next((item for item in criteria if item.get("id") == "AC-01"), {})
     rule = ac01.get("rule")
@@ -121,15 +145,23 @@ def check_contracts(components: list, criteria: list, manifest: str, register: s
 
     labelled, malformed = manifest_extensions(manifest)
     findings.extend(f"{MANIFEST}: malformed local-extension label {line!r}" for line in malformed)
-    registered = register_extensions(register)
-    if registered is None:
+    parsed = register_extensions(register)
+    if parsed is None:
         findings.append(f"{REGISTER}: has no '{REGISTER_HEADING}' section")
-        registered = []
-    for source, names in ((MANIFEST, labelled), (REGISTER, registered)):
+        registered: list[tuple[str, str]] = []
+    else:
+        registered, malformed_rows = parsed
+        findings.extend(
+            f"{REGISTER}: register row {row!r} must fill all {REGISTER_COLUMNS} columns" for row in malformed_rows
+        )
+    drafts: dict[str, dict[str, str]] = {MANIFEST: {}, REGISTER: {}}
+    for source, labels in ((MANIFEST, labelled), (REGISTER, registered)):
+        names = [name for name, _ in labels]
         for name in sorted({name for name in names if names.count(name) > 1}):
             findings.append(f"{source}: labels {name} more than once")
+        drafts[source] = dict(labels)
 
-    local: set[str] = set()
+    local: dict[str, object] = {}
     for component in components:
         name, status = component.get("name"), component.get("status")
         if not isinstance(name, str) or status not in COMPONENT_STATUSES:
@@ -151,19 +183,28 @@ def check_contracts(components: list, criteria: list, manifest: str, register: s
             if "proposal" in component:
                 findings.append(f"{name}: a pinned entry names no proposal; it is already in the contract")
             continue
-        local.add(name)
+        # ADR-027 D4: admission needs AC-10's upstream cases, which a local extension cannot have.
+        if status == "admitted":
+            findings.append(f"{name}: a local extension cannot be 'admitted'; it is admitted only once a pinned release defines it")
         proposal = component.get("proposal")
+        local[name] = proposal
         if not isinstance(proposal, str) or not proposal.strip():
             findings.append(f"{name}: a local extension must name its draft record in proposal")
         for required in (MANIFEST, REGISTER):
             if required not in evidence:
                 findings.append(f"{name}: a local extension's AC-01 evidence must name {required}")
 
-    for source, names in ((MANIFEST, labelled), (REGISTER, registered)):
-        for name in sorted(local - set(names)):
+    for source, labels in drafts.items():
+        for name in sorted(set(local) - set(labels)):
             findings.append(f"{name}: a local extension the inventory records is not labelled in {source}")
-        for name in sorted(set(names) - local):
+        for name in sorted(set(labels) - set(local)):
             findings.append(f"{name}: labelled a local extension in {source} but not one in the inventory")
+        for name in sorted(set(local) & set(labels)):
+            if isinstance(local[name], str) and labels[name] != local[name]:
+                findings.append(
+                    f"{name}: {source} names draft record {labels[name]!r}, the inventory {local[name]!r}; "
+                    "the three labels must name the same one"
+                )
     return findings
 
 

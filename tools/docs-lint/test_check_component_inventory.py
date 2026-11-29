@@ -43,7 +43,20 @@ BASE = {
     ],
 }
 MANIFEST = 'commit = "0"\n# Local dictionary extensions. There are none.\n'
-REGISTER = "# Requirements\n\n## Local dictionary extensions\n\n| Component | Draft |\n|---|---|\n\n## Next\n\n| a | b |\n|---|---|\n| `Other` | x |\n"
+REGISTER = (
+    "# Requirements\n\n## Local dictionary extensions\n\n"
+    "| Component | Draft record | Upstream state | Introduced by |\n|---|---|---|---|\n\n"
+    "## Next\n\n| a | b |\n|---|---|\n| `Other` | x |\n"
+)
+LABELLED_MANIFEST = MANIFEST + "# local-extension: Label A2-DRAFT-B1\n"
+
+
+def with_register_row(row: str) -> str:
+    """Return the register with `row` as its one entry."""
+    return REGISTER.replace("|---|---|---|---|\n\n", f"|---|---|---|---|\n{row}\n\n")
+
+
+LABELLED_REGISTER = with_register_row("| `Label` | [A2-DRAFT-B1](dictionary-extension/A2-DRAFT-B-controls.md) | not filed | B1 |")
 
 
 def as_local_extension(document: dict, name: str = "Label") -> None:
@@ -246,25 +259,24 @@ class CheckComponentInventoryTests(unittest.TestCase):
 
     def test_accepts_a_local_extension_labelled_in_all_three_places(self) -> None:
         """Accept a local extension the manifest, the register and the inventory all name."""
-        manifest = MANIFEST + "# local-extension: Label A2-DRAFT-B1\n"
-        register = REGISTER.replace("|---|---|\n\n## Next", "|---|---|\n| `Label` | A2-DRAFT-B1 |\n\n## Next")
         document = self.mutated(as_local_extension)
-        self.assertEqual(self.findings_for(document, manifest=manifest, register=register), [])
+        self.assertEqual(self.findings_for(document, manifest=LABELLED_MANIFEST, register=LABELLED_REGISTER), [])
 
     def test_rejects_a_local_extension_missing_a_label(self) -> None:
         """Refuse a local extension the manifest or the register is silent about."""
-        manifest = MANIFEST + "# local-extension: Label A2-DRAFT-B1\n"
         document = self.mutated(as_local_extension)
-        self.assert_one_finding(document, "Label: a local extension the inventory records is not labelled in docs/parity/requirements.md", manifest=manifest)
-        register = REGISTER.replace("|---|---|\n\n## Next", "|---|---|\n| `Label` | A2-DRAFT-B1 |\n\n## Next")
-        self.assert_one_finding(document, "is not labelled in medui-conformance.toml", register=register)
+        self.assert_one_finding(
+            document, "Label: a local extension the inventory records is not labelled in docs/parity/requirements.md",
+            manifest=LABELLED_MANIFEST,
+        )
+        self.assert_one_finding(document, "is not labelled in medui-conformance.toml", register=LABELLED_REGISTER)
 
     def test_rejects_a_label_on_a_pinned_entry(self) -> None:
         """Refuse a manifest or register label on an entry the inventory records as pinned."""
-        manifest = MANIFEST + "# local-extension: Label A2-DRAFT-B1\n"
-        self.assert_one_finding(BASE, "Label: labelled a local extension in medui-conformance.toml", manifest=manifest)
-        register = REGISTER.replace("|---|---|\n\n## Next", "|---|---|\n| `Label` | A2-DRAFT-B1 |\n\n## Next")
-        self.assert_one_finding(BASE, "Label: labelled a local extension in docs/parity/requirements.md", register=register)
+        self.assert_one_finding(BASE, "Label: labelled a local extension in medui-conformance.toml", manifest=LABELLED_MANIFEST)
+        self.assert_one_finding(
+            BASE, "Label: labelled a local extension in docs/parity/requirements.md", register=LABELLED_REGISTER
+        )
 
     def test_rejects_a_malformed_or_repeated_manifest_label(self) -> None:
         """Refuse a label that does not parse, so it cannot silently label nothing, and a repeated one."""
@@ -288,8 +300,8 @@ class CheckComponentInventoryTests(unittest.TestCase):
 
     def test_rejects_a_local_extension_without_proposal_or_evidence(self) -> None:
         """Refuse a local extension that names no draft record or does not cite its labels."""
-        manifest = MANIFEST + "# local-extension: Label A2-DRAFT-B1\n"
-        register = REGISTER.replace("|---|---|\n\n## Next", "|---|---|\n| `Label` | A2-DRAFT-B1 |\n\n## Next")
+        manifest, register = LABELLED_MANIFEST, LABELLED_REGISTER
+
         def change(document: dict) -> None:
             as_local_extension(document)
             component = document["components"][0]
@@ -304,6 +316,41 @@ class CheckComponentInventoryTests(unittest.TestCase):
         self.assert_one_finding(self.mutated(lambda d: d["criteria"][0].pop("rule")), "AC-01: names no rule")
         self.assert_one_finding(self.mutated(lambda d: d["criteria"][0].update(rule="missing.md")), "AC-01: rule 'missing.md' does not exist")
         self.assert_one_finding(BASE, "has no '## Local dictionary extensions' section", register="# Requirements\n")
+
+
+    def test_rejects_labels_naming_different_draft_records(self) -> None:
+        """Refuse three labels that agree on the name and disagree on the draft record it traces to."""
+        document = self.mutated(as_local_extension)
+        manifest = MANIFEST + "# local-extension: Label A2-DRAFT-B2\n"
+        self.assert_one_finding(
+            document, "medui-conformance.toml names draft record 'A2-DRAFT-B2'",
+            manifest=manifest, register=LABELLED_REGISTER,
+        )
+        register = with_register_row("| `Label` | A2-DRAFT-C1 | not filed | B1 |")
+        self.assert_one_finding(
+            document, "docs/parity/requirements.md names draft record 'A2-DRAFT-C1'",
+            manifest=LABELLED_MANIFEST, register=register,
+        )
+
+    def test_rejects_a_register_row_with_an_empty_or_missing_column(self) -> None:
+        """Refuse a register row that leaves a column ADR-027 D3 names empty, or drops one."""
+        document = self.mutated(as_local_extension)
+        for row in ("| `Label` | A2-DRAFT-B1 |  | B1 |", "| `Label` | A2-DRAFT-B1 | not filed |"):
+            self.assert_one_finding(
+                document, "must fill all 4 columns", manifest=LABELLED_MANIFEST, register=with_register_row(row)
+            )
+
+    def test_rejects_an_admitted_local_extension(self) -> None:
+        """Refuse a local extension recorded as admitted, which ADR-027 D4 rules out."""
+        def change(document: dict) -> None:
+            as_local_extension(document)
+            component = document["components"][0]
+            component["status"] = "admitted"
+            component["criteria"]["AC-03"] = {"status": "met", "evidence": ["evidence.txt"]}
+        self.assert_one_finding(
+            self.mutated(change), "a local extension cannot be 'admitted'",
+            manifest=LABELLED_MANIFEST, register=LABELLED_REGISTER,
+        )
 
 
 if __name__ == "__main__":

@@ -97,6 +97,9 @@ the three must agree:
    `"pinned"` or `"local-extension"`. A local extension also names its `proposal`, and its AC-01
    evidence names the two files above.
 
+All three name the **same draft record**, and the register fills every one of its columns, so the
+trace from an entry to the proposal it rests on cannot differ between the places a reader looks.
+
 A local extension is **never part of a conformance claim**. `conformance_spec` runs only the cases
 of the pinned commit; `docs/parity/behavior-matrix.md` lists a local extension as MduX-only, never
 as a parity row; and any diagnostic it introduces carries a code in an implementation-local
@@ -110,7 +113,7 @@ shape, MduX takes the contract's shape at that re-pin; a local shape binds nobod
 ADR-026 AC-01 reads this rule: AC-01 is `met` for a pinned entry by the pin, and for a local
 extension only when all three labels are present and agree. `check_component_inventory.py` checks
 that agreement mechanically, so a local extension that is unlabelled in any one place fails the
-lint.
+lint. The same lint refuses a local extension recorded as `admitted` (D4).
 
 ### D4 — The sequencing table orders delivery
 
