@@ -52,8 +52,10 @@ byte-identity across MSVC, GCC and Clang is kept, and what evidence a locale app
 
 - **`IEC 62304:2006 §5.3 Software architectural design`.** The governed runtime keeps no shaping
   unit under either option; this record changes the host tool's decomposition, not the device's.
-  `mdux_verify_trust_zones()` continues to make a shaping dependency in a governed target a
-  configure-time error.
+  What keeps a shaping dependency out of the governed zone today is review, not a mechanism:
+  `mdux_verify_trust_zones()` rejects only the dependencies its pattern list names (Vulkan, GLFW,
+  cpp-httplib), and `mdux-governed-lint`'s header rule does not name a shaping or font library.
+  Decision 8 closes that gap before the baker grows any shaping code.
 - **`IEC 62304:2006 §7.1 Analysis of software contributing to hazardous situations`.** Mis-shaped,
   misplaced or reordered clinical text is a way for correct software to present wrong information.
   Decision 6 lists those failure modes now, before Tier 2 discovers them.
@@ -214,9 +216,21 @@ An approval is of **digests**: a re-bake that changes any package in L3 invalida
 strings it changed, and the gate F14 adds says so rather than carrying the approval forward.
 
 The two locales approved today, `en-US` and `fr-FR`, were approved under ADR-010 by the font
-recipe's `[locales]` list. They meet L1-L3 and L5; they have no fixture corpus (L4) and no approval
-record (L6). F13 and F14 deliver those records **in the same change that turns the gate on**, so no
-locale is grandfathered and none silently fails on the day the gate lands.
+recipe's `[locales]` list, and measured against this list most of their evidence is still owed:
+
+| # | `en-US` and `fr-FR` today | Closed by |
+|---|---|---|
+| L1 | **Not met.** Their committed strings shape correctly under the identity mapping, but none of the Tier 1 features is implemented: `GSUB` and `GPOS` are skipped, `kerning` is empty, and there is no NFC step | F2 (#401) |
+| L2 | **Partly.** `dejavu-ui` names both locales in `[locales]`; the chain is that one font, and no resolution is recorded because no fallback exists | F3 |
+| L3 | Met — `generated/font/dejavu-ui/` and the screen's text packages, byte-verified by the `evidence` label | — |
+| L4 | **Not met.** No fixture corpus | F14 |
+| L5 | Met for the checks that exist; the direction and stacked-mark obligations do not exist yet | F14 |
+| L6 | **Not met.** No approval record | F13 |
+| L7 | **Not met.** The Tier 1 controls for HAZ-SCRIPT-002 and HAZ-SCRIPT-009 are proposed, not implemented | F2 (#401), F14 |
+
+Those children bring both locales up to L1-L7 **before, or in the same change as, the gate that
+checks them**, so no locale is grandfathered and none silently fails on the day the gate lands.
+Until then both remain approved under ADR-010's terms and no stronger claim is made for them.
 
 ### D6 — Hazards registered prospectively
 
@@ -249,6 +263,23 @@ scripts, ligatures required by a script, `GPOS` positioning and CFF outlines are
 D2 feature lands with its tests and fixtures, and for locales approved under D5**; everything not
 yet landed fails the build as it does today. Hinting stays refused. The amendment is recorded in
 ADR-010 itself, beside the #318 amendment.
+
+### D8 — A mechanical control that keeps shaping off the device
+
+D1 says no shaping library enters any target, and the governed zone is where that matters most.
+Today nothing mechanical enforces it (see *Medical Device Considerations*). Before the baker gains
+shaping code, F2 (#401) extends the two existing gates rather than adding a third:
+
+- `_MDUX_FORBIDDEN_TARGET_PATTERNS` in `cmake/MduXTrustZones.cmake` gains the shaping, font and
+  Unicode libraries a contributor would plausibly reach for (HarfBuzz, FreeType, ICU, FriBidi), so a
+  governed target linking one by target name fails the configure step;
+- `mdux-governed-lint`'s platform-header rule (`GOV009`) gains their public headers, so a governed
+  source including one fails lint even when the library is found on a default search path — the same
+  gap that rule already closes for `<vulkan/vulkan.h>`.
+
+Neither gate sees a library linked by bare file path, nor one under a name the lists omit; that
+residual is reviewed in the change that adds the dependency, as it is for every other banned
+dependency today.
 
 ## Alternatives Considered
 
@@ -336,7 +367,8 @@ recorded.
 
 ## Implementation Notes
 
-- No runtime, baker or `generated/` change lands with this record.
+- No runtime, baker, CMake or `generated/` change lands with this record; D8's two gates land with
+  F2 (#401), before its first shaping code.
 - [ADR-010](ADR-010-no-on-device-text-shaping.md) decision 5 carries the amendment (D7) and points
   here.
 - `software_development_file/regulatory/ISO_14971/Risk_Management_File.md` points at D6 rather than
