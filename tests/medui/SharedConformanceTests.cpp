@@ -262,16 +262,20 @@ using DictionaryEntry = std::tuple<std::string, std::string, bool>;
     return entries;
 }
 
-/// @brief A closed named value as (field, member), e.g. (`on_press`, `TriggerHalt`).
-using NamedValueEntry = std::pair<std::string, std::string>;
+/// @brief A closed named value as (component, field, member), e.g. (`CriticalButton`, `on_press`,
+/// `TriggerHalt`). The component is part of the identity: two components may share a field name, and
+/// a member accepted on the wrong one is an extension like any other.
+using NamedValueEntry = std::tuple<std::string, std::string, std::string>;
 
-/// @brief Reads the pinned "Closed named values" table, whose continuation rows leave the field blank.
+/// @brief Reads the pinned "Closed named values" table, whose continuation rows leave the field and
+/// component blank.
 [[nodiscard]] std::set<NamedValueEntry> contractNamedValues(const std::filesystem::path& checkout) {
     const std::filesystem::path path = checkout / "spec" / "component-model.md";
     std::istringstream          lines{readFile(path)};
     std::set<NamedValueEntry>   entries;
     bool                        inTable = false;
     std::string                 field;
+    std::string                 component;
     for (std::string line; std::getline(lines, line);) {
         if (line.starts_with("| Field | Component | Members |")) {
             inTable = true;
@@ -292,12 +296,17 @@ using NamedValueEntry = std::pair<std::string, std::string>;
         }
         if (const std::vector<std::string> named = backtickValues(cells[0]); !named.empty()) {
             field = named.front();
+            const std::vector<std::string> owner = backtickValues(cells[1]);
+            if (owner.size() != 1) {
+                fail(std::format("{}: closed named-value row '{}' names no single component", path.generic_string(), line));
+            }
+            component = owner.front();
         }
         const std::vector<std::string> member = backtickValues(cells[2]);
         if (field.empty() || member.size() != 1) {
             fail(std::format("{}: closed named-value row '{}' names no single member of a field", path.generic_string(), line));
         }
-        entries.emplace(field, member.front());
+        entries.emplace(component, field, member.front());
     }
     if (entries.empty()) {
         fail(std::format("{}: closed named-value table is empty or missing", path.generic_string()));
@@ -305,17 +314,48 @@ using NamedValueEntry = std::pair<std::string, std::string>;
     return entries;
 }
 
-/// @brief The closed named values the compiler accepts, from the grammar it publishes.
+/// @brief The closed named values the compiler accepts, from the grammar it publishes: every member
+/// of a set, on every component field whose domain is that set.
 [[nodiscard]] std::set<NamedValueEntry> implementedNamedValues() {
-    const json::Value  document = md::grammar();
-    const json::Value* named    = document.find("namedValues");
-    if (named == nullptr) {
-        fail("the compiler's grammar publishes no namedValues");
+    const json::Value  document   = md::grammar();
+    const json::Value* named      = document.find("namedValues");
+    const json::Value* domains    = document.find("fieldDomains");
+    const json::Value* components = document.find("components");
+    if (named == nullptr || domains == nullptr || components == nullptr) {
+        fail("the compiler's grammar publishes no namedValues, fieldDomains or components");
     }
+    const auto stringAt = [](const json::Value& object, std::string_view key) {
+        const json::Value* value = object.find(key);
+        return value == nullptr ? std::string{} : std::string{value->asString().value_or("")};
+    };
+
+    // A domain whose form is "a member of namedValues.<set>" draws its values from that set.
+    constexpr std::string_view setPrefix = "a member of namedValues.";
+    std::map<std::string, std::string> setOfDomain;
+    for (const json::Value& domain : domains->elements()) {
+        if (const std::string form = stringAt(domain, "form"); form.starts_with(setPrefix)) {
+            setOfDomain.emplace(stringAt(domain, "name"), form.substr(setPrefix.size()));
+        }
+    }
+
     std::set<NamedValueEntry> entries;
-    for (const json::Member& set : named->members()) {
-        for (const json::Value& value : set.value.elements()) {
-            entries.emplace(set.key, std::string{value.asString().value_or("")});
+    for (const json::Value& component : components->elements()) {
+        const json::Value* fields = component.find("fields");
+        if (fields == nullptr) {
+            continue;
+        }
+        for (const json::Value& field : fields->elements()) {
+            const auto set = setOfDomain.find(stringAt(field, "domain"));
+            if (set == setOfDomain.end()) {
+                continue;
+            }
+            const json::Value* members = named->find(set->second);
+            if (members == nullptr) {
+                fail(std::format("the compiler's grammar names namedValues.{} and publishes no such set", set->second));
+            }
+            for (const json::Value& member : members->elements()) {
+                entries.emplace(stringAt(component, "name"), stringAt(field, "name"), std::string{member.asString().value_or("")});
+            }
         }
     }
     return entries;
