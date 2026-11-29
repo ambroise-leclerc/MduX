@@ -16,7 +16,7 @@ in the index below, numbers contiguous from ADR-001.
 | [ADR-007](ADR-007-evidence-pipeline-doctrine.md) | Evidence pipeline doctrine | Accepted | 2026-07-27 |
 | [ADR-008](ADR-008-zero-soup-ml-inference.md) | Zero-SOUP ML inference | Accepted | 2026-08-03 |
 | [ADR-009](ADR-009-in-repository-test-framework.md) | In-repository test framework, and SpecLab for BDD | Accepted | 2026-08-03 |
-| [ADR-010](ADR-010-no-on-device-text-shaping.md) | No on-device text shaping | Accepted | 2026-08-06 |
+| [ADR-010](ADR-010-no-on-device-text-shaping.md) | No on-device text shaping | Accepted; decision 5 amendment proposed by ADR-028 | 2026-08-06 |
 | [ADR-011](ADR-011-deterministic-medui-compile-boundary.md) | The deterministic `.medui` compile boundary | Accepted | 2026-08-11 |
 | [ADR-012](ADR-012-compiled-screen-artifacts.md) | What a compiled screen emits, and which parts are committed | Accepted | 2026-08-11 |
 | [ADR-013](ADR-013-verified-apple-silicon-macos-toolchain.md) | Verified Apple Silicon macOS toolchain | Accepted | 2026-08-23 |
@@ -34,8 +34,9 @@ in the index below, numbers contiguous from ADR-001.
 | [ADR-025](ADR-025-medui-studio-editing-and-reviewable-change-proposals.md) | MedUI Studio editing and reviewable change proposals | **Proposed** (maintainer acceptance, domain review) | 2026-09-14 |
 | [ADR-026](ADR-026-component-admission-criteria.md) | Component admission criteria | **Proposed** (maintainer acceptance) | 2026-11-26 |
 | [ADR-027](ADR-027-dictionary-extension-and-local-extensions.md) | Dictionary extension, dictionary versioning and local extensions | **Proposed** (maintainer acceptance) | 2026-11-29 |
+| [ADR-028](ADR-028-script-support-shaping-in-the-baker.md) | Script support: shaping moves into the baker, implemented in this repository | **Proposed** (maintainer acceptance) | 2026-11-29 |
 
-Every number from 001 to 027 appears exactly once. A superseded decision keeps its number and its
+Every number from 001 to 028 appears exactly once. A superseded decision keeps its number and its
 file — the trail is only useful if the abandoned turns are still visible.
 
 ## What is not here
@@ -69,7 +70,7 @@ decision record that lists only benefits documents an advertisement rather than 
 ## Writing a new ADR
 
 1. Copy [`template.md`](template.md).
-2. Take the next free number from the index above — currently **ADR-028**.
+2. Take the next free number from the index above — currently **ADR-029**.
 3. Name the file `ADR-NNN-short-description.md`, lowercase and hyphenated.
 4. Add a row to the index in this file. An ADR that is not indexed does not exist.
 5. If it supersedes an earlier decision, set that ADR's status to `Superseded by ADR-NNN`, link
