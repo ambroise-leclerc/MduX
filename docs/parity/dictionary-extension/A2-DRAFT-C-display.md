@@ -8,8 +8,9 @@ record in the release the [sequencing table](README.md#sequencing-table) names, 
 the fields beyond `id`, `width`, `height` and `position`. Component names are proposals, not
 existing APIs.
 
-Components here display; none writes device state, so `requirement` is optional on each, and is
-required only where `@safety_critical` already requires it (`MEDUI-E070`).
+Components here display; none writes device state, so `requirement` is an optional field of every
+one of them, listed in each table, and is required only where `@safety_critical` already requires it
+(`MEDUI-E070`).
 
 ---
 
@@ -22,7 +23,7 @@ Carried with F9's height and line-count budgets.
 | Component | Required fields | Optional fields |
 |---|---|---|
 | `Paragraph` | `text`, `color`, `max_lines`, `overflow` | `requirement` |
-| `Divider` | `color` | `orientation` |
+| `Divider` | `color` | `orientation`, `requirement` |
 
 ### Domains and named values
 
@@ -31,7 +32,7 @@ Carried with F9's height and line-count budgets.
 | `text` | TextKey; line breaks are baked per locale, never computed on the device |
 | `max_lines` | Number |
 | `overflow` | closed set `overflow`: `Refuse`, `Ellipsis` — required, so the policy is always explicit |
-| `orientation` | the B1 `orientation` set |
+| `orientation` | closed set `orientation`: `Vertical`, `Horizontal` — introduced here, reused by B1 and C3 |
 
 ### Diagnostics
 
@@ -43,6 +44,7 @@ Carried with F9's height and line-count budgets.
 ### Conformance cases
 
 - semantics and layout: `paragraph-valid`, `divider-valid`, `overflow-members`, `unknown-overflow`,
+  `orientation-members`, `unknown-orientation`,
   `paragraph-lines-exceeded` (`MEDUI-E050`); safety: `ellipsis-on-safety-critical`.
 - PRESENTATION: one line rectangle per baked line, per approved locale.
 
@@ -83,11 +85,11 @@ G2's diagnostic covers.
 
 | Component | Required fields | Optional fields |
 |---|---|---|
-| `ProgressBar` | `source`, `min`, `max`, `color` | `orientation` |
-| `Bar` | `source`, `min`, `max`, `color` | `orientation`, `zones` |
-| `ArcGauge` | `source`, `min`, `max`, `start_angle`, `sweep_angle`, `color` | `zones` |
-| `Scale` | `min`, `max`, `major_step`, `minor_step`, `shape`, `labels`, `color` | `zones` |
-| `ActivityIndicator` | `color` | — |
+| `ProgressBar` | `source`, `min`, `max`, `color` | `orientation`, `requirement` |
+| `Bar` | `source`, `min`, `max`, `color` | `orientation`, `zones`, `requirement` |
+| `ArcGauge` | `source`, `min`, `max`, `start_angle`, `sweep_angle`, `color` | `zones`, `requirement` |
+| `Scale` | `min`, `max`, `major_step`, `minor_step`, `shape`, `labels`, `color` | `zones`, `requirement` |
+| `ActivityIndicator` | `color` | `requirement` |
 
 ### Domains and named values
 
@@ -126,9 +128,9 @@ record says so rather than drawing an unbounded animation.
 
 | Component | Required fields | Optional fields |
 |---|---|---|
-| `LineChart` | `source`, `series`, `max_points`, `x_min`, `x_max`, `y_min`, `y_max`, `colors` | `grid` |
-| `BarChart` | `source`, `categories`, `series`, `y_min`, `y_max`, `colors` | `grid` |
-| `ScatterChart` | `source`, `max_points`, `x_min`, `x_max`, `y_min`, `y_max`, `color` | `grid` |
+| `LineChart` | `source`, `series`, `max_points`, `x_min`, `x_max`, `y_min`, `y_max`, `colors` | `grid`, `requirement` |
+| `BarChart` | `source`, `categories`, `series`, `y_min`, `y_max`, `colors` | `grid`, `requirement` |
+| `ScatterChart` | `source`, `max_points`, `x_min`, `x_max`, `y_min`, `y_max`, `color` | `grid`, `requirement` |
 
 ### Domains and named values
 
@@ -163,8 +165,8 @@ Axes, tick positions and axis labels are measured at build time; the device rece
 
 | Component | Required fields | Optional fields |
 |---|---|---|
-| `Table` | `source`, `columns`, `column_kinds`, `max_rows`, `rows_per_page`, `color` | — |
-| `List` | `source`, `item_kind`, `max_rows`, `rows_per_page`, `color` | — |
+| `Table` | `source`, `columns`, `column_kinds`, `max_rows`, `rows_per_page`, `color` | `requirement` |
+| `List` | `source`, `item_kind`, `max_rows`, `rows_per_page`, `color` | `requirement` |
 
 ### Domains and named values
 
@@ -201,8 +203,8 @@ not proposed here.
 
 | Component | Required fields | Optional fields |
 |---|---|---|
-| `QrCode` | `payload`, `error_correction` | — |
-| `Barcode` | `payload`, `symbology` | — |
+| `QrCode` | `payload`, `error_correction` | `requirement` |
+| `Barcode` | `payload`, `symbology` | `requirement` |
 
 ### Domains and named values
 

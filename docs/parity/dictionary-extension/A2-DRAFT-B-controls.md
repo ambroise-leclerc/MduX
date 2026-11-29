@@ -8,8 +8,11 @@ inherits the [common conventions](README.md#conventions-every-family-record-inhe
 domains and diagnostics; a field table lists only the fields beyond `id`, `width`, `height` and
 `position`. Component names are proposals, not existing APIs.
 
-Each control in this file writes device state through `source`, so `requirement` is required on
-every one of them (convention 2), and each is an actionable node with `MEDUI-PROFILE-INTERACTION`
+Every control in this file except B4's writes device state through `source`, so `requirement` is
+required on it (convention 2). B4's `IconButton` and `ButtonGroup` are buttons in the sense of `Button`:
+their `source` names a command or navigation binding rather than a value they hold, so, like `Button`,
+they carry `requirement` optionally — and a press that changes device state belongs on `CriticalButton`
+or E4's `ConfirmAction`, which require it. Each is an actionable node with `MEDUI-PROFILE-INTERACTION`
 vectors: press resolves to the node and to its source, never to a callable.
 
 ---
@@ -33,7 +36,7 @@ vectors: press resolves to the node and to its source, never to a callable.
 | `label` | TextKey |
 | `states` | TextKeyList of exactly two keys, off then on — so the state is carried by text as well as tint |
 | `options` | TextKeyList |
-| `orientation` | closed set `orientation`: `Vertical`, `Horizontal` |
+| `orientation` | the closed set `orientation` C1 introduces in R3: `Vertical`, `Horizontal` |
 
 ### Diagnostics
 

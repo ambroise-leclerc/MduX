@@ -50,8 +50,9 @@ machine-readable form of point 5):
 
 ### 2. A consumer pinned to an older release
 
-A consumer accepts exactly the dictionary of the commit it pins. An entry introduced by a later
-release is, for that consumer, an unknown entry, and is refused with the code an unknown entry of
+A consumer accepts exactly the dictionary of the commit it pins, plus the names it declares in
+`local_extensions` (point 3) and nothing else. An entry introduced by a later release and not so
+declared is, for that consumer, an unknown entry, and is refused with the code an unknown entry of
 its kind gets:
 
 | Entry introduced later | Refused with |
@@ -61,10 +62,13 @@ its kind gets:
 | member of a closed named set | `MEDUI-E034` named value outside its closed set |
 | value of a domain the pinned field does not accept | `MEDUI-E033` wrong semantic kind |
 
-It is never accepted on the strength of a newer contract, never ignored, and never downgraded to a
+It is never accepted because a newer contract defines it, never ignored, and never downgraded to a
 warning. An entry the pinned release deprecates is accepted; an entry a later release retires is
-still accepted by a consumer whose pin predates the retirement. Each outcome is a function of the
-pinned commit alone, so two consumers pinning the same commit agree on every screen.
+still accepted by a consumer whose pin predates the retirement. For every name the contract defines,
+and for every name it does not define that the consumer has not declared, the outcome is a function
+of the pinned commit alone — so two consumers pinning the same commit agree on every screen that uses
+no declared extension. A screen that uses one is outside that guarantee, which is what declaring it
+says.
 
 ### 3. Implementation-local extensions
 
@@ -94,7 +98,9 @@ names in the same release.
 ### 5. A machine-readable dictionary
 
 `spec/dictionary.json` lists every component, field, field domain, closed-set member and diagnostic
-with its state and the release that set it. It is generated from, or validated against, the tables
+with its history: the release that introduced it, the release that deprecated it if any, and the
+release that retired it if any. Keeping the whole history, not only the current state, is what lets
+the validator check that a retired entry was deprecated in an earlier published release. It is generated from, or validated against, the tables
 in `spec/component-model.md` and `spec/diagnostics.md` by `tools/validate.py`, so a consumer can
 compare the dictionary its compiler accepts with the one it pins, mechanically, instead of reading
 prose.
@@ -109,7 +115,7 @@ prose.
 | `semantics/unknown-component` (repointed) | rejection | a reserved-prefix component reports `MEDUI-E011` |
 | `semantics/unknown-field` (repointed) | rejection | a reserved-prefix field reports `MEDUI-E013` |
 | `semantics/unknown-*` members (repointed) | rejection | a reserved-prefix member reports `MEDUI-E034` |
-| `dictionary/states` | repository validator | every entry in `spec/dictionary.json` has a state; every retired entry has an earlier deprecation; no name appears twice across states |
+| `dictionary/states` | repository validator | every entry in `spec/dictionary.json` has an introduction release; every retired entry records a deprecation release that is published and earlier than its retirement; no name appears twice |
 
 A local extension that the pin defines cannot be detected by a schema case alone, because the
 schema does not know the dictionary; the harness checks it against `spec/dictionary.json` at the

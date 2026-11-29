@@ -104,7 +104,7 @@ position, not by number. A child needing `R0` needs no contract change and is no
 | A7 | R7 | several screens per product, the closed navigation graph, modal layers, paging; drafted by A7 |
 | A8 | R7 | compiled focus order and non-pointer activation, as INTERACTION vectors; drafted by A8 |
 | A9 | R8 | fixed-step animation, the closed easing set, reduced motion; drafted by A9 |
-| B1 | R4 | A2-DRAFT-B1 |
+| B1 | R4 | A2-DRAFT-B1 (reusing the `orientation` set C1 introduces in R3) |
 | B2 | R4 | A2-DRAFT-B2 |
 | B3 | R6 | A2-DRAFT-B3 (needs R3's overlay layer for `Dropdown`) |
 | B4 | R4 | A2-DRAFT-B4 (with C2, which `IconButton` needs) |

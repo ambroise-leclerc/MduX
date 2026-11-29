@@ -165,11 +165,13 @@ Carried with F10's unit-bearing templates.
 
 ### Diagnostics
 
-**range-inconsistent** for a hard range out of order, or a soft limit outside the hard range.
+**range-inconsistent** for a hard range out of order, a soft limit outside the hard range, or — when
+both are present — `soft_min` above `soft_max`. Either soft limit alone is accepted.
 
 ### Conformance cases
 
-- semantics: `quantity-input-valid`, `soft-outside-hard`, `hard-range-out-of-order`, `unknown-unit`.
+- semantics: `quantity-input-valid`, `quantity-input-one-soft-limit` (accepted), `soft-outside-hard`,
+  `soft-range-inverted`, `hard-range-out-of-order`, `unknown-unit`.
 - BINDING: an entered value outside the hard range is refused; between a soft and a hard limit it
   requires the read-back step before it reaches `source`.
 - INTERACTION: entry, read-back showing value and unit together, confirm and cancel; cancel leaves

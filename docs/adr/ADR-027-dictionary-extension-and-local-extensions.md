@@ -118,8 +118,9 @@ as a parity row; and any diagnostic it introduces carries a code in an implement
 namespace, `MDUX-X###`, never a `MEDUI-E###` code the contract has not allocated.
 
 A local extension is **promoted** by the re-pin that defines it: the comment line and the register
-row are removed, `contract` becomes `"pinned"`, and every implementation-local code is mapped to its
-allocated contract code — in the same change. If the contract accepts the entry in a different
+row are removed, and in the inventory a component's `contract` becomes `"pinned"` (dropping its
+`proposal`) while any other entry's `localEntries` row is removed; every implementation-local code is
+mapped to its allocated contract code — all in the same change, so the three labels never disagree. If the contract accepts the entry in a different
 shape, MduX takes the contract's shape at that re-pin; a local shape binds nobody upstream.
 
 ADR-026 AC-01 reads this rule: AC-01 is `met` for a pinned entry by the pin, and for a local
