@@ -12,8 +12,12 @@ engineering applied to it, and its features are justified by the device's risk m
 processes are covered elsewhere in this corpus, in [`../iec62366/`](../iec62366/) and
 [`../iso14971/`](../iso14971/).
 
-MduX provides no mechanism for this clause. A library has no intended use, no operators and no
-hazards of its own, so it cannot run either process on a device's behalf. What it can do, once
+MduX provides no mechanism for this clause. The library does carry hazard categories of its own —
+[`../iso14971/03-risk-analysis.md`](../iso14971/03-risk-analysis.md) records the trust-zone and
+exception-boundary ones and how MduX forecloses them — but it has no intended use, no operators
+and no clinical context, which are what an alarm system's usability and risk analysis are
+performed against. It therefore cannot run either process on a device's behalf; that remains the
+manufacturer's responsibility. What it can do, once
 epic #388's E1 lands, is make the on-screen part of the alarm design a compiled, budgeted and
 verified artifact that the manufacturer's usability file and risk file can point at as evidence.
 That is **planned**, not present.
