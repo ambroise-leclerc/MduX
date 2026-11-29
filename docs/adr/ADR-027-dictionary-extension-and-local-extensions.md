@@ -133,10 +133,11 @@ from the other side:
 
 - **The compiler against the pin.** `medui_tools_spec`'s pinned-corpus scenario compares the
   implemented components, fields and their requiredness, closed named values and diagnostic codes
-  with the pinned `spec/component-model.md` and `spec/diagnostics.md`, exactly. An entry the pin
-  does not define fails it whether labelled or not; the child that lands the first local extension
-  therefore also teaches that comparison to set aside the entries `medui-conformance.toml` labels,
-  which is the only way a local extension can pass it.
+  with the pinned `spec/component-model.md` and `spec/diagnostics.md`, exactly, after setting aside
+  the entries `medui-conformance.toml` labels. An unlabelled entry the pin does not define fails it,
+  and so does a label on an entry the pin *does* define, so a local-extension claim cannot be made
+  about the contract's own entries. That scenario reads the label lines itself, which is why their
+  format is exact.
 - **The labels against the compiler.** The inventory lint refuses a field, member or diagnostic
   label that `docs/medui/grammar.json` does not carry, so a label cannot outlive its entry.
 
@@ -208,8 +209,9 @@ contract identities that are never reused, and only the contract can promise tha
   `localEntries` list and a `rule` pointer on AC-01; `tools/docs-lint/check_component_inventory.py`
   checks D3's three labels.
 - `tests/medui/SharedConformanceTests.cpp` extends its exact dictionary comparison with the pin from
-  components and fields to closed named values and diagnostic codes. That is test code; it changes
-  no outcome today, because MduX accepts exactly the pinned set.
+  components and fields to closed named values (by component, field and member) and diagnostic
+  codes, and reads D3's labels to set them aside and to refuse one on a pinned entry. That is test
+  code; it changes no outcome today, because MduX accepts exactly the pinned set and labels nothing.
 - When the first local extension lands, `mdux-meduic --grammar` should mark it in
   `docs/medui/grammar.json` too; that is a compiler change and belongs to that child.
 

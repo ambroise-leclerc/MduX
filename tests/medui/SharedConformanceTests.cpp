@@ -390,20 +390,101 @@ using NamedValueEntry = std::tuple<std::string, std::string, std::string>;
     return codes;
 }
 
+/// @brief One `# local-extension: <Entry> <draft-id>` label of `medui-conformance.toml` (ADR-027 D3),
+/// split into the entry form it names: a component, `Component.field`, `Component.field=Member`, or an
+/// implementation-local `MDUX-X###` diagnostic. The inventory lint checks the form; this only splits it.
+struct LocalLabel {
+    std::string entry;
+    std::string component;
+    std::string field;
+    std::string member;
+    std::string diagnostic;
+};
+
+[[nodiscard]] std::vector<LocalLabel> localExtensionLabels() {
+    const std::filesystem::path path = std::filesystem::path{MDUX_REPO_ROOT} / "medui-conformance.toml";
+    std::istringstream          lines{readFile(path)};
+    constexpr std::string_view  prefix = "# local-extension:";
+    std::vector<LocalLabel>     labels;
+    for (std::string line; std::getline(lines, line);) {
+        if (!line.starts_with(prefix)) {
+            continue;
+        }
+        std::istringstream words{line.substr(prefix.size())};
+        std::string        entry;
+        std::string        draft;
+        std::string        extra;
+        if (!(words >> entry >> draft) || (words >> extra)) {
+            fail(std::format("{}: malformed local-extension label '{}'", path.generic_string(), line));
+        }
+        LocalLabel label{.entry = entry};
+        if (entry.starts_with("MDUX-X")) {
+            label.diagnostic = entry;
+        } else {
+            const std::size_t dot = entry.find('.');
+            label.component       = entry.substr(0, dot);
+            if (dot != std::string::npos) {
+                const std::string rest  = entry.substr(dot + 1);
+                const std::size_t equal = rest.find('=');
+                label.field             = rest.substr(0, equal);
+                if (equal != std::string::npos) {
+                    label.member = rest.substr(equal + 1);
+                }
+            }
+        }
+        labels.push_back(std::move(label));
+    }
+    return labels;
+}
+
 /// @brief Compares every kind of dictionary entry the compiler accepts with the pinned contract.
 ///
-/// ADR-027 D3 labels an entry the pin does not define; this exact comparison is what makes an
-/// unlabelled one fail. It admits no local extension, so the first child that lands one also teaches
-/// it to set the entries `medui-conformance.toml` labels aside before comparing.
+/// ADR-027 D3 labels an entry the pin does not define. The comparison is exact once the labelled
+/// entries are set aside, so an unlabelled extension fails it; and a label on an entry the pin does
+/// define fails it too, so a local-extension claim cannot be made about the contract's own entries.
 void checkComponentDictionary(const std::filesystem::path& checkout, mdux::spec::Checks& checks) {
-    checks.expect(implementedDictionary() == contractDictionary(checkout),
-                  "the implemented component/field/requiredness set exactly matches the pinned "
-                  "spec/component-model.md table");
-    checks.expect(implementedNamedValues() == contractNamedValues(checkout),
-                  "the implemented closed named values exactly match the pinned spec/component-model.md "
-                  "'Closed named values' table");
-    checks.expect(implementedDiagnosticCodes() == contractDiagnosticCodes(checkout),
-                  "the implemented diagnostic codes exactly match the pinned spec/diagnostics.md registry");
+    const std::set<DictionaryEntry> contract       = contractDictionary(checkout);
+    const std::set<NamedValueEntry> contractValues = contractNamedValues(checkout);
+    const std::set<std::string>     contractCodes  = contractDiagnosticCodes(checkout);
+    std::set<DictionaryEntry>       implemented    = implementedDictionary();
+    std::set<NamedValueEntry>       values         = implementedNamedValues();
+    std::set<std::string>           codes          = implementedDiagnosticCodes();
+
+    for (const LocalLabel& label : localExtensionLabels()) {
+        const auto inComponent = [&label](const auto& entry) { return std::get<0>(entry) == label.component; };
+        const auto inField     = [&](const auto& entry) { return inComponent(entry) && std::get<1>(entry) == label.field; };
+        bool       pinned      = false;
+        if (!label.diagnostic.empty()) {
+            pinned = contractCodes.contains(label.diagnostic);
+            codes.erase(label.diagnostic);
+        } else if (label.field.empty()) {
+            pinned = std::ranges::any_of(contract, inComponent);
+            std::erase_if(implemented, inComponent);
+            std::erase_if(values, inComponent);
+        } else if (label.member.empty()) {
+            pinned = std::ranges::any_of(contract, inField);
+            std::erase_if(implemented, inField);
+            std::erase_if(values, inField);
+        } else {
+            const NamedValueEntry member{label.component, label.field, label.member};
+            pinned = contractValues.contains(member);
+            values.erase(member);
+        }
+        checks.expect(!pinned,
+                      std::format("medui-conformance.toml labels {} a local extension, but the pinned contract "
+                                  "defines it",
+                                  label.entry));
+    }
+
+    checks.expect(implemented == contract,
+                  "the implemented component/field/requiredness set, less labelled local extensions, exactly "
+                  "matches the pinned spec/component-model.md table");
+    checks.expect(values == contractValues,
+                  "the implemented closed named values, less labelled local extensions, exactly match the "
+                  "pinned spec/component-model.md 'Closed named values' table");
+    checks.expect(codes == contractCodes,
+                  "the implemented diagnostic codes, less labelled local extensions, exactly match the pinned "
+                  "spec/diagnostics.md registry");
 }
 
 [[nodiscard]] std::vector<Case> loadCases(const std::filesystem::path& root) {

@@ -285,6 +285,8 @@ class CheckComponentInventoryTests(unittest.TestCase):
     def test_rejects_a_malformed_or_repeated_manifest_label(self) -> None:
         """Refuse a label that does not parse, so it cannot silently label nothing, and a repeated one."""
         self.assert_one_finding(BASE, "malformed local-extension label", manifest=MANIFEST + "# local-extension: label\n")
+        for variant in ("#local-extension: Label A2-DRAFT-B1", "# local-extension:  Label A2-DRAFT-B1", "# local-extension: Label A2-DRAFT-B1 extra"):
+            self.assert_one_finding(BASE, "malformed local-extension label", manifest=MANIFEST + variant + "\n")
         repeated = MANIFEST + "# local-extension: Label A\n# local-extension: Label A\n"
         self.assert_one_finding(self.mutated(as_local_extension), "labels Label more than once", manifest=repeated)
 

@@ -83,7 +83,10 @@ ENTRY_FORM = re.compile(
 # ADR-027 D3: `# local-extension: <Entry> <draft-id>`. Any comment that starts like one and does not
 # match is a finding, so a malformed label cannot silently label nothing.
 LOCAL_EXTENSION_PREFIX = re.compile(r"^#\s*local-extension\s*:", re.MULTILINE)
-LOCAL_EXTENSION_LINE = re.compile(rf"^#\s*local-extension:\s*(?P<name>{ENTRY})\s+(?P<draft>\S+)\s*$")
+# The line itself is exact - `# local-extension: ` with one space each side - because the pinned-corpus
+# scenario in medui_tools_spec reads it too, and a variant this accepted and that skipped would label
+# an entry for one check and not the other.
+LOCAL_EXTENSION_LINE = re.compile(rf"^# local-extension: (?P<name>{ENTRY}) (?P<draft>\S+)$")
 CRITERION_HEADING = re.compile(r"^### (?P<id>AC-\d{2}) (?P<title>.+?)\s*$", re.MULTILINE)
 PREFIX = "mdux-component-inventory"
 
