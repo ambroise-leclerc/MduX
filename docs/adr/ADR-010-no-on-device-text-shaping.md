@@ -192,8 +192,9 @@ Concretely:
    target, and lists the features each tier requires. A right-to-left or contextual script, a
    ligature a script requires, `GPOS` positioning or a CFF outline is admitted only as the ADR-028
    feature it depends on lands with its tests and its fixture corpus, and only for a locale approved
-   under ADR-028 D5; everything not yet landed fails the build exactly as this decision says.
-   Hinting stays refused. The device boundary is unchanged: the runtime still draws positioned glyph
+   under ADR-028 D5; everything not yet landed fails the build exactly as this decision says, through
+   `mdux-textbake`'s declared repertoire (`TXT026`), which widens only with the features its new
+   ranges need. Hinting is unchanged: its bytecode is stepped over and never applied. The device boundary is unchanged: the runtime still draws positioned glyph
    runs, and decision 4's exception is not widened. Until ADR-028 is accepted, this decision reads
    as written above.
 6. The canonical schema that describes both baked packages (`mdux.text.schema`,

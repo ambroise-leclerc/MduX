@@ -20,9 +20,13 @@ How that bound is enforced today, precisely, because the amendment below changes
   (`tools/text/Truetype.cppm` explains why a presence rule would refuse every real font), so a
   baked run is one code point to one glyph through `cmap`, advanced by `hmtx`. The font package's
   `kerning` array is emitted empty.
-- **Scripts** are refused through the charset and the locale list: a string containing a code point
-  outside the font package's declared charset fails `mdux-textbake`, and a screen whose locale the
-  font recipe's `[locales]` does not approve fails the `.medui` compiler.
+- **Scripts** are refused by a declared repertoire, before the font is consulted: `mdux-textbake`
+  refuses any code point outside ADR-010's v1 scope — Latin, Greek and Cyrillic, left to right, with
+  those blocks' combining marks carved out — with `TXT026` (`v1Repertoire` in
+  `tools/text/TextBake.cpp`). The font's own charset does not do this: a font package may bake an
+  Arabic letter or a combining acute, and the lookup would succeed while the pen walk drew it wrong.
+  Separately, a screen whose locale the font recipe's `[locales]` does not approve fails the `.medui`
+  compiler.
 - **Composite glyphs** have been flattened in the baker since #318, which was decision 5's first
   amendment.
 
@@ -261,7 +265,10 @@ that.
 Decision 5 changes from a fixed refusal to a closed, growing list. Right-to-left and contextual
 scripts, ligatures required by a script, `GPOS` positioning and CFF outlines are admitted **as each
 D2 feature lands with its tests and fixtures, and for locales approved under D5**; everything not
-yet landed fails the build as it does today. Hinting stays refused. The amendment is recorded in
+yet landed fails the build as it does today. The mechanism is the declared repertoire: it widens by
+a range only in the change that lands the D2 features that range's script needs, so `TXT026` keeps
+refusing every script whose shaping has not landed. Hinting is unchanged: its bytecode is stepped
+over and never applied, which is not a refusal and does not become one. The amendment is recorded in
 ADR-010 itself, beside the #318 amendment.
 
 ### D8 — A mechanical control that keeps shaping off the device
@@ -357,9 +364,13 @@ recorded.
 
 ### Risks
 
-- **The from-scratch shaper is wrong where the fixtures do not look.** Mitigation: the bake refuses any
-  feature or lookup outside D2 rather than skipping it, so an unexercised path is a build failure;
-  fixture corpora are reviewed per locale; Unicode's own conformance vectors cover the algorithms.
+- **The from-scratch shaper is wrong where the fixtures do not look.** The bake refuses a feature or
+  lookup type outside D2 rather than skipping it, but that bounds only *which* code can run: a string
+  that combines listed features in a way no fixture exercises still bakes, through a path nobody
+  reviewed. That residual is accepted, not closed. Mitigation: unit tests per lookup type, Unicode's
+  own conformance vectors for the algorithms, a fixture corpus per locale built to cover every
+  reordering, joining and mark class the approved fonts use, and rendered verification and native-reader
+  review of the committed screens themselves — which is what a device actually shows.
 - **Tier 4 does not converge.** Mitigation: D1 names the trigger and the response — a superseding ADR
   moving the whole baker — so the fallback is a decision rather than a drift.
 - **A fixture is derived from a reference engine and inherits its error.** Mitigation: the corpus
