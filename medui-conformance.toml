@@ -10,3 +10,11 @@ positions = "full"
 # RENDERED (R01-R04) is gated against `mdux.verify`'s own arithmetic; EVIDENCE (E01-E03) is gated as
 # aggregate list logic over the 31 aggregate-evidence vectors and the 29 evidence contract cases.
 profiles = ["MEDUI-PROFILE-RENDERED", "MEDUI-PROFILE-EVIDENCE"]
+
+# Local dictionary extensions (ADR-027 D3). One line per entry MduX accepts that the release pinned
+# above does not define, in the form `# local-extension: <Name> <draft-id>`. A comment, because the
+# pinned manifest refuses unknown keys; A2-DRAFT-V proposes a `local_extensions` key to replace it.
+# An entry listed here is implementation-local and is no part of any conformance claim. It must also
+# appear in docs/parity/requirements.md and as `"contract": "local-extension"` in
+# docs/medui/component-inventory.json; check_component_inventory.py keeps the three in agreement.
+# There are none.

@@ -6,7 +6,8 @@
   "criteria": [
     {
       "id": "AC-01",
-      "title": "Contract status"
+      "title": "Contract status",
+      "rule": "docs/adr/ADR-027-dictionary-extension-and-local-extensions.md"
     },
     {
       "id": "AC-02",
@@ -249,6 +250,7 @@
     {
       "name": "Row",
       "status": "provisional",
+      "contract": "pinned",
       "workstream": "baseline",
       "issue": 194,
       "criteria": {
@@ -303,10 +305,7 @@
         },
         "AC-10": {
           "status": "partial",
-          "closedBy": [
-            "H2",
-            "A2"
-          ],
+          "closedBy": "H2",
           "note": "layout and parser unit tests exist, and a pixel test compares its synthetic panel; no noheap case renders a compiled Row; the pinned corpus carries PRESENTATION and PIXELS vectors naming this component, and MduX claims and runs only the compiler phases and the RENDERED and EVIDENCE profiles"
         },
         "AC-11": {
@@ -324,6 +323,7 @@
     {
       "name": "Label",
       "status": "provisional",
+      "contract": "pinned",
       "workstream": "baseline",
       "issue": 242,
       "criteria": {
@@ -375,9 +375,7 @@
         },
         "AC-10": {
           "status": "partial",
-          "closedBy": [
-            "A2"
-          ],
+          "closedBy": "H2",
           "note": "unit, noheap and pixel tests exist; the pinned corpus carries PRESENTATION and PIXELS vectors naming this component, and MduX claims and runs only the compiler phases and the RENDERED and EVIDENCE profiles"
         },
         "AC-11": {
@@ -395,6 +393,7 @@
     {
       "name": "Image",
       "status": "provisional",
+      "contract": "pinned",
       "workstream": "baseline",
       "issue": 256,
       "criteria": {
@@ -447,10 +446,7 @@
         },
         "AC-10": {
           "status": "partial",
-          "closedBy": [
-            "H2",
-            "A2"
-          ],
+          "closedBy": "H2",
           "note": "unit and pixel tests exist; no noheap case names this component; the pinned corpus carries PRESENTATION and PIXELS vectors naming this component, and MduX claims and runs only the compiler phases and the RENDERED and EVIDENCE profiles"
         },
         "AC-11": {
@@ -468,6 +464,7 @@
     {
       "name": "Button",
       "status": "provisional",
+      "contract": "pinned",
       "workstream": "baseline",
       "issue": 261,
       "criteria": {
@@ -521,9 +518,7 @@
         },
         "AC-10": {
           "status": "partial",
-          "closedBy": [
-            "A2"
-          ],
+          "closedBy": "H2",
           "note": "unit tests of each refusal, a noheap case, a pixel test of its face and a pointer step in a replayed scenario exist; the pinned corpus carries INTERACTION, PRESENTATION and PIXELS vectors naming this component, and MduX claims and runs only the compiler phases and the RENDERED and EVIDENCE profiles"
         },
         "AC-11": {
@@ -541,6 +536,7 @@
     {
       "name": "CriticalButton",
       "status": "provisional",
+      "contract": "pinned",
       "workstream": "baseline",
       "issue": 261,
       "criteria": {
@@ -596,9 +592,7 @@
         },
         "AC-10": {
           "status": "partial",
-          "closedBy": [
-            "A2"
-          ],
+          "closedBy": "H2",
           "note": "unit tests of each refusal, a noheap case, a pixel test of its face and label and a pointer step in the committed scenario exist; the pinned corpus carries INTERACTION, PRESENTATION and PIXELS vectors naming this component, and MduX claims and runs only the compiler phases and the RENDERED and EVIDENCE profiles"
         },
         "AC-11": {
@@ -616,6 +610,7 @@
     {
       "name": "NumericDisplay",
       "status": "provisional",
+      "contract": "pinned",
       "workstream": "baseline",
       "issue": 258,
       "criteria": {
@@ -680,7 +675,7 @@
           "status": "partial",
           "closedBy": [
             "H1",
-            "A2"
+            "H2"
           ],
           "note": "unit tests of each refusal and a noheap case exist; no pixel test compares drawn digits - the rendered checks reach only the node's bounds; the pinned corpus carries BINDING and PRESENTATION vectors naming this component, and MduX claims and runs only the compiler phases and the RENDERED and EVIDENCE profiles"
         },
@@ -699,6 +694,7 @@
     {
       "name": "Clock",
       "status": "provisional",
+      "contract": "pinned",
       "workstream": "baseline",
       "issue": 258,
       "criteria": {
@@ -761,7 +757,7 @@
           "status": "partial",
           "closedBy": [
             "H1",
-            "A2"
+            "H2"
           ],
           "note": "unit tests of each refusal and a noheap case exist; no pixel test compares a drawn time; the pinned corpus carries BINDING and PRESENTATION vectors naming this component, and MduX claims and runs only the compiler phases and the RENDERED and EVIDENCE profiles. Those BINDING vectors also refuse an impossible date and a five-digit year under TimeSeconds, where recordClock() checks only the fields the format draws - a divergence to settle before that profile is claimed"
         },
@@ -780,6 +776,7 @@
     {
       "name": "StatusIndicator",
       "status": "provisional",
+      "contract": "pinned",
       "workstream": "baseline",
       "issue": 259,
       "criteria": {
@@ -837,9 +834,7 @@
         },
         "AC-10": {
           "status": "partial",
-          "closedBy": [
-            "A2"
-          ],
+          "closedBy": "H2",
           "note": "unit tests of each refusal, a noheap case and a pixel test of each bound state exist; the pinned corpus carries BINDING and PRESENTATION vectors naming this component, and MduX claims and runs only the compiler phases and the RENDERED and EVIDENCE profiles"
         },
         "AC-11": {
@@ -857,6 +852,7 @@
     {
       "name": "TextInput",
       "status": "provisional",
+      "contract": "pinned",
       "workstream": "baseline",
       "issue": 260,
       "criteria": {
@@ -917,9 +913,7 @@
         },
         "AC-10": {
           "status": "partial",
-          "closedBy": [
-            "A2"
-          ],
+          "closedBy": "H2",
           "note": "unit tests of each refusal, a noheap case, a pixel test of a bound value and caret, and key and text steps in the committed scenario exist; the pinned corpus carries BINDING, INTERACTION and PRESENTATION vectors naming this component, and MduX claims and runs only the compiler phases and the RENDERED and EVIDENCE profiles"
         },
         "AC-11": {
@@ -937,6 +931,7 @@
     {
       "name": "SignalTrace",
       "status": "provisional",
+      "contract": "pinned",
       "workstream": "baseline",
       "issue": 257,
       "criteria": {
@@ -999,7 +994,7 @@
           "status": "partial",
           "closedBy": [
             "H1",
-            "A2"
+            "H2"
           ],
           "note": "unit tests of each refusal and a noheap case exist; no pixel test compares a drawn waveform - the rendered checks reach only the node's bounds; the pinned corpus carries BINDING and PRESENTATION vectors naming this component, and MduX claims and runs only the compiler phases and the RENDERED and EVIDENCE profiles"
         },
@@ -1018,6 +1013,7 @@
     {
       "name": "VulkanViewport",
       "status": "provisional",
+      "contract": "pinned",
       "workstream": "baseline",
       "issue": 323,
       "criteria": {
@@ -1077,10 +1073,7 @@
         },
         "AC-10": {
           "status": "partial",
-          "closedBy": [
-            "H2",
-            "A2"
-          ],
+          "closedBy": "H2",
           "note": "unit tests and a pixel test of a bound waterfall exist; no noheap case names this component; the pinned corpus carries BINDING and PRESENTATION vectors naming this component, and MduX claims and runs only the compiler phases and the RENDERED and EVIDENCE profiles"
         },
         "AC-11": {

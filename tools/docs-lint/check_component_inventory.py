@@ -25,7 +25,12 @@ half that goes stale without anyone noticing:
   what is owed falls to more than one - and each is declared;
 - a `proposed` component names a declared workstream and asserts no criteria, because nobody can
   have met a criterion for a component that has not been designed;
-- a `declined` component records why.
+- a `declined` component records why;
+- AC-01 names the rule it reads, and that rule exists;
+- every component in the dictionary states its `contract`, `pinned` or `local-extension`, and a
+  local extension is labelled in all three places ADR-027 D3 names - a `# local-extension:` line in
+  `medui-conformance.toml`, a row of the register in `docs/parity/requirements.md`, and this file -
+  while a pinned one appears in neither, and no label names anything else.
 
 Usage:
     python3 tools/docs-lint/check_component_inventory.py [--repo-root PATH]
@@ -43,6 +48,9 @@ from pathlib import Path
 INVENTORY = "docs/medui/component-inventory.json"
 GRAMMAR = "docs/medui/grammar.json"
 DECISION = "docs/adr/ADR-026-component-admission-criteria.md"
+MANIFEST = "medui-conformance.toml"
+REGISTER = "docs/parity/requirements.md"
+REGISTER_HEADING = "## Local dictionary extensions"
 
 COMPONENT_STATUSES = frozenset({"admitted", "provisional", "proposed", "declined"})
 IN_DICTIONARY = frozenset({"admitted", "provisional"})
@@ -56,6 +64,11 @@ FLOOR = ("AC-01", "AC-02", "AC-04", "AC-05")
 CONDITIONAL = frozenset({"AC-05", "AC-06", "AC-07", "AC-08"})
 SHORTFALLS = frozenset({"partial", "unmet"})
 CRITERION_STATUSES = frozenset({"met", "partial", "unmet", "not-applicable"})
+CONTRACTS = frozenset({"pinned", "local-extension"})
+# ADR-027 D3: `# local-extension: <Name> <draft-id>`. Any comment that starts like one and does not
+# match is a finding, so a malformed label cannot silently label nothing.
+LOCAL_EXTENSION_PREFIX = re.compile(r"^#\s*local-extension\s*:", re.MULTILINE)
+LOCAL_EXTENSION_LINE = re.compile(r"^#\s*local-extension:\s*(?P<name>[A-Z][A-Za-z0-9]*)\s+(?P<draft>\S+)\s*$")
 CRITERION_HEADING = re.compile(r"^### (?P<id>AC-\d{2}) (?P<title>.+?)\s*$", re.MULTILINE)
 PREFIX = "mdux-component-inventory"
 
@@ -63,6 +76,95 @@ PREFIX = "mdux-component-inventory"
 def decision_criteria(text: str) -> list[tuple[str, str]]:
     """Return the (id, title) pairs ADR-026 defines, in document order."""
     return [(match["id"], match["title"]) for match in CRITERION_HEADING.finditer(text)]
+
+
+def manifest_extensions(text: str) -> tuple[list[str], list[str]]:
+    """Return the names `medui-conformance.toml` labels local extensions, and the malformed labels."""
+    names: list[str] = []
+    malformed: list[str] = []
+    for line in text.splitlines():
+        if not LOCAL_EXTENSION_PREFIX.match(line):
+            continue
+        if match := LOCAL_EXTENSION_LINE.match(line):
+            names.append(match["name"])
+        else:
+            malformed.append(line)
+    return names, malformed
+
+
+def register_extensions(text: str) -> list[str] | None:
+    """Return the component names in the register's table, or None when the section is absent."""
+    lines = text.splitlines()
+    try:
+        start = lines.index(REGISTER_HEADING)
+    except ValueError:
+        return None
+    rows: list[str] = []
+    for line in lines[start + 1:]:
+        if line.startswith("## "):
+            break
+        if line.startswith("|"):
+            rows.append(line)
+    # The first table row is the header, the second its separator; everything after is an entry.
+    return [row.strip("|").split("|")[0].strip().strip("`") for row in rows[2:]]
+
+
+def check_contracts(components: list, criteria: list, manifest: str, register: str, root: Path) -> list[str]:
+    """Check ADR-027 D3: every local extension is labelled in all three places, and nothing else is."""
+    findings: list[str] = []
+    ac01 = next((item for item in criteria if item.get("id") == "AC-01"), {})
+    rule = ac01.get("rule")
+    if rule is None:
+        findings.append("AC-01: names no rule; it reads ADR-027's local-extension rule")
+    elif problem := evidence_problem(root, rule):
+        findings.append(f"AC-01: rule {problem.removeprefix('evidence path ')}")
+
+    labelled, malformed = manifest_extensions(manifest)
+    findings.extend(f"{MANIFEST}: malformed local-extension label {line!r}" for line in malformed)
+    registered = register_extensions(register)
+    if registered is None:
+        findings.append(f"{REGISTER}: has no '{REGISTER_HEADING}' section")
+        registered = []
+    for source, names in ((MANIFEST, labelled), (REGISTER, registered)):
+        for name in sorted({name for name in names if names.count(name) > 1}):
+            findings.append(f"{source}: labels {name} more than once")
+
+    local: set[str] = set()
+    for component in components:
+        name, status = component.get("name"), component.get("status")
+        if not isinstance(name, str) or status not in COMPONENT_STATUSES:
+            continue
+        contract = component.get("contract")
+        if status not in IN_DICTIONARY:
+            if contract is not None:
+                findings.append(f"{name}: a '{status}' component states a contract; only a dictionary entry has one")
+            continue
+        if contract not in CONTRACTS:
+            findings.append(f"{name}: contract {contract!r} is not one of {sorted(CONTRACTS)}")
+            continue
+        criterion = component.get("criteria", {}).get("AC-01", {}) if isinstance(component.get("criteria"), dict) else {}
+        evidence = criterion.get("evidence") if isinstance(criterion, dict) else None
+        evidence = evidence if isinstance(evidence, list) else []
+        if contract == "pinned":
+            if MANIFEST not in evidence:
+                findings.append(f"{name}: a pinned entry's AC-01 evidence must name {MANIFEST}")
+            if "proposal" in component:
+                findings.append(f"{name}: a pinned entry names no proposal; it is already in the contract")
+            continue
+        local.add(name)
+        proposal = component.get("proposal")
+        if not isinstance(proposal, str) or not proposal.strip():
+            findings.append(f"{name}: a local extension must name its draft record in proposal")
+        for required in (MANIFEST, REGISTER):
+            if required not in evidence:
+                findings.append(f"{name}: a local extension's AC-01 evidence must name {required}")
+
+    for source, names in ((MANIFEST, labelled), (REGISTER, registered)):
+        for name in sorted(local - set(names)):
+            findings.append(f"{name}: a local extension the inventory records is not labelled in {source}")
+        for name in sorted(set(names) - local):
+            findings.append(f"{name}: labelled a local extension in {source} but not one in the inventory")
+    return findings
 
 
 def evidence_problem(root: Path, path: object) -> str | None:
@@ -132,6 +234,8 @@ def check(root: Path) -> list[str]:
         inventory = json.loads((root / INVENTORY).read_text(encoding="utf-8"))
         grammar = json.loads((root / GRAMMAR).read_text(encoding="utf-8"))
         decision = (root / DECISION).read_text(encoding="utf-8")
+        manifest = (root / MANIFEST).read_text(encoding="utf-8")
+        register = (root / REGISTER).read_text(encoding="utf-8")
     except (OSError, json.JSONDecodeError) as error:
         return [f"cannot read an input: {error}"]
 
@@ -201,6 +305,7 @@ def check(root: Path) -> list[str]:
             findings.append(f"{name}: workstream {component.get('workstream')!r} is not a declared child")
         if status == "declined" and not component.get("reason"):
             findings.append(f"{name}: 'declined' records no reason")
+    findings.extend(check_contracts(components, inventory.get("criteria", []), manifest, register, root))
     return findings
 
 

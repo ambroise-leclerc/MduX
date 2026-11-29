@@ -18,7 +18,7 @@ DECISION = "".join(f"### {identifier} {title}\n\ntext\n\n" for identifier, title
 GRAMMAR = {"components": [{"name": "Label", "fields": []}]}
 BASE = {
     "criteria": [
-        {"id": "AC-01", "title": "Contract"},
+        {"id": "AC-01", "title": "Contract", "rule": "rule.md"},
         {"id": "AC-02", "title": "Grammar"},
         {"id": "AC-03", "title": "Cost"},
         {"id": "AC-04", "title": "Draw"},
@@ -30,8 +30,9 @@ BASE = {
         {
             "name": "Label",
             "status": "provisional",
+            "contract": "pinned",
             "criteria": {
-                "AC-01": {"status": "met", "evidence": ["evidence.txt"]},
+                "AC-01": {"status": "met", "evidence": ["medui-conformance.toml"]},
                 "AC-02": {"status": "met", "evidence": ["evidence.txt"]},
                 "AC-03": {"status": "partial", "closedBy": "A5", "note": "no cost function"},
                 "AC-04": {"status": "met", "evidence": ["evidence.txt"]},
@@ -41,16 +42,33 @@ BASE = {
         {"name": "Checkbox", "status": "proposed", "workstream": "B1"},
     ],
 }
+MANIFEST = 'commit = "0"\n# Local dictionary extensions. There are none.\n'
+REGISTER = "# Requirements\n\n## Local dictionary extensions\n\n| Component | Draft |\n|---|---|\n\n## Next\n\n| a | b |\n|---|---|\n| `Other` | x |\n"
+
+
+def as_local_extension(document: dict, name: str = "Label") -> None:
+    """Record `name` as a local extension in the inventory half of the three labels."""
+    component = next(item for item in document["components"] if item["name"] == name)
+    component["contract"] = "local-extension"
+    component["proposal"] = "A2-DRAFT-B1"
+    component["criteria"]["AC-01"]["evidence"] = ["medui-conformance.toml", "docs/parity/requirements.md"]
 
 
 class CheckComponentInventoryTests(unittest.TestCase):
-    def findings_for(self, document: dict, grammar: dict = GRAMMAR, decision: str = DECISION) -> list[str]:
+    def findings_for(
+        self, document: dict, grammar: dict = GRAMMAR, decision: str = DECISION,
+        manifest: str = MANIFEST, register: str = REGISTER,
+    ) -> list[str]:
         """Write the smallest repository carrying `document` and return the checker's findings."""
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
             (root / "docs" / "medui").mkdir(parents=True)
             (root / "docs" / "adr").mkdir()
+            (root / "docs" / "parity").mkdir()
             (root / "evidence.txt").write_text("", encoding="utf-8")
+            (root / "rule.md").write_text("", encoding="utf-8")
+            (root / inventory.MANIFEST).write_text(manifest, encoding="utf-8")
+            (root / inventory.REGISTER).write_text(register, encoding="utf-8")
             (root / inventory.INVENTORY).write_text(json.dumps(document), encoding="utf-8")
             (root / inventory.GRAMMAR).write_text(json.dumps(grammar), encoding="utf-8")
             (root / inventory.DECISION).write_text(decision, encoding="utf-8")
@@ -224,6 +242,68 @@ class CheckComponentInventoryTests(unittest.TestCase):
         self.assert_one_finding(document, "Checkbox: listed more than once")
         document = self.mutated(lambda d: d["components"][1].update(status="declined"))
         self.assert_one_finding(document, "'declined' records no reason")
+
+
+    def test_accepts_a_local_extension_labelled_in_all_three_places(self) -> None:
+        """Accept a local extension the manifest, the register and the inventory all name."""
+        manifest = MANIFEST + "# local-extension: Label A2-DRAFT-B1\n"
+        register = REGISTER.replace("|---|---|\n\n## Next", "|---|---|\n| `Label` | A2-DRAFT-B1 |\n\n## Next")
+        document = self.mutated(as_local_extension)
+        self.assertEqual(self.findings_for(document, manifest=manifest, register=register), [])
+
+    def test_rejects_a_local_extension_missing_a_label(self) -> None:
+        """Refuse a local extension the manifest or the register is silent about."""
+        manifest = MANIFEST + "# local-extension: Label A2-DRAFT-B1\n"
+        document = self.mutated(as_local_extension)
+        self.assert_one_finding(document, "Label: a local extension the inventory records is not labelled in docs/parity/requirements.md", manifest=manifest)
+        register = REGISTER.replace("|---|---|\n\n## Next", "|---|---|\n| `Label` | A2-DRAFT-B1 |\n\n## Next")
+        self.assert_one_finding(document, "is not labelled in medui-conformance.toml", register=register)
+
+    def test_rejects_a_label_on_a_pinned_entry(self) -> None:
+        """Refuse a manifest or register label on an entry the inventory records as pinned."""
+        manifest = MANIFEST + "# local-extension: Label A2-DRAFT-B1\n"
+        self.assert_one_finding(BASE, "Label: labelled a local extension in medui-conformance.toml", manifest=manifest)
+        register = REGISTER.replace("|---|---|\n\n## Next", "|---|---|\n| `Label` | A2-DRAFT-B1 |\n\n## Next")
+        self.assert_one_finding(BASE, "Label: labelled a local extension in docs/parity/requirements.md", register=register)
+
+    def test_rejects_a_malformed_or_repeated_manifest_label(self) -> None:
+        """Refuse a label that does not parse, so it cannot silently label nothing, and a repeated one."""
+        self.assert_one_finding(BASE, "malformed local-extension label", manifest=MANIFEST + "# local-extension: label\n")
+        repeated = MANIFEST + "# local-extension: Label A\n# local-extension: Label A\n"
+        self.assert_one_finding(self.mutated(as_local_extension), "labels Label more than once", manifest=repeated)
+
+    def test_rejects_a_missing_or_unknown_contract(self) -> None:
+        """Refuse a dictionary entry with no contract, and a proposed component that states one."""
+        self.assert_one_finding(self.mutated(lambda d: d["components"][0].pop("contract")), "Label: contract None")
+        self.assert_one_finding(
+            self.mutated(lambda d: d["components"][1].update(contract="pinned")),
+            "Checkbox: a 'proposed' component states a contract",
+        )
+
+    def test_rejects_a_pinned_entry_without_the_manifest_as_evidence(self) -> None:
+        """Refuse a pinned entry whose AC-01 does not rest on the pin."""
+        def change(document: dict) -> None:
+            document["components"][0]["criteria"]["AC-01"]["evidence"] = ["evidence.txt"]
+        self.assert_one_finding(self.mutated(change), "a pinned entry's AC-01 evidence must name medui-conformance.toml")
+
+    def test_rejects_a_local_extension_without_proposal_or_evidence(self) -> None:
+        """Refuse a local extension that names no draft record or does not cite its labels."""
+        manifest = MANIFEST + "# local-extension: Label A2-DRAFT-B1\n"
+        register = REGISTER.replace("|---|---|\n\n## Next", "|---|---|\n| `Label` | A2-DRAFT-B1 |\n\n## Next")
+        def change(document: dict) -> None:
+            as_local_extension(document)
+            component = document["components"][0]
+            component.pop("proposal")
+            component["criteria"]["AC-01"]["evidence"] = ["medui-conformance.toml"]
+        findings = self.findings_for(self.mutated(change), manifest=manifest, register=register)
+        self.assertTrue(any("must name its draft record" in finding for finding in findings), findings)
+        self.assertTrue(any("must name docs/parity/requirements.md" in finding for finding in findings), findings)
+
+    def test_rejects_an_ac01_without_its_rule_or_a_register_without_its_section(self) -> None:
+        """Refuse an AC-01 that names no rule, a rule that is not there, and a missing register."""
+        self.assert_one_finding(self.mutated(lambda d: d["criteria"][0].pop("rule")), "AC-01: names no rule")
+        self.assert_one_finding(self.mutated(lambda d: d["criteria"][0].update(rule="missing.md")), "AC-01: rule 'missing.md' does not exist")
+        self.assert_one_finding(BASE, "has no '## Local dictionary extensions' section", register="# Requirements\n")
 
 
 if __name__ == "__main__":
