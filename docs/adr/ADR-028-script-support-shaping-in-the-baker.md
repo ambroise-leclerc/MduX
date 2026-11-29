@@ -130,9 +130,10 @@ two shaping implementations side by side are alternative E below.
 ### D2 — The features each tier requires
 
 Each tier's features are a closed list. A feature leaves decision 5's refusal only when it lands
-with its unit tests and its fixture corpus (decision 4); until then the bake fails on it. Lookups are
-applied for the approved fonts only, and a lookup type or feature tag not listed here is refused
-when a recipe's strings would reach it.
+with its unit tests and its fixture corpus (decision 4); until then it is not applied, and text that
+would need it cannot be baked (D7 says which mechanism refuses what). Once shaping exists, lookups are
+applied for the approved fonts only, and a lookup type or feature tag not listed here is refused when
+a recipe's strings would reach it.
 
 | Tier | Shaping features (OpenType tags and Unicode algorithms) | Also requires | Delivered by |
 |---|---|---|---|
@@ -264,11 +265,23 @@ that.
 
 Decision 5 changes from a fixed refusal to a closed, growing list. Right-to-left and contextual
 scripts, ligatures required by a script, `GPOS` positioning and CFF outlines are admitted **as each
-D2 feature lands with its tests and fixtures, and for locales approved under D5**; everything not
-yet landed fails the build as it does today. The mechanism is the declared repertoire: it widens by
-a range only in the change that lands the D2 features that range's script needs, so `TXT026` keeps
-refusing every script whose shaping has not landed. Hinting is unchanged: its bytecode is stepped
-over and never applied, which is not a refusal and does not become one. The amendment is recorded in
+D2 feature lands with its tests and fixtures, and for locales approved under D5**. Until a feature
+lands, three distinct mechanisms keep text that needs it off a device, and each changes in its own
+way:
+
+- **Code points: the declared repertoire refuses them.** `mdux-textbake` refuses a code point outside
+  `v1Repertoire` with `TXT026`. The repertoire widens by a range only in the change that lands the D2
+  features that range's script needs, so a script whose shaping has not landed stays refused.
+- **Outlines: the parser refuses them.** `tools/text/Truetype.cpp` refuses CFF and CFF2 with
+  `CffOutlinesRejected` until F2 (#401) adds a CFF outline reader.
+- **Layout tables: the parser skips them.** `GSUB`, `GPOS` and `GDEF` are never read, so no
+  substitution, ligature, kerning or mark attachment is applied and every run is identity-shaped.
+  That is not a refusal, and it is safe only because the repertoire admits no text that needs those
+  tables — which is why a repertoire range and the features its script needs land together. From the
+  first shaping change on, the closed-list refusal of D2 applies to the tables the baker reads.
+
+Hinting is unchanged: its bytecode is stepped over and never applied, which is not a refusal and
+does not become one. The amendment is recorded in
 ADR-010 itself, beside the #318 amendment.
 
 ### D8 — A mechanical control that keeps shaping off the device
