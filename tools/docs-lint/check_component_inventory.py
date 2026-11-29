@@ -31,7 +31,11 @@ half that goes stale without anyone noticing:
   local extension is labelled in all three places ADR-027 D3 names - a `# local-extension:` line in
   `medui-conformance.toml`, a row of the register in `docs/parity/requirements.md`, and this file -
   each naming the same draft record, the register filling every column - while a pinned one appears
-  in neither, no label names anything else, and a local extension is never `admitted`.
+  in neither, no label names anything else, and a local extension is never `admitted`;
+- the same holds for a local entry *inside* a pinned component - a field (`Button.repeat`), a member
+  of a closed set (`CriticalButton.on_press=PauseAudio`) or an implementation-local diagnostic
+  (`MDUX-X001`) - listed under the inventory's `localEntries`, and the component owning one is never
+  `admitted` either.
 
 Usage:
     python3 tools/docs-lint/check_component_inventory.py [--repo-root PATH]
@@ -69,10 +73,17 @@ CONDITIONAL = frozenset({"AC-05", "AC-06", "AC-07", "AC-08"})
 SHORTFALLS = frozenset({"partial", "unmet"})
 CRITERION_STATUSES = frozenset({"met", "partial", "unmet", "not-applicable"})
 CONTRACTS = frozenset({"pinned", "local-extension"})
-# ADR-027 D3: `# local-extension: <Name> <draft-id>`. Any comment that starts like one and does not
+# ADR-027 D3's entry forms: a component, a field of one, a member of a field's closed set, or an
+# implementation-local diagnostic code.
+ENTRY = r"(?:[A-Z][A-Za-z0-9]*(?:\.[a-z][a-z0-9_]*(?:=[A-Z][A-Za-z0-9]*)?)?|MDUX-X\d{3})"
+ENTRY_FORM = re.compile(
+    r"(?P<component>[A-Z][A-Za-z0-9]*)(?:\.(?P<field>[a-z][a-z0-9_]*)(?:=(?P<member>[A-Z][A-Za-z0-9]*))?)?"
+    r"|(?P<diagnostic>MDUX-X\d{3})"
+)
+# ADR-027 D3: `# local-extension: <Entry> <draft-id>`. Any comment that starts like one and does not
 # match is a finding, so a malformed label cannot silently label nothing.
 LOCAL_EXTENSION_PREFIX = re.compile(r"^#\s*local-extension\s*:", re.MULTILINE)
-LOCAL_EXTENSION_LINE = re.compile(r"^#\s*local-extension:\s*(?P<name>[A-Z][A-Za-z0-9]*)\s+(?P<draft>\S+)\s*$")
+LOCAL_EXTENSION_LINE = re.compile(rf"^#\s*local-extension:\s*(?P<name>{ENTRY})\s+(?P<draft>\S+)\s*$")
 CRITERION_HEADING = re.compile(r"^### (?P<id>AC-\d{2}) (?P<title>.+?)\s*$", re.MULTILINE)
 PREFIX = "mdux-component-inventory"
 
@@ -133,7 +144,9 @@ def register_extensions(text: str) -> tuple[list[tuple[str, str]], list[str]] | 
     return entries, malformed
 
 
-def check_contracts(components: list, criteria: list, manifest: str, register: str, root: Path) -> list[str]:
+def check_contracts(
+    components: list, criteria: list, local_entries: object, manifest: str, register: str, root: Path
+) -> list[str]:
     """Check ADR-027 D3: every local extension is labelled in all three places, alike, and nothing else is."""
     findings: list[str] = []
     ac01 = next((item for item in criteria if item.get("id") == "AC-01"), {})
@@ -193,6 +206,53 @@ def check_contracts(components: list, criteria: list, manifest: str, register: s
         for required in (MANIFEST, REGISTER):
             if required not in evidence:
                 findings.append(f"{name}: a local extension's AC-01 evidence must name {required}")
+
+    # Entries inside a pinned component (ADR-027 D3). Their owner keeps `contract: pinned`, since
+    # the rest of it is the contract's, but owes the same evidence and the same bar on admission.
+    in_dictionary = {
+        component.get("name"): component for component in components
+        if isinstance(component.get("name"), str) and component.get("status") in IN_DICTIONARY
+    }
+    entries = local_entries if isinstance(local_entries, list) else []
+    if not isinstance(local_entries, list):
+        findings.append("localEntries: must be a list")
+    owners: set[str] = set()
+    for item in entries:
+        entry = item.get("entry") if isinstance(item, dict) else None
+        form = ENTRY_FORM.fullmatch(entry) if isinstance(entry, str) else None
+        if form is None or (form["component"] and not form["field"]):
+            findings.append(
+                f"localEntries: {entry!r} is not a field, member or diagnostic entry; "
+                "a whole component is labelled by its own contract"
+            )
+            continue
+        if entry in local:
+            findings.append(f"localEntries: {entry} is listed more than once")
+        proposal = item.get("proposal")
+        local[entry] = proposal
+        if not isinstance(proposal, str) or not proposal.strip():
+            findings.append(f"localEntries: {entry} must name its draft record in proposal")
+        if form["diagnostic"]:
+            continue
+        owner = in_dictionary.get(form["component"])
+        if owner is None:
+            findings.append(f"localEntries: {entry} extends {form['component']}, which is not in the dictionary")
+        elif owner.get("contract") != "pinned":
+            findings.append(
+                f"localEntries: {entry} extends {form['component']}, a local extension already; "
+                "its fields are part of it"
+            )
+        else:
+            owners.add(form["component"])
+    for name in sorted(owners):
+        owner = in_dictionary[name]
+        criterion = owner.get("criteria", {}).get("AC-01", {}) if isinstance(owner.get("criteria"), dict) else {}
+        evidence = criterion.get("evidence") if isinstance(criterion, dict) else None
+        evidence = evidence if isinstance(evidence, list) else []
+        if REGISTER not in evidence:
+            findings.append(f"{name}: owns a local entry, so its AC-01 evidence must name {REGISTER}")
+        if owner.get("status") == "admitted":
+            findings.append(f"{name}: owns a local entry and cannot be 'admitted' until a pinned release defines it")
 
     for source, labels in drafts.items():
         for name in sorted(set(local) - set(labels)):
@@ -346,7 +406,11 @@ def check(root: Path) -> list[str]:
             findings.append(f"{name}: workstream {component.get('workstream')!r} is not a declared child")
         if status == "declined" and not component.get("reason"):
             findings.append(f"{name}: 'declined' records no reason")
-    findings.extend(check_contracts(components, inventory.get("criteria", []), manifest, register, root))
+    findings.extend(
+        check_contracts(
+            components, inventory.get("criteria", []), inventory.get("localEntries", []), manifest, register, root
+        )
+    )
     return findings
 
 

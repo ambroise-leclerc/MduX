@@ -86,18 +86,21 @@ upstream proposal or remove these downstream gates.
 
 An entry MduX accepts that the release pinned by `medui-conformance.toml` does not define is a
 **local extension** ([ADR-027](../adr/ADR-027-dictionary-extension-and-local-extensions.md) D3). It
-is listed here, by a `# local-extension:` comment line in `medui-conformance.toml`, and as
-`"contract": "local-extension"` in `docs/medui/component-inventory.json`;
+may be a component, a field of a pinned component (`Button.repeat`), a member of a pinned field's
+closed set (`CriticalButton.on_press=PauseAudio`) or an implementation-local diagnostic
+(`MDUX-X001`). It is listed here, by a `# local-extension:` comment line in `medui-conformance.toml`,
+and in `docs/medui/component-inventory.json` — a component as `"contract": "local-extension"`, any
+other entry under `localEntries` — each naming the same draft record;
 `tools/docs-lint/check_component_inventory.py` fails when the three disagree. A local extension is
 implementation-local and no part of any conformance claim, and it is never *admitted* under
 [ADR-026](../adr/ADR-026-component-admission-criteria.md) while it is one. It is promoted, and its
 row removed, by the re-pin that defines it. The drafted upstream records and the release each child
 needs are in [`dictionary-extension/`](dictionary-extension/README.md).
 
-| Component | Draft record | Upstream state | Introduced by |
+| Entry | Draft record | Upstream state | Introduced by |
 |---|---|---|---|
 
-There are none: every component in the dictionary is defined by the pinned release.
+There are none: every entry in the dictionary is defined by the pinned release.
 
 ## Review disposition
 

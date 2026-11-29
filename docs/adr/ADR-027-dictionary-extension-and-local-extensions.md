@@ -77,14 +77,25 @@ built with.
 ### D3 — The local-extension rule
 
 **An entry is a local extension when MduX accepts it and the release pinned by
-`medui-conformance.toml` does not define it.** A local extension is labelled in three places, and
-the three must agree:
+`medui-conformance.toml` does not define it.** An entry is named in one of four forms:
+
+| Entry | Form | Example |
+|---|---|---|
+| a component | its name | `Checkbox` |
+| a field of a pinned component | `Component.field` | `Button.repeat` |
+| a member of a pinned field's closed set | `Component.field=Member` | `CriticalButton.on_press=PauseAudio` |
+| a diagnostic | its implementation-local code | `MDUX-X001` |
+
+The last three exist because a family can extend a component the contract already defines — B4 adds
+`repeat` to `Button`, B5 adds `mask` to `TextInput`, E1 extends `on_press` — and marking the whole
+component local would misrepresent the part of it the contract does define. A local extension is
+labelled in three places, and the three must agree:
 
 1. **`medui-conformance.toml`**, by one comment line per entry under the fixed header that file
    carries:
 
    ```toml
-   # local-extension: <Name> <draft-id>
+   # local-extension: <Entry> <draft-id>
    ```
 
    A comment, because the pinned manifest refuses unknown keys. A2-DRAFT-V proposes an optional
@@ -92,10 +103,11 @@ the three must agree:
    the same change as the re-pin.
 2. **`docs/parity/requirements.md`**, by one row in the
    [Local dictionary extensions](../parity/requirements.md#local-dictionary-extensions) register:
-   the name, its draft record, its upstream state and the child that introduced it.
-3. **`docs/medui/component-inventory.json`**, by the component's `contract` member, which is
-   `"pinned"` or `"local-extension"`. A local extension also names its `proposal`, and its AC-01
-   evidence names the two files above.
+   the entry, its draft record, its upstream state and the child that introduced it.
+3. **`docs/medui/component-inventory.json`**: a component by its `contract` member, which is
+   `"pinned"` or `"local-extension"`, naming its `proposal` and citing the two files above as AC-01
+   evidence; any other entry by a row `{entry, proposal}` of the top-level `localEntries` list. The
+   component owning such an entry stays `"pinned"`, and cites the register as AC-01 evidence too.
 
 All three name the **same draft record**, and the register fills every one of its columns, so the
 trace from an entry to the proposal it rests on cannot differ between the places a reader looks.
@@ -113,7 +125,8 @@ shape, MduX takes the contract's shape at that re-pin; a local shape binds nobod
 ADR-026 AC-01 reads this rule: AC-01 is `met` for a pinned entry by the pin, and for a local
 extension only when all three labels are present and agree. `check_component_inventory.py` checks
 that agreement mechanically, so a local extension that is unlabelled in any one place fails the
-lint. The same lint refuses a local extension recorded as `admitted` (D4).
+lint. The same lint refuses a local extension, or a component owning a local entry, recorded as
+`admitted` (D4).
 
 ### D4 — The sequencing table orders delivery
 

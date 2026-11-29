@@ -353,5 +353,71 @@ class CheckComponentInventoryTests(unittest.TestCase):
         )
 
 
+    def labelled_entry(self, entry: str) -> tuple[str, str]:
+        """Return a manifest and a register labelling `entry` under draft A2-DRAFT-B4."""
+        return (
+            MANIFEST + f"# local-extension: {entry} A2-DRAFT-B4\n",
+            with_register_row(f"| `{entry}` | A2-DRAFT-B4 | not filed | B4 |"),
+        )
+
+    @staticmethod
+    def with_local_entry(entry: str, cite_register: bool = True):
+        """Return a change listing `entry` under localEntries, citing the register on Label's AC-01."""
+        def change(document: dict) -> None:
+            document["localEntries"] = [{"entry": entry, "proposal": "A2-DRAFT-B4"}]
+            if cite_register:
+                document["components"][0]["criteria"]["AC-01"]["evidence"].append("docs/parity/requirements.md")
+        return change
+
+    def test_accepts_local_field_member_and_diagnostic_entries(self) -> None:
+        """Accept a field, a closed-set member and a local diagnostic labelled in all three places."""
+        for entry in ("Label.repeat", "Label.format=Compact", "MDUX-X001"):
+            manifest, register = self.labelled_entry(entry)
+            document = self.mutated(self.with_local_entry(entry))
+            self.assertEqual(self.findings_for(document, manifest=manifest, register=register), [], entry)
+
+    def test_rejects_an_unlabelled_local_entry_and_a_label_with_no_entry(self) -> None:
+        """Refuse a local entry the manifest does not label, and a field label the inventory lacks."""
+        manifest, register = self.labelled_entry("Label.repeat")
+        document = self.mutated(self.with_local_entry("Label.repeat"))
+        self.assert_one_finding(document, "Label.repeat: a local extension the inventory records is not labelled in medui-conformance.toml", register=register)
+        self.assert_one_finding(BASE, "Label.repeat: labelled a local extension in medui-conformance.toml", manifest=manifest)
+
+    def test_rejects_a_local_entry_on_an_unknown_or_local_component(self) -> None:
+        """Refuse a field of a component outside the dictionary, or of one that is local already."""
+        manifest, register = self.labelled_entry("Image.repeat")
+        self.assert_one_finding(
+            self.mutated(self.with_local_entry("Image.repeat")), "extends Image, which is not in the dictionary",
+            manifest=manifest, register=register,
+        )
+        def local_owner(document: dict) -> None:
+            as_local_extension(document)
+            self.with_local_entry("Label.repeat", cite_register=False)(document)
+        self.assert_one_finding(self.mutated(local_owner), "extends Label, a local extension already")
+
+    def test_rejects_a_whole_component_or_malformed_entry_in_local_entries(self) -> None:
+        """Refuse a component listed as an entry, which its contract labels, and an entry of no form."""
+        self.assert_one_finding(self.mutated(self.with_local_entry("Label")), "'Label' is not a field, member or diagnostic entry")
+        self.assert_one_finding(self.mutated(self.with_local_entry("label.Repeat")), "is not a field, member or diagnostic entry")
+
+    def test_rejects_an_owner_without_register_evidence_or_admitted(self) -> None:
+        """Refuse an owner whose AC-01 does not cite the register, and an owner recorded as admitted."""
+        manifest, register = self.labelled_entry("Label.repeat")
+        self.assert_one_finding(
+            self.mutated(self.with_local_entry("Label.repeat", cite_register=False)),
+            "Label: owns a local entry, so its AC-01 evidence must name docs/parity/requirements.md",
+            manifest=manifest, register=register,
+        )
+        def admitted(document: dict) -> None:
+            self.with_local_entry("Label.repeat")(document)
+            component = document["components"][0]
+            component["status"] = "admitted"
+            component["criteria"]["AC-03"] = {"status": "met", "evidence": ["evidence.txt"]}
+        self.assert_one_finding(
+            self.mutated(admitted), "Label: owns a local entry and cannot be 'admitted'",
+            manifest=manifest, register=register,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

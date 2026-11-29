@@ -246,6 +246,7 @@
       "title": "Lifecycle records"
     }
   ],
+  "localEntries": [],
   "components": [
     {
       "name": "Row",
