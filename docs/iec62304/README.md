@@ -53,7 +53,7 @@ from its type is worse than no schema, because it still looks authoritative.
 
 The shared `Justification` schema lives at
 [`../governance/schemas/justification.schema.json`](../governance/schemas/justification.schema.json),
-since all five corpora use it.
+since every corpus uses it.
 
 ## Safety classification scope
 

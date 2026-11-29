@@ -70,6 +70,47 @@ class JustificationTests(unittest.TestCase):
         )
         self.assertIn("MDX-D017", codes)
 
+    def test_alarm_systems_standard_is_approved(self):
+        # Issue #389 added the sixth identifier. It names the base edition; the amended text it
+        # stands for is recorded once, in docs/iec60601-1-8/README.md, not in every key.
+        codes = self.check(
+            """{
+  "justification_id": "JUS-001",
+  "standard": "IEC 60601-1-8:2006",
+  "clause_ref": "IEC 60601-1-8:2006 §6 Alarm systems",
+  "rationale": "A collateral-standard citation.",
+  "evidence_refs": ["evidence.txt"]
+}"""
+        )
+        self.assertEqual(set(), codes)
+
+    def test_amendment_year_is_not_an_identifier(self):
+        # No document carries this designation; the README explains why the key is the base edition.
+        codes = self.check(
+            """{
+  "justification_id": "JUS-001",
+  "standard": "IEC 60601-1-8:2020",
+  "clause_ref": "IEC 60601-1-8:2020 §6 Alarm systems",
+  "rationale": "An amendment year used as an edition year.",
+  "evidence_refs": ["evidence.txt"]
+}"""
+        )
+        self.assertIn("MDX-D014", codes)
+        self.assertIn("MDX-D016", codes)
+
+
+class CitationKeyTests(unittest.TestCase):
+    def codes(self, line):
+        context = lint.LintContext(repo_root=Path.cwd())
+        lint.check_citation_keys(context, Path("document.md"), line + "\n")
+        return {finding.code for finding in context.findings}
+
+    def test_collateral_standard_key_is_accepted(self):
+        self.assertEqual(set(), self.codes("# IEC 60601-1-8:2006 §6 — Alarm systems"))
+
+    def test_unapproved_collateral_edition_is_rejected(self):
+        self.assertEqual({"MDX-D001"}, self.codes("See IEC 60601-1-8:2020 §6 Alarm systems."))
+
 
 if __name__ == "__main__":
     unittest.main()

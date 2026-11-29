@@ -33,7 +33,7 @@ Usage:
 `--check` regenerates in memory and reports any index that is out of date, without writing -
 this is what CI runs. Exit status 0 when everything is in order, 1 otherwise.
 
-With no directory arguments, processes all five standard corpora under docs/.
+With no directory arguments, processes all six standard corpora under docs/.
 """
 from __future__ import annotations
 
@@ -44,7 +44,14 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_DIRS = ("docs/iec62304", "docs/iso13485", "docs/iso14971", "docs/iec62366", "docs/iec81001")
+DEFAULT_DIRS = (
+    "docs/iec62304",
+    "docs/iso13485",
+    "docs/iso14971",
+    "docs/iec62366",
+    "docs/iec81001",
+    "docs/iec60601-1-8",
+)
 
 STANDARD_NAMES = {
     "iec62304": "IEC 62304:2006",
@@ -52,6 +59,7 @@ STANDARD_NAMES = {
     "iso14971": "ISO 14971:2019",
     "iec62366": "IEC 62366-1:2015",
     "iec81001": "IEC 81001-5-1:2021",
+    "iec60601-1-8": "IEC 60601-1-8:2006",
 }
 
 H1_RE = re.compile(r"^#\s+(.+)$", re.MULTILINE)
@@ -491,7 +499,7 @@ def main(argv: list[str]) -> int:
         action="store_true",
         help="report out-of-date indexes without writing (what CI runs)",
     )
-    parser.add_argument("directories", nargs="*", help="corpus directories; default is all five")
+    parser.add_argument("directories", nargs="*", help="corpus directories; default is all six")
     args = parser.parse_args(argv)
 
     targets = (

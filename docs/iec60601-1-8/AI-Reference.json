@@ -1,0 +1,118 @@
+{
+  "standard": "IEC 60601-1-8:2006",
+  "corpus": "docs/iec60601-1-8",
+  "rows": [
+    {
+      "clause": "§1",
+      "title": "Scope",
+      "file": "01-scope-and-terms.md",
+      "anchor": "1-scope",
+      "pointer": "MduX can at most present visual alarm signals and carry acknowledge/pause intent, both planned under #388 (E1) and absent today; the rest of the alarm chain is the device's.",
+      "justifications": []
+    },
+    {
+      "clause": "§2",
+      "title": "Normative references",
+      "file": "01-scope-and-terms.md",
+      "anchor": "2-normative-references",
+      "pointer": "Read alongside the general standard it is collateral to, and with docs/iec62366/ and docs/iso14971/ for the processes alarm design sits inside; no MduX mechanism.",
+      "justifications": []
+    },
+    {
+      "clause": "§3",
+      "title": "Terms and definitions",
+      "file": "01-scope-and-terms.md",
+      "anchor": "3-terms-and-definitions",
+      "pointer": "Defines no terms of its own; names the alarm concepts this corpus uses and where in MduX each would land, all planned under #388 or not provided.",
+      "justifications": []
+    },
+    {
+      "clause": "—",
+      "title": "Relationship to IEC 62366-1 and ISO 14971",
+      "file": "01-scope-and-terms.md",
+      "anchor": "relationship-to-iec-62366-1-and-iso-14971",
+      "pointer": "Maps alarm design onto the usability and risk processes already in the corpus, linking docs/iec62366/ and docs/iso14971/ rather than restating them.",
+      "justifications": []
+    },
+    {
+      "clause": "§4",
+      "title": "General requirements",
+      "file": "02-general-requirements-and-documents.md",
+      "anchor": "4-general-requirements",
+      "pointer": "Device-level obligations to run alarm design inside the manufacturer's usability and risk processes; MduX has no mechanism and runs neither process for a device.",
+      "justifications": []
+    },
+    {
+      "clause": "§5",
+      "title": "Identification, marking and documents",
+      "file": "02-general-requirements-and-documents.md",
+      "anchor": "5-identification-marking-and-documents",
+      "pointer": "Marking and the accompanying documents describe the device's alarm behaviour; MduX provides no mechanism, and E1's documentation will describe the component, never the device.",
+      "justifications": []
+    },
+    {
+      "clause": "§6",
+      "title": "Alarm condition priority",
+      "file": "03-alarm-systems.md",
+      "anchor": "alarm-condition-priority",
+      "pointer": "Planned under #388 (E1) as a closed priority set the .medui compiler checks; assigning a priority to a condition stays with the manufacturer. Not provided today.",
+      "justifications": []
+    },
+    {
+      "clause": "§6",
+      "title": "Visual alarm signals",
+      "file": "03-alarm-systems.md",
+      "anchor": "visual-alarm-signals",
+      "pointer": "Planned under #388 (E1): priority coded by colour, shape and text together, with defined flashing and a layering rule that nothing covers an alarm. Not provided today.",
+      "justifications": []
+    },
+    {
+      "clause": "§6",
+      "title": "Alarm signal inactivation states",
+      "file": "03-alarm-systems.md",
+      "anchor": "alarm-signal-inactivation-states",
+      "pointer": "Planned under #388 (E1): acknowledge and audio pause become closed events delivered to the host, which owns the alarm state they change. Not provided today.",
+      "justifications": []
+    },
+    {
+      "clause": "§6",
+      "title": "Auditory alarm signals",
+      "file": "03-alarm-systems.md",
+      "anchor": "auditory-alarm-signals",
+      "pointer": "Not provided and not planned: epic #388 lists audio as an explicit non-goal, so sound generation is the host's; E1 only emits the events that request it.",
+      "justifications": []
+    },
+    {
+      "clause": "§6",
+      "title": "Alarm limits and presets",
+      "file": "03-alarm-systems.md",
+      "anchor": "alarm-limits-and-presets",
+      "pointer": "Not provided by E1; a paired limit editor is proposed separately under #388 as E6, and clinical defaults remain the manufacturer's.",
+      "justifications": []
+    },
+    {
+      "clause": "§6",
+      "title": "Alarm condition detection and delays",
+      "file": "03-alarm-systems.md",
+      "anchor": "alarm-condition-detection-and-delays",
+      "pointer": "Not provided: detecting an alarm condition and bounding the delay before its signal are device responsibilities with no MduX mechanism.",
+      "justifications": []
+    },
+    {
+      "clause": "§6",
+      "title": "Distributed alarm systems",
+      "file": "03-alarm-systems.md",
+      "anchor": "distributed-alarm-systems",
+      "pointer": "Not provided: alarms delivered to remote equipment or networks are a device and system concern with no MduX mechanism.",
+      "justifications": []
+    },
+    {
+      "clause": "§6",
+      "title": "Alarm system logging and security",
+      "file": "03-alarm-systems.md",
+      "anchor": "alarm-system-logging-and-security",
+      "pointer": "Not provided: recording alarm events and protecting alarm settings from unauthorised change are device responsibilities with no MduX mechanism.",
+      "justifications": []
+    }
+  ]
+}

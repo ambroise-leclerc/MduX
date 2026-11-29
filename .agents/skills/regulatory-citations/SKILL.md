@@ -1,6 +1,6 @@
 ---
 name: regulatory-citations
-description: Use when writing or reviewing any document under docs/<standard>/, software_development_file/, or an ADR that claims alignment with IEC 62304, ISO 13485, ISO 14971, IEC 62366-1, or IEC 81001-5-1 — the citation-key format, the Justification object, and the prohibition on reproducing normative standard text.
+description: Use when writing or reviewing any document under docs/<standard>/, software_development_file/, or an ADR that claims alignment with IEC 62304, ISO 13485, ISO 14971, IEC 62366-1, IEC 81001-5-1, or IEC 60601-1-8 — the citation-key format, the Justification object, and the prohibition on reproducing normative standard text.
 ---
 
 # MduX regulatory citation protocol
@@ -43,6 +43,10 @@ Valid standard identifiers (closed set — do not invent others):
 - `ISO 14971:2019`
 - `IEC 62366-1:2015`
 - `IEC 81001-5-1:2021`
+- `IEC 60601-1-8:2006` — the alarm-systems collateral standard (issue #389), naming the base edition
+  as amended in 2012 and 2020. Its structure is not yet verified against an authorized copy, so
+  cite it at top-level clauses only (`§6`, never `§6.x`) until `docs/iec60601-1-8/README.md` records
+  the review.
 
 Use the exact string verbatim as a module heading, an `AI-Reference.md` row, and any `clause_ref`
 field — the format must match byte-for-byte so `mdux-docs-lint` (issue #25) can check it

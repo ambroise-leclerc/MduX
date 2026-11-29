@@ -20,19 +20,20 @@
     },
     "standard": {
       "type": "string",
-      "description": "One of the five standards MduX cites against. Closed set, matching docs/governance/citation-convention.md's approved identifiers exactly.",
+      "description": "One of the six standards MduX cites against. Closed set, matching docs/governance/citation-convention.md's approved identifiers exactly.",
       "enum": [
         "IEC 62304:2006",
         "ISO 13485:2016",
         "ISO 14971:2019",
         "IEC 62366-1:2015",
-        "IEC 81001-5-1:2021"
+        "IEC 81001-5-1:2021",
+        "IEC 60601-1-8:2006"
       ]
     },
     "clause_ref": {
       "type": "string",
       "description": "The citation-key format from docs/governance/citation-convention.md: '<Standard> §<clause> <Short clause title>'. Must start with the same value as `standard` - enforced below by the per-standard if/then pairs, since a plain pattern here cannot cross-reference a sibling property.",
-      "pattern": "^(IEC 62304:2006|ISO 13485:2016|ISO 14971:2019|IEC 62366-1:2015|IEC 81001-5-1:2021) §[0-9]+(\\.[0-9]+)* .+$"
+      "pattern": "^(IEC 62304:2006|ISO 13485:2016|ISO 14971:2019|IEC 62366-1:2015|IEC 81001-5-1:2021|IEC 60601-1-8:2006) §[0-9]+(\\.[0-9]+)* .+$"
     },
     "rationale": {
       "type": "string",
@@ -75,6 +76,10 @@
     {
       "if": { "properties": { "standard": { "const": "IEC 81001-5-1:2021" } } },
       "then": { "properties": { "clause_ref": { "pattern": "^IEC 81001-5-1:2021 " } } }
+    },
+    {
+      "if": { "properties": { "standard": { "const": "IEC 60601-1-8:2006" } } },
+      "then": { "properties": { "clause_ref": { "pattern": "^IEC 60601-1-8:2006 " } } }
     }
   ]
 }

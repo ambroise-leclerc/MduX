@@ -58,13 +58,16 @@ import mdux.evidence.json;
 
 export namespace mdux::governance {
 
-/// The five standards this project cites against - the same closed set as
+/// The six standards this project cites against - the same closed set as
 /// docs/governance/citation-convention.md and the JSON Schema. Kept as a compile-time array
 /// (rather than an enum) so the exact string a `standard` field must equal is defined once and
 /// used identically for validation and for building the field's value.
-inline constexpr std::array<std::string_view, 5> kApprovedStandards{
-    "IEC 62304:2006", "ISO 13485:2016", "ISO 14971:2019", "IEC 62366-1:2015",
-    "IEC 81001-5-1:2021"};
+inline constexpr std::array<std::string_view, 6> kApprovedStandards{"IEC 62304:2006",
+                                                                    "ISO 13485:2016",
+                                                                    "ISO 14971:2019",
+                                                                    "IEC 62366-1:2015",
+                                                                    "IEC 81001-5-1:2021",
+                                                                    "IEC 60601-1-8:2006"};
 
 [[nodiscard]] bool isApprovedStandard(std::string_view standard) noexcept;
 

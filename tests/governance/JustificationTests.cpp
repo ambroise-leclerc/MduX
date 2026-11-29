@@ -52,14 +52,15 @@ void expectInvalid(const Justification& justification, GovernanceError expected,
 // isApprovedStandard()
 // ---------------------------------------------------------------------------
 
-TEST_CASE("isApprovedStandard accepts exactly the five approved standards", "evidence-unit") {
+TEST_CASE("isApprovedStandard accepts exactly the six approved standards", "evidence-unit") {
     for (const std::string_view standard :
          {"IEC 62304:2006", "ISO 13485:2016", "ISO 14971:2019", "IEC 62366-1:2015",
-          "IEC 81001-5-1:2021"}) {
+          "IEC 81001-5-1:2021", "IEC 60601-1-8:2006"}) {
         CHECK_MESSAGE(isApprovedStandard(standard), std::string{standard} + " should be approved");
     }
     for (const std::string_view standard :
-         {"IEC 60601-1:2005", "iec 62304:2006", "IEC 62304:2006 ", "", "IEC 62304"}) {
+         {"IEC 60601-1:2005", "IEC 60601-1-8:2020", "IEC 60601-1-8", "iec 62304:2006",
+          "IEC 62304:2006 ", "", "IEC 62304"}) {
         CHECK_MESSAGE(!isApprovedStandard(standard),
                       std::string{"'"} + std::string{standard} + "' should not be approved");
     }
@@ -146,6 +147,7 @@ TEST_CASE("validate() accepts every real clause shape used in the regulatory cor
          {"IEC 62304:2006 §5.3 Software architectural design",
           "ISO 14971:2019 §6 Risk evaluation",
           "IEC 81001-5-1:2021 §4 General requirements",
+          "IEC 60601-1-8:2006 §6 Alarm systems",
           "ISO 13485:2016 §7.3 Design and development"}) {
         Justification j = validJustification();
         j.standard = std::string{clauseRef.substr(0, clauseRef.find(" §"))};
