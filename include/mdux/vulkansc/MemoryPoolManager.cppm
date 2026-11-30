@@ -1,14 +1,18 @@
-/**
- * @file MemoryPoolManager.cppm
- * @brief Static memory pool manager for Vulkan SC medical device applications
- *
- * Manages pre-reserved memory pools that cannot be freed at runtime.
- * All memory is allocated at device creation and persists until device destruction.
- *
- * @compliance IEC 62304 Class C - Deterministic memory management
- * @compliance ISO 14971 - Risk control through static allocation
- * @compliance Vulkan SC 1.0 - Device-lifetime memory requirement
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2025-10-04
+//
+// MduX — mdux.vulkansc.memory
+// Role: Static memory pool manager for Vulkan SC medical device applications
+// Zone: adapter | Alloc: init-only | Throws: allowed
+// Compliance: IEC 62304 Class C - Deterministic memory management
+// Compliance: ISO 14971 - Risk control through static allocation
+// Compliance: Vulkan SC 1.0 - Device-lifetime memory requirement
+// LLM: Read tests/vulkansc/MemoryPoolManagerTests.cpp. Pools are reserved at device creation and freeing is refused by
+//      design; keep reservation sizes consistent with the device-creation config.
+//
+// Manages pre-reserved memory pools that cannot be freed at runtime.
+// All memory is allocated at device creation and persists until device destruction.
 
 module;
 

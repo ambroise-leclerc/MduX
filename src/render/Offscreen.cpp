@@ -1,10 +1,15 @@
-/**
- * @file Offscreen.cpp
- * @brief Implementation of the adapter-zone headless render target.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-005 Error handling and exceptions policy
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — mdux.render.offscreen
+// Role: Implementation of the adapter-zone headless render target.
+// Zone: adapter | Alloc: init-only | Throws: never
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-005 Error handling and exceptions policy
+// LLM: Resources are destroyed in reverse creation order by destroy(), which tolerates null handles. Run
+//      tests/render/OffscreenTests.cpp under lavapipe; a leak shows up attributed to the wrong test.
+
 module;
 
 #include <vulkan/vulkan.h>

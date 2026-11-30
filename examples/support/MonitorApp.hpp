@@ -1,31 +1,36 @@
-/**
- * @file MonitorApp.hpp
- * @brief The assembled monitor application update - ADR-018 clause 6, steps 1 and 2 (#318).
- *
- * @compliance ADR-004 Trust zones in C++ (examples zone)
- * @compliance ADR-018 Bounded input, application update order and action policy (clause 6)
- *
- * What this is: the one application-update implementation the interactive window and the
- * deterministic headless smoke both drive - there is no test-only state machine. It holds the
- * deterministic clock, the caller-owned demonstration state and its generators, and
- * `updateMonitor()`, which drains one accepted event batch and applies its presses and edits to
- * that state (ADR-018 clause 6, steps 1-2). Binding a snapshot, rendering and capturing (steps
- * 3-5) is the caller's, because that is where the committed packages and the device live.
- *
- * What this is not: it opens no window, touches no Vulkan, executes no action. A resolved
- * `emergency-halt` press is returned as an `ActionTrace` and a resolved `freeze` press as its
- * open `source` string - the host owns both (ADR-018 clause 7); this loop logs them and does
- * nothing else. **The readings, the waveform and the classifier state are demonstration data,
- * not clinically qualified input.**
- *
- * ## Include order
- *
- * Include this header **after** `import std;`, `import mdux.core.result;`, `import mdux.core.units;`,
- * `import mdux.draw;`, `import mdux.font.schema;`, `import mdux.medui.input;`,
- * `import mdux.medui.reading;`, `import mdux.medui.schema;`, `import mdux.medui.screen;`,
- * `import mdux.medui.trace;` and `import mdux.medui.viewport;` - it names those without importing
- * them, the way `GlfwPresentationAdapter.hpp` does.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — examples/support
+// Role: The assembled monitor application update - ADR-018 clause 6, steps 1 and 2 (#318).
+// Zone: example | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (examples zone)
+// Compliance: ADR-018 Bounded input, application update order and action policy (clause 6)
+// LLM: The single application update (ADR-018 clause 6 steps 1-2) shared by window, headless smoke and replay. Adding a
+//      Vulkan or window dependency here breaks the GPU-free tests/scenario/ReplayTests.cpp.
+//
+// What this is: the one application-update implementation the interactive window and the
+// deterministic headless smoke both drive - there is no test-only state machine. It holds the
+// deterministic clock, the caller-owned demonstration state and its generators, and
+// `updateMonitor()`, which drains one accepted event batch and applies its presses and edits to
+// that state (ADR-018 clause 6, steps 1-2). Binding a snapshot, rendering and capturing (steps
+// 3-5) is the caller's, because that is where the committed packages and the device live.
+//
+// What this is not: it opens no window, touches no Vulkan, executes no action. A resolved
+// `emergency-halt` press is returned as an `ActionTrace` and a resolved `freeze` press as its
+// open `source` string - the host owns both (ADR-018 clause 7); this loop logs them and does
+// nothing else. **The readings, the waveform and the classifier state are demonstration data,
+// not clinically qualified input.**
+//
+// ## Include order
+//
+// Include this header **after** `import std;`, `import mdux.core.result;`, `import mdux.core.units;`,
+// `import mdux.draw;`, `import mdux.font.schema;`, `import mdux.medui.input;`,
+// `import mdux.medui.reading;`, `import mdux.medui.schema;`, `import mdux.medui.screen;`,
+// `import mdux.medui.trace;` and `import mdux.medui.viewport;` - it names those without importing
+// them, the way `GlfwPresentationAdapter.hpp` does.
+
 #pragma once
 
 namespace mdux::examples {

@@ -1,17 +1,21 @@
-/**
- * @file DeviceObjectManager.cppm
- * @brief Manager for device-lifetime objects in Vulkan SC
- *
- * Manages objects that cannot be destroyed until device destruction:
- * - VkDeviceMemory (cannot call vkFreeMemory)
- * - VkCommandPool (cannot call vkDestroyCommandPool)
- * - VkDescriptorPool (cannot call vkDestroyDescriptorPool)
- * - VkQueryPool (cannot call vkDestroyQueryPool)
- * - VkSwapchainKHR (cannot call vkDestroySwapchainKHR)
- *
- * @compliance IEC 62304 Class C - Object lifetime management
- * @compliance Vulkan SC 1.0 - Device-lifetime object requirement
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2025-10-04
+//
+// MduX — mdux.vulkansc.objects
+// Role: Manager for device-lifetime objects in Vulkan SC
+// Zone: adapter | Alloc: init-only | Throws: allowed
+// Compliance: IEC 62304 Class C - Object lifetime management
+// Compliance: Vulkan SC 1.0 - Device-lifetime object requirement
+// LLM: Read tests/vulkansc/DeviceObjectManagerTests.cpp. Objects tracked here are never destroyed before the device;
+//      adding a destroy path contradicts the Vulkan SC lifetime model this class encodes.
+//
+// Manages objects that cannot be destroyed until device destruction:
+// - VkDeviceMemory (cannot call vkFreeMemory)
+// - VkCommandPool (cannot call vkDestroyCommandPool)
+// - VkDescriptorPool (cannot call vkDestroyDescriptorPool)
+// - VkQueryPool (cannot call vkDestroyQueryPool)
+// - VkSwapchainKHR (cannot call vkDestroySwapchainKHR)
 
 module;
 

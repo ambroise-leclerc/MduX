@@ -1,74 +1,78 @@
-/**
- * @file EcgClassifierExample.cpp
- * @brief The ECG demonstrator: a committed model, embedded weights, and a fail-closed startup.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * **The model this runs is a demonstrator with synthetic weights and no clinical validity.** It is
- * not trained on anything and classifies nothing - see recipes/model/ecg-demo.toml. What it
- * demonstrates is the *pipeline*, not a diagnosis.
- *
- * ## What is actually being shown
- *
- * 1. **No filesystem and no parser.** The package is generated `constexpr` data and `weights.bin`
- *    is linked as a byte array by `mdux_embed_blob()`. This program opens no files and links no
- *    host-tools module.
- * 2. **Fail-closed startup.** `Classifier1D::create()` verifies the weight digest and re-runs every
- *    golden vector through the real kernels before returning. If any of that diverges, this program
- *    prints why and exits non-zero rather than classifying anything.
- * 3. **No allocation per prediction.** The scratch buffer is a fixed array sized from the package,
- *    and `predict()` runs entirely within it - verified independently by issue #63.
- * 4. **Weights are data.** The package metadata and corresponding weight path share one configured
- *    model id. The weight-swap test (tests/ml/WeightSwapTests.cpp) exercises the two committed
- *    packages dynamically without changing this device example.
- *
- * ## 5. One ring, two readers - which is what #257 came here to demonstrate
- *
- * This file used to say that "the `.medui` screen and the `SignalTrace` widget issue #64 describes
- * do not exist yet", and that when they landed the demonstration "is a matter of giving them the
- * same buffer". It landed, and that is exactly what happens below: `EndoscopeMonitor` - the
- * committed screen this repository compiles, whose `SignalTrace` is named `ECG_LEAD_II` - is bound
- * to the same `SampleRing` the classifier reads its window out of, and a frame is recorded from it.
- *
- * The demonstration is the *identity*, not the picture. Nothing copies the samples on the way to
- * either reader: `readWindow()` hands the classifier a contiguous ordered window and `view()` hands
- * the trace a description of the same storage, so there is no second buffer that could drift from
- * the first. A monitor showing a waveform beside a classification derived from different samples is
- * a specific and very bad failure, and this arrangement makes it unspellable rather than unlikely.
- *
- * Still no Vulkan and no window. A draw list is geometry - the vertices, indices and commands a
- * renderer would consume - and building one needs neither a device nor a surface, which is the
- * same thing `MedicalUiExample` demonstrates from the other end.
- *
- * ## 6. One ring, and now one *state* as well - #259
- *
- * This file used to end the section above by saying that "the classifier's output does not drive a
- * `StatusIndicator`: that component is still deferred by the runtime and arrives with #259". It
- * arrived, and the wiring below is three lines: the class the classifier chose becomes a
- * `StatusSlot` for `classifier-state`, the screen's indicator, and the frame draws that state's tint.
- *
- * What makes it worth having rather than decorative is the refusal on the other side of it. The
- * node's `states:` list is closed in the artifact - four states, each a key the compiler validated
- * against every approved locale and measured against the node's box - so a class index outside it is
- * `StateOutOfRange` at `StatusBinding::create()` and the demonstrator exits, exactly as it does when
- * the classifier itself refuses to start. A model retrained to five classes against a screen
- * compiled for four is caught at the join rather than shown as a fifth state that looks like the
- * first.
- *
- * The words are *not* drawn here, and that is a property of this program rather than a limit of the
- * runtime: drawing them needs a bound text package, this demonstrator opens no files, and there is
- * no `constexpr` emitter for a text package the way there is for a screen and a model. So the state
- * reaches the frame as its tint. `ScreenPixelTests`'s
- * "An authored screen's bound status state reaches the pixels" is where the same node - the same
- * `classifier-state`, on the same committed screen - is bound with a text package as well, and its
- * word is compared against the committed run under lavapipe.
- *
- * The package emitter is the equivalent of the shader pipeline's issue #121: the committed JSON is
- * mechanically rendered into build-tree source and validated by `static_assert`. Only the weight
- * blob remains runtime data.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — examples
+// Role: The ECG demonstrator: a committed model, embedded weights, and a fail-closed startup.
+// Zone: example | Alloc: init-only | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read ADR-008 and recipes/model/ecg-demo.toml; weights are synthetic, no clinical meaning. It must open no files
+//      and link no host tools, and must refuse to run when Classifier1D::create() fails.
+//
+// **The model this runs is a demonstrator with synthetic weights and no clinical validity.** It is
+// not trained on anything and classifies nothing - see recipes/model/ecg-demo.toml. What it
+// demonstrates is the *pipeline*, not a diagnosis.
+//
+// ## What is actually being shown
+//
+// 1. **No filesystem and no parser.** The package is generated `constexpr` data and `weights.bin`
+//    is linked as a byte array by `mdux_embed_blob()`. This program opens no files and links no
+//    host-tools module.
+// 2. **Fail-closed startup.** `Classifier1D::create()` verifies the weight digest and re-runs every
+//    golden vector through the real kernels before returning. If any of that diverges, this program
+//    prints why and exits non-zero rather than classifying anything.
+// 3. **No allocation per prediction.** The scratch buffer is a fixed array sized from the package,
+//    and `predict()` runs entirely within it - verified independently by issue #63.
+// 4. **Weights are data.** The package metadata and corresponding weight path share one configured
+//    model id. The weight-swap test (tests/ml/WeightSwapTests.cpp) exercises the two committed
+//    packages dynamically without changing this device example.
+//
+// ## 5. One ring, two readers - which is what #257 came here to demonstrate
+//
+// This file used to say that "the `.medui` screen and the `SignalTrace` widget issue #64 describes
+// do not exist yet", and that when they landed the demonstration "is a matter of giving them the
+// same buffer". It landed, and that is exactly what happens below: `EndoscopeMonitor` - the
+// committed screen this repository compiles, whose `SignalTrace` is named `ECG_LEAD_II` - is bound
+// to the same `SampleRing` the classifier reads its window out of, and a frame is recorded from it.
+//
+// The demonstration is the *identity*, not the picture. Nothing copies the samples on the way to
+// either reader: `readWindow()` hands the classifier a contiguous ordered window and `view()` hands
+// the trace a description of the same storage, so there is no second buffer that could drift from
+// the first. A monitor showing a waveform beside a classification derived from different samples is
+// a specific and very bad failure, and this arrangement makes it unspellable rather than unlikely.
+//
+// Still no Vulkan and no window. A draw list is geometry - the vertices, indices and commands a
+// renderer would consume - and building one needs neither a device nor a surface, which is the
+// same thing `MedicalUiExample` demonstrates from the other end.
+//
+// ## 6. One ring, and now one *state* as well - #259
+//
+// This file used to end the section above by saying that "the classifier's output does not drive a
+// `StatusIndicator`: that component is still deferred by the runtime and arrives with #259". It
+// arrived, and the wiring below is three lines: the class the classifier chose becomes a
+// `StatusSlot` for `classifier-state`, the screen's indicator, and the frame draws that state's tint.
+//
+// What makes it worth having rather than decorative is the refusal on the other side of it. The
+// node's `states:` list is closed in the artifact - four states, each a key the compiler validated
+// against every approved locale and measured against the node's box - so a class index outside it is
+// `StateOutOfRange` at `StatusBinding::create()` and the demonstrator exits, exactly as it does when
+// the classifier itself refuses to start. A model retrained to five classes against a screen
+// compiled for four is caught at the join rather than shown as a fifth state that looks like the
+// first.
+//
+// The words are *not* drawn here, and that is a property of this program rather than a limit of the
+// runtime: drawing them needs a bound text package, this demonstrator opens no files, and there is
+// no `constexpr` emitter for a text package the way there is for a screen and a model. So the state
+// reaches the frame as its tint. `ScreenPixelTests`'s
+// "An authored screen's bound status state reaches the pixels" is where the same node - the same
+// `classifier-state`, on the same committed screen - is bound with a text package as well, and its
+// word is compared against the committed run under lavapipe.
+//
+// The package emitter is the equivalent of the shader pipeline's issue #121: the committed JSON is
+// mechanically rendered into build-tree source and validated by `static_assert`. Only the weight
+// blob remains runtime data.
 
 import std;
 import mdux.core.units;

@@ -1,21 +1,25 @@
-/**
- * @file SimpleMedicalUiExample.cpp
- * @brief What MduX builds a frame out of, with no Vulkan device and no window.
- *
- * @compliance IEC 62304 Class B - Medical Device Example
- *
- * This example used to construct a `MedicalUiConfig`, a `MedicalUiContent` holding an HTML string,
- * and a `UiFileWatcher` - none of which did anything. `MedicalUiRenderer::render()` recorded no
- * Vulkan commands at all, and nothing ever parsed the HTML. Issue #127 deleted that path.
- *
- * What replaces it is worth showing precisely because it is unglamorous: a `DrawList` is a plain
- * description of a frame, built over storage the caller owns, with no Vulkan anywhere in it. That
- * is the property everything else rests on - it is why a frame can be built here with no device,
- * checked in a test with no GPU, and rendered offscreen in CI with no display server.
- *
- * For the rendering half see examples/VulkanSCTriangleExample.cpp, which owns a device and a
- * window, and tests/render/ for a frame going all the way to pixels.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2025-09-07
+//
+// MduX — examples
+// Role: What MduX builds a frame out of, with no Vulkan device and no window.
+// Zone: example | Alloc: none | Throws: allowed
+// Compliance: IEC 62304 Class B - Medical Device Example
+// LLM: Shows a DrawList over caller-owned std::array storage with no device or window; read
+//      include/mdux/draw/Draw.cppm. Do not link GLFW or Vulkan here, or reintroduce the deleted HTML/CSS UI path.
+//
+// This example used to construct a `MedicalUiConfig`, a `MedicalUiContent` holding an HTML string,
+// and a `UiFileWatcher` - none of which did anything. `MedicalUiRenderer::render()` recorded no
+// Vulkan commands at all, and nothing ever parsed the HTML. Issue #127 deleted that path.
+//
+// What replaces it is worth showing precisely because it is unglamorous: a `DrawList` is a plain
+// description of a frame, built over storage the caller owns, with no Vulkan anywhere in it. That
+// is the property everything else rests on - it is why a frame can be built here with no device,
+// checked in a test with no GPU, and rendered offscreen in CI with no display server.
+//
+// For the rendering half see examples/VulkanSCTriangleExample.cpp, which owns a device and a
+// window, and tests/render/ for a frame going all the way to pixels.
 
 import std;
 import mdux;

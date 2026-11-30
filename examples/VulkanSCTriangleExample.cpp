@@ -1,26 +1,31 @@
-/**
- * @file VulkanSCTriangleExample.cpp
- * @brief Vulkan SC Pattern Demo - Triangle with Static Memory Management
- *
- * IMPORTANT: This is NOT true Vulkan SC. It demonstrates Vulkan SC patterns
- * using standard Vulkan 1.3 API for development/testing purposes.
- *
- * Vulkan SC Patterns Demonstrated:
- * - Pre-calculated object reservations (VkDeviceObjectReservationCreateInfo)
- * - Static memory pool allocation (no runtime vkFreeMemory)
- * - Device-lifetime object management (command pools)
- * - Medical application profiling for resource sizing
- * - Audit trail and compliance tracking
- *
- * Standard Vulkan Used For (NOT in true Vulkan SC):
- * - VK_KHR_swapchain (doesn't exist in Vulkan SC)
- * - Runtime pipeline creation (Vulkan SC requires offline PCC compilation)
- * - VK_API_VERSION_1_3 (should be variant=1 for true Vulkan SC)
- *
- * @see docs/VulkanSC-vs-Vulkan.md for migration path to true Vulkan SC
- * @compliance IEC 62304 Class B - Medical Device Example
- * @compliance Vulkan SC 1.0 Patterns - NOT true Vulkan SC API
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2025-10-05
+//
+// MduX — examples
+// Role: Vulkan SC Pattern Demo - Triangle with Static Memory Management
+// Zone: example | Alloc: init-only | Throws: allowed
+// Compliance: IEC 62304 Class B - Medical Device Example
+// Compliance: Vulkan SC 1.0 Patterns - NOT true Vulkan SC API
+// LLM: Demonstrates Vulkan SC patterns on plain Vulkan 1.3, not real Vulkan SC. Shaders come from
+//      mdux.shader.generated.triangle (generated/shader/triangle); never reload .spv files from the working directory.
+//
+// IMPORTANT: This is NOT true Vulkan SC. It demonstrates Vulkan SC patterns
+// using standard Vulkan 1.3 API for development/testing purposes.
+//
+// Vulkan SC Patterns Demonstrated:
+// - Pre-calculated object reservations (VkDeviceObjectReservationCreateInfo)
+// - Static memory pool allocation (no runtime vkFreeMemory)
+// - Device-lifetime object management (command pools)
+// - Medical application profiling for resource sizing
+// - Audit trail and compliance tracking
+//
+// Standard Vulkan Used For (NOT in true Vulkan SC):
+// - VK_KHR_swapchain (doesn't exist in Vulkan SC)
+// - Runtime pipeline creation (Vulkan SC requires offline PCC compilation)
+// - VK_API_VERSION_1_3 (should be variant=1 for true Vulkan SC)
+//
+// @see docs/VulkanSC-vs-Vulkan.md for migration path to true Vulkan SC
 
 #define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>

@@ -1,31 +1,36 @@
-/**
- * @file MonitorFrame.hpp
- * @brief Records one monitor frame from a settled `DemoState` (ADR-018 clause 6, steps 3-4).
- *
- * @compliance ADR-004 Trust zones in C++ (examples-support zone)
- * @compliance ADR-018 Bounded input, application update order and action policy (clause 6)
- *
- * The frame path `updateMonitor()` feeds: every live binding - the ECG trace, the insufflation
- * pressure, the deterministic clock, the classifier state, the `patient-id` field and, since #324,
- * the `endoscope-view` waterfall - is assembled here from one snapshot of caller-owned state,
- * *after* the batch was resolved, so a capture never shows input the operator has not seen resolved.
- *
- * Split out of `MedicalScreenMonitorExample.cpp` (#321, ADR-021) so the interactive window, the
- * headless smoke, the scenario replay and the `mdux-verify-scenario` capture verifier all record a
- * frame through **one** function. It is parameterised on the already assembled `ScreenPackage` /
- * `TextBinding` / `ImageBinding`, so a caller that loaded those from the committed artifacts on disk
- * (the verifier, #321) uses the same path as one holding the generated `constexpr` screen (the
- * example). Nothing here names an embedded blob or a generated module - `BoundScreen` and
- * `makeRenderer`, which do, are in `MonitorScreen.hpp`, which only the example includes.
- *
- * ## Include order
- *
- * Include this header **after** `import std;`, `import mdux.core.result;`, `import mdux.core.units;`,
- * `import mdux.draw;`, `import mdux.medui.input;`, `import mdux.medui.reading;`,
- * `import mdux.medui.schema;`, `import mdux.medui.screen;`, `import mdux.medui.trace;`,
- * `import mdux.medui.viewport;` and `#include "MonitorApp.hpp"` - it names those without importing
- * them.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-10
+//
+// MduX — examples/support
+// Role: Records one monitor frame from a settled `DemoState` (ADR-018 clause 6, steps 3-4).
+// Zone: example | Alloc: init-only | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (examples-support zone)
+// Compliance: ADR-018 Bounded input, application update order and action policy (clause 6)
+// LLM: One frame-recording function shared by the monitor, replay and mdux-verify-scenario (ADR-021). Keep it blob-free
+//      and allocation-free past FrameStorage, which is sized once from screen.budget.
+//
+// The frame path `updateMonitor()` feeds: every live binding - the ECG trace, the insufflation
+// pressure, the deterministic clock, the classifier state, the `patient-id` field and, since #324,
+// the `endoscope-view` waterfall - is assembled here from one snapshot of caller-owned state,
+// *after* the batch was resolved, so a capture never shows input the operator has not seen resolved.
+//
+// Split out of `MedicalScreenMonitorExample.cpp` (#321, ADR-021) so the interactive window, the
+// headless smoke, the scenario replay and the `mdux-verify-scenario` capture verifier all record a
+// frame through **one** function. It is parameterised on the already assembled `ScreenPackage` /
+// `TextBinding` / `ImageBinding`, so a caller that loaded those from the committed artifacts on disk
+// (the verifier, #321) uses the same path as one holding the generated `constexpr` screen (the
+// example). Nothing here names an embedded blob or a generated module - `BoundScreen` and
+// `makeRenderer`, which do, are in `MonitorScreen.hpp`, which only the example includes.
+//
+// ## Include order
+//
+// Include this header **after** `import std;`, `import mdux.core.result;`, `import mdux.core.units;`,
+// `import mdux.draw;`, `import mdux.medui.input;`, `import mdux.medui.reading;`,
+// `import mdux.medui.schema;`, `import mdux.medui.screen;`, `import mdux.medui.trace;`,
+// `import mdux.medui.viewport;` and `#include "MonitorApp.hpp"` - it names those without importing
+// them.
+
 #pragma once
 
 namespace mdux::examples {

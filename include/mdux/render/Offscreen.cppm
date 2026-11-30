@@ -1,36 +1,41 @@
-/**
- * @file Offscreen.cppm
- * @brief Adapter-zone headless render target: a fixed-size colour image, no window, no swapchain.
- *
- * @compliance ADR-004 Trust zones in C++ (adapter zone: may name Vulkan, never named by MduXCore)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- *
- * Part of MduX. This is what makes rendered output checkable: a frame is drawn into memory this
- * object owns, copied back to the host, and returned as plain `ColorRgba8` pixels a test can
- * assert on. No surface, no swapchain, no presentation engine, and therefore no display server -
- * which is the only reason a pixel test can run in CI at all.
- *
- * ## Why this is library code rather than test-only scaffolding
- *
- * Offscreen rendering is not exclusively a testing concern. A device that renders to a buffer it
- * then hands to a display controller, or that captures a frame for an audit record, wants exactly
- * this. Putting it in the adapter zone means #126's pixel test and a manufacturer's capture path
- * are the same code, so the thing CI exercises is the thing that ships.
- *
- * ## The image never leaves the device's control
- *
- * The colour image, its memory, the view, the render pass, the framebuffer and the readback
- * buffer are all owned here and destroyed in reverse order. The caller supplies a device, a
- * physical device and a queue family, and gets pixels back; it never sees a `VkImage`. That keeps
- * the ownership question out of the test harness, where a leak would be attributed to whichever
- * test happened to run last.
- *
- * ## Format
- *
- * `VK_FORMAT_R8G8B8A8_UNORM`, so a readback row maps onto `mdux::core::ColorRgba8` with no
- * conversion and no channel swizzle. A test comparing an expected colour compares the bytes the
- * shader wrote, not a reinterpretation of them.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — mdux.render.offscreen
+// Role: Adapter-zone headless render target: a fixed-size colour image, no window, no swapchain.
+// Zone: adapter | Alloc: init-only | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (adapter zone: may name Vulkan, never named by MduXCore)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// LLM: Read tests/render/OffscreenTests.cpp first. Keep VK_FORMAT_R8G8B8A8_UNORM so readback rows map onto ColorRgba8
+//      unswizzled, and never expose the VkImage to callers.
+//
+// Part of MduX. This is what makes rendered output checkable: a frame is drawn into memory this
+// object owns, copied back to the host, and returned as plain `ColorRgba8` pixels a test can
+// assert on. No surface, no swapchain, no presentation engine, and therefore no display server -
+// which is the only reason a pixel test can run in CI at all.
+//
+// ## Why this is library code rather than test-only scaffolding
+//
+// Offscreen rendering is not exclusively a testing concern. A device that renders to a buffer it
+// then hands to a display controller, or that captures a frame for an audit record, wants exactly
+// this. Putting it in the adapter zone means #126's pixel test and a manufacturer's capture path
+// are the same code, so the thing CI exercises is the thing that ships.
+//
+// ## The image never leaves the device's control
+//
+// The colour image, its memory, the view, the render pass, the framebuffer and the readback
+// buffer are all owned here and destroyed in reverse order. The caller supplies a device, a
+// physical device and a queue family, and gets pixels back; it never sees a `VkImage`. That keeps
+// the ownership question out of the test harness, where a leak would be attributed to whichever
+// test happened to run last.
+//
+// ## Format
+//
+// `VK_FORMAT_R8G8B8A8_UNORM`, so a readback row maps onto `mdux::core::ColorRgba8` with no
+// conversion and no channel swizzle. A test comparing an expected colour compares the bytes the
+// shader wrote, not a reinterpretation of them.
+
 module;
 
 #include <vulkan/vulkan.h>

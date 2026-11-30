@@ -1,37 +1,42 @@
-/**
- * @file GlfwPresentationAdapter.hpp
- * @brief The examples-zone windowed presentation and input adapter (#317, ADR-019).
- *
- * @compliance ADR-004 Trust zones in C++ (examples zone: GLFW and the swapchain live here, never in
- *             MduXCore or MduX — mdux_verify_trust_zones() enforces the governed side)
- * @compliance ADR-019 The windowed presentation and input adapter
- *
- * What this is: the reusable shell a windowed MduX example needs and the monitor (#318) will reuse —
- * a GLFW window, a host-owned Vulkan instance / device / swapchain, and the translation of native
- * pointer and keyboard events into the bounded `mdux.medui.input` vocabulary. `mdux::render::UiRenderer`
- * consumes the `VulkanRenderContext` this exposes without any change to its borrowed-context contract.
- *
- * What this is not: it opens no `.medui` screen, resolves no press and executes no action — that is
- * the example's job. It also does not assemble the input → update → render loop (ADR-018 clause 6,
- * #318). It hands the example a drained batch of events and a current `SurfaceMapping`, and the
- * example does the rest.
- *
- * ## Include order
- *
- * Include this header **after** `import std;`, `import mdux;`, `import mdux.core.units;`,
- * `import mdux.medui.input;` and `import mdux.render.vulkan;` — it names those without importing them,
- * the way `tests/framework/SpecLabBridge.hpp` does, so the module graph of the including translation
- * unit stays its own.
- *
- * ## Lifecycle outcomes (ADR-019 clause 4)
- *
- * Every failure is explicit. `create()` returns `std::nullopt` with a message on `std::cerr` for a
- * missing GLFW, window, instance, device, surface or swapchain — never a reduced-function object.
- * `beginFrame()` reports `PresentOutcome::OutOfDate` for a resize, `DeviceLost` for a lost device
- * (fatal), `Skipped` when no image was ready within the timeout. `recreateSwapchain()` idles the
- * device, tears the swapchain-derived objects down in reverse order and rebuilds. The destructor
- * idles the device and destroys everything in strict reverse construction order.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — examples/support
+// Role: The examples-zone windowed presentation and input adapter (#317, ADR-019).
+// Zone: example | Alloc: init-only | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (examples zone: GLFW and the swapchain live here, never in MduXCore or MduX —
+//             mdux_verify_trust_zones() enforces the governed side)
+// Compliance: ADR-019 The windowed presentation and input adapter
+// LLM: Read ADR-019 first. It owns window, instance, device and swapchain, and hands UiRenderer a borrowed
+//      VulkanRenderContext; it must not resolve presses or execute actions, which is the example's job.
+//
+// What this is: the reusable shell a windowed MduX example needs and the monitor (#318) will reuse —
+// a GLFW window, a host-owned Vulkan instance / device / swapchain, and the translation of native
+// pointer and keyboard events into the bounded `mdux.medui.input` vocabulary. `mdux::render::UiRenderer`
+// consumes the `VulkanRenderContext` this exposes without any change to its borrowed-context contract.
+//
+// What this is not: it opens no `.medui` screen, resolves no press and executes no action — that is
+// the example's job. It also does not assemble the input → update → render loop (ADR-018 clause 6,
+// #318). It hands the example a drained batch of events and a current `SurfaceMapping`, and the
+// example does the rest.
+//
+// ## Include order
+//
+// Include this header **after** `import std;`, `import mdux;`, `import mdux.core.units;`,
+// `import mdux.medui.input;` and `import mdux.render.vulkan;` — it names those without importing them,
+// the way `tests/framework/SpecLabBridge.hpp` does, so the module graph of the including translation
+// unit stays its own.
+//
+// ## Lifecycle outcomes (ADR-019 clause 4)
+//
+// Every failure is explicit. `create()` returns `std::nullopt` with a message on `std::cerr` for a
+// missing GLFW, window, instance, device, surface or swapchain — never a reduced-function object.
+// `beginFrame()` reports `PresentOutcome::OutOfDate` for a resize, `DeviceLost` for a lost device
+// (fatal), `Skipped` when no image was ready within the timeout. `recreateSwapchain()` idles the
+// device, tears the swapchain-derived objects down in reverse order and rebuilds. The destructor
+// idles the device and destroys everything in strict reverse construction order.
+
 #pragma once
 
 #define GLFW_INCLUDE_VULKAN

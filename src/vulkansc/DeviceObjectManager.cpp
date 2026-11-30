@@ -1,7 +1,12 @@
-/**
- * @file DeviceObjectManager.cpp
- * @brief Implementation of device-lifetime object manager for Vulkan SC
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2025-10-04
+//
+// MduX — mdux.vulkansc.objects
+// Role: Implementation of device-lifetime object manager for Vulkan SC
+// Zone: adapter | Alloc: unrestricted | Throws: allowed
+// LLM: Throws runtime_error on misuse, unlike the Result-based governed code; see ADR-005 before converting. Objects
+//      are only recorded for device-lifetime teardown, never freed early.
 
 module;
 
