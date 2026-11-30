@@ -137,7 +137,8 @@ that context; it does not create a device, instance, or swapchain.
 **Vulkan SC module**: `mdux.vulkansc.memory` and `mdux.vulkansc.objects` implement static
 memory-pool and device-lifetime-object management patterns required by Vulkan SC (memory/objects
 that cannot be freed until device destruction). These are independent of the `mdux` UI module and
-carry their own `@compliance` Doxygen annotations referencing IEC 62304 Class C / ISO 14971.
+carry their own `Compliance:` header lines and `@compliance` annotations referencing IEC 62304
+Class C / ISO 14971.
 
 **Windowing-dependency policy**: the `MduX` library target itself has no windowing dependency.
 GLFW is linked only into `VulkanSCTriangleExample`, as *one* way a host application can create a
@@ -427,10 +428,17 @@ is one of the things that would have caught that earlier.
 
 ### Conventions
 
+- **Read a C++ file's `//` header before editing it.** Every tracked `.cpp`, `.cppm` and `.hpp`
+  opens with one (#406): its module, its `Role`, its trust `Zone`, whether it may allocate
+  (`Alloc`) or throw (`Throws`), the ADRs it is written against, and an `LLM:` line saying what to
+  read first and which invariant breaks silently. `CONTRIBUTING.md` ("Documentation", "File header") defines the
+  fields; `check_file_headers.py` refuses one the build contradicts. A new file takes its own
+  header, with a `Role` and an `LLM` line written for it, never copied from a neighbour; when a
+  change makes either untrue, update it in the same commit.
 - Follow the naming, formatting, and documentation conventions in
   [`CONTRIBUTING.md`](CONTRIBUTING.md): `UpperCamelCase` classes/structs, `lowerCamelCase`
   functions/methods/variables, lowercase namespaces, no macros, 4-space indentation, Doxygen
-  `@brief`-first comments. `.clang-format` and `.clang-tidy` are present at the repository root —
+  `@brief`-first comments on declarations. `.clang-format` and `.clang-tidy` are present at the repository root —
   run them before submitting changes.
 - Keep changes focused and proportionate to the task.
 - When adding, removing, or moving a `.cppm`/`.cpp` module pair, update the corresponding
