@@ -474,21 +474,23 @@ ResultVoid<DrawError> DrawList::addRoundedRect(const mdux::core::Rect& rect, mdu
 
     // A fan from the centre: the outline is convex, so every triangle lies inside it and no two
     // overlap - which matters under a translucent colour, where an overlap would blend twice.
-    std::array<UiVertex, roundedRectCost.vertices> vertices{};
-    vertices[0] = solidVertex((left + right) / 2.0, (top + bottom) / 2.0, packed);
-    roundedOutline(left, top, right, bottom, radius, packed,
-                   std::span<UiVertex, outlinePoints>{vertices.data() + 1, outlinePoints});
-
-    std::array<Index, roundedRectCost.indices> indices{};
-    for (std::uint32_t i = 0; i < outlinePoints; ++i) {
-        indices[(3 * i) + 0] = 0;
-        indices[(3 * i) + 1] = static_cast<Index>(1 + i);
-        indices[(3 * i) + 2] = static_cast<Index>(1 + ((i + 1) % outlinePoints));
+    auto slot = reserveMesh(roundedRectCost.vertices, roundedRectCost.indices);
+    if (!slot.has_value()) {
+        return err(slot.error());
     }
-    if (!coversArea(vertices, indices)) {
+    slot->vertices[0] = solidVertex((left + right) / 2.0, (top + bottom) / 2.0, packed);
+    roundedOutline(left, top, right, bottom, radius, packed,
+                   std::span<UiVertex, outlinePoints>{slot->vertices.data() + 1, outlinePoints});
+    for (std::uint32_t i = 0; i < outlinePoints; ++i) {
+        slot->indices[(3 * i) + 0] = 0;
+        slot->indices[(3 * i) + 1] = static_cast<Index>(1 + i);
+        slot->indices[(3 * i) + 2] = static_cast<Index>(1 + ((i + 1) % outlinePoints));
+    }
+    if (!coversArea(slot->vertices, slot->indices)) {
         return err(DrawError::DegenerateShape);
     }
-    return appendMesh(vertices, indices);
+    commitMesh(*slot);
+    return {};
 }
 
 ResultVoid<DrawError> DrawList::addBorder(const mdux::core::Rect& rect, mdux::core::Px radius,
@@ -512,15 +514,17 @@ ResultVoid<DrawError> DrawList::addBorder(const mdux::core::Rect& rect, mdux::co
     const double innerRadius = radius > thickness ? static_cast<double>(radius - thickness) : 0.0;
     const std::uint32_t packed = packColor(applyOpacity(color, opacity_));
 
-    std::array<UiVertex, borderCost.vertices> vertices{};
+    auto slot = reserveMesh(borderCost.vertices, borderCost.indices);
+    if (!slot.has_value()) {
+        return err(slot.error());
+    }
     roundedOutline(left, top, right, bottom, radius, packed,
-                   std::span<UiVertex, outlinePoints>{vertices.data(), outlinePoints});
+                   std::span<UiVertex, outlinePoints>{slot->vertices.data(), outlinePoints});
     roundedOutline(left + inset, top + inset, right - inset, bottom - inset, innerRadius, packed,
-                   std::span<UiVertex, outlinePoints>{vertices.data() + outlinePoints, outlinePoints});
+                   std::span<UiVertex, outlinePoints>{slot->vertices.data() + outlinePoints, outlinePoints});
 
     // One quad per outline edge, between outer points i, i+1 and the inner points at the same
     // angles. Both outlines are parametrised identically, so the quads tile the band edge to edge.
-    std::array<Index, borderCost.indices> indices{};
     for (std::uint32_t i = 0; i < outlinePoints; ++i) {
         const std::uint32_t j = (i + 1) % outlinePoints;
         const auto outerI = static_cast<Index>(i);
@@ -529,13 +533,14 @@ ResultVoid<DrawError> DrawList::addBorder(const mdux::core::Rect& rect, mdux::co
         const auto innerJ = static_cast<Index>(outlinePoints + j);
         const std::array<Index, 6> quad{outerI, outerJ, innerJ, outerI, innerJ, innerI};
         for (std::size_t k = 0; k < quad.size(); ++k) {
-            indices[(6 * i) + k] = quad[k];
+            slot->indices[(6 * i) + k] = quad[k];
         }
     }
-    if (!coversArea(vertices, indices)) {
+    if (!coversArea(slot->vertices, slot->indices)) {
         return err(DrawError::DegenerateShape);
     }
-    return appendMesh(vertices, indices);
+    commitMesh(*slot);
+    return {};
 }
 
 ResultVoid<DrawError> DrawList::addArc(Point2F center, float outerRadius, float thickness, float startDegrees,
@@ -570,7 +575,10 @@ ResultVoid<DrawError> DrawList::addArc(Point2F center, float outerRadius, float 
     const double sweep = static_cast<double>(sweepDegrees);
     const std::uint32_t packed = packColor(applyOpacity(color, opacity_));
 
-    std::array<UiVertex, arcCost.vertices> vertices{};
+    auto slot = reserveMesh(2 * pairs, 6 * segments);
+    if (!slot.has_value()) {
+        return err(slot.error());
+    }
     for (std::uint32_t i = 0; i < pairs; ++i) {
         // The last pair of an open arc is computed at exactly start + sweep, so the band ends where
         // it was asked to rather than at the nearest chord.
@@ -583,11 +591,10 @@ ResultVoid<DrawError> DrawList::addArc(Point2F center, float outerRadius, float 
         if (!fitsFloat(outerX) || !fitsFloat(outerY) || !fitsFloat(innerX) || !fitsFloat(innerY)) {
             return err(DrawError::DegenerateShape);
         }
-        vertices[2 * i] = solidVertex(outerX, outerY, packed);
-        vertices[(2 * i) + 1] = solidVertex(innerX, innerY, packed);
+        slot->vertices[2 * i] = solidVertex(outerX, outerY, packed);
+        slot->vertices[(2 * i) + 1] = solidVertex(innerX, innerY, packed);
     }
 
-    std::array<Index, arcCost.indices> indices{};
     for (std::uint32_t i = 0; i < segments; ++i) {
         const std::uint32_t j = (i + 1) % pairs;
         const auto outerI = static_cast<Index>(2 * i);
@@ -596,15 +603,14 @@ ResultVoid<DrawError> DrawList::addArc(Point2F center, float outerRadius, float 
         const auto innerJ = static_cast<Index>((2 * j) + 1);
         const std::array<Index, 6> quad{outerI, outerJ, innerJ, outerI, innerJ, innerI};
         for (std::size_t k = 0; k < quad.size(); ++k) {
-            indices[(6 * i) + k] = quad[k];
+            slot->indices[(6 * i) + k] = quad[k];
         }
     }
-    const std::span<const UiVertex> usedVertices{vertices.data(), 2 * pairs};
-    const std::span<const Index> usedIndices{indices.data(), 6 * segments};
-    if (!coversArea(usedVertices, usedIndices)) {
+    if (!coversArea(slot->vertices, slot->indices)) {
         return err(DrawError::DegenerateShape);
     }
-    return appendMesh(usedVertices, usedIndices);
+    commitMesh(*slot);
+    return {};
 }
 
 ResultVoid<DrawError> DrawList::addRing(Point2F center, float outerRadius, float thickness,
@@ -651,12 +657,24 @@ ResultVoid<DrawError> DrawList::appendQuad(const std::array<UiVertex, 4>& corner
 
 ResultVoid<DrawError> DrawList::appendMesh(std::span<const UiVertex> vertices,
                                            std::span<const Index> indices) noexcept {
+    auto slot = reserveMesh(static_cast<std::uint32_t>(vertices.size()), static_cast<std::uint32_t>(indices.size()));
+    if (!slot.has_value()) {
+        return err(slot.error());
+    }
+    std::ranges::copy(vertices, slot->vertices.begin());
+    std::ranges::copy(indices, slot->indices.begin());
+    commitMesh(*slot);
+    return {};
+}
+
+Result<DrawList::MeshSlot, DrawError> DrawList::reserveMesh(std::uint32_t vertexCount,
+                                                            std::uint32_t indexCount) noexcept {
     // Subtraction against remaining capacity, never addition against the limit: with counts near
     // the top of their range an addition could wrap and read as acceptable.
-    if (budget_.maxVertices - vertexCount_ < vertices.size()) {
+    if (budget_.maxVertices - vertexCount_ < vertexCount) {
         return err(DrawError::VertexBudgetExceeded);
     }
-    if (budget_.maxIndices - indexCount_ < indices.size()) {
+    if (budget_.maxIndices - indexCount_ < indexCount) {
         return err(DrawError::IndexBudgetExceeded);
     }
 
@@ -667,20 +685,22 @@ ResultVoid<DrawError> DrawList::appendMesh(std::span<const UiVertex> vertices,
     if (needsCommand && commandCount_ == budget_.maxCommands) {
         return err(DrawError::CommandBudgetExceeded);
     }
+    return MeshSlot{.vertices = vertices_.subspan(vertexCount_, vertexCount),
+                    .indices = indices_.subspan(indexCount_, indexCount),
+                    .newCommand = needsCommand};
+}
 
-    // Past this point nothing can fail, so the list never holds a half-recorded primitive. The
-    // vertex check above bounds vertexCount_ + vertices.size() by maxVertices <= 65536, so every
-    // rebased index below fits the 16-bit Index.
+void DrawList::commitMesh(const MeshSlot& slot) noexcept {
+    // Nothing here can fail, so the list never holds a half-recorded primitive. reserveMesh()
+    // bounded vertexCount_ + the slot's vertices by maxVertices <= 65536, so every rebased index
+    // fits the 16-bit Index.
     const std::uint32_t baseVertex = vertexCount_;
-    for (std::size_t i = 0; i < vertices.size(); ++i) {
-        vertices_[vertexCount_ + i] = vertices[i];
-    }
-    for (std::size_t i = 0; i < indices.size(); ++i) {
-        indices_[indexCount_ + i] = static_cast<Index>(baseVertex + indices[i]);
+    for (Index& index : slot.indices) {
+        index = static_cast<Index>(baseVertex + index);
     }
 
-    const auto addedIndices = static_cast<std::uint32_t>(indices.size());
-    if (needsCommand) {
+    const auto addedIndices = static_cast<std::uint32_t>(slot.indices.size());
+    if (slot.newCommand) {
         commands_[commandCount_] =
             DrawCommand{.firstIndex = indexCount_, .indexCount = addedIndices, .clip = clip_};
         ++commandCount_;
@@ -688,9 +708,8 @@ ResultVoid<DrawError> DrawList::appendMesh(std::span<const UiVertex> vertices,
         commands_[commandCount_ - 1].indexCount += addedIndices;
     }
 
-    vertexCount_ += static_cast<std::uint32_t>(vertices.size());
+    vertexCount_ += static_cast<std::uint32_t>(slot.vertices.size());
     indexCount_ += addedIndices;
-    return {};
 }
 
 }  // namespace mdux::draw

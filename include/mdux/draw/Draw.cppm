@@ -518,6 +518,29 @@ private:
     [[nodiscard]] mdux::core::ResultVoid<DrawError> appendMesh(std::span<const UiVertex> vertices,
                                                                std::span<const Index> indices) noexcept;
 
+    /**
+     * @brief Storage past the counters for one mesh, already checked against every budget.
+     *
+     * The tessellated primitives write their vertices and their mesh-relative indices straight into
+     * the list's own storage rather than into a scratch array on the stack - a 130-vertex arc's
+     * scratch alone is past the 4 KiB frame some toolchains enforce. Writing past the counters is
+     * invisible until `commitMesh()` moves them: `vertices()`, `indices()` and `commands()` all end
+     * at the counters, which is the property `rollback()` already relies on. So a primitive that is
+     * refused after it was written leaves nothing behind but bytes no observer can read.
+     */
+    struct MeshSlot {
+        std::span<UiVertex> vertices;
+        std::span<Index> indices;
+        bool newCommand{false};
+    };
+
+    /// The slot for a mesh of `vertexCount` vertices and `indexCount` indices, or the budget it exceeds.
+    [[nodiscard]] mdux::core::Result<MeshSlot, DrawError> reserveMesh(std::uint32_t vertexCount,
+                                                                      std::uint32_t indexCount) noexcept;
+
+    /// Rebases the slot's mesh-relative indices onto the list and moves the counters past it.
+    void commitMesh(const MeshSlot& slot) noexcept;
+
     std::span<UiVertex> vertices_;
     std::span<Index> indices_;
     std::span<DrawCommand> commands_;
