@@ -131,7 +131,7 @@ performs no checking and confers no compliance.
 Host tools parse untrusted input, so they are deliberately outside the governed zone. They are
 never linked into `MduXCore` or `MduX` and are absent from the install/export set.
 
-`mdux.text.raster` was governed until [#116](https://github.com/ambroise-leclerc/MduX/issues/116).
+`mdux.text.raster` was governed until [#116](https://github.com/Compliatory/MduX/issues/116).
 It allocates, and `std::vector` reports failure by throwing, so its `noexcept` entry point has to
 catch — which [ADR-005](adr/ADR-005-error-handling-and-exceptions-policy.md) forbids in governed
 code. It runs once per glyph at build time and never on a device, which is what made the host-tools
@@ -638,14 +638,14 @@ tracking issue; the issue is authoritative for what remains.
 
 | Planned | Issue | Note |
 |---|---|---|
-| `.medui` compiler | [#15](https://github.com/ambroise-leclerc/MduX/issues/15) | complete front to back: parsing, semantic validation, bounded layout, text budgets, golden references, the canonical package, both C++ emitters, `mdux-meduic`, `mdux-medui-check`, and a governed runtime that draws a compiled screen. One committed screen reaches pixels in `ScreenPixelTests`, carrying text (#242), fields (#255) and a baked QOI-derived Image (#256); it also carries a `StatusIndicator` (#259) whose bound state reaches pixels in the same suite — word and tint — and which `EcgClassifierExample` binds as a tint alone, since it opens no files to join a locale with, a `TextInput` (#260) whose bound value and caret reach pixels there too, a `CriticalButton` (#261) whose face and label do, traced to a requirement and pinned by a golden, and — since #318 — a deterministic `Clock` and an ordinary `Button` the assembled monitor loop drives in two approved locales |
-| Rendered-truth verification | [#16](https://github.com/ambroise-leclerc/MduX/issues/16) | beyond the current pixel test |
-| Content components | [#17](https://github.com/ambroise-leclerc/MduX/issues/17) | complete. `Image` shipped with #256, `SignalTrace` with #257 — the `EcgClassifierExample` binds the same ring its classifier reads — `NumericDisplay` and `Clock` with #258, `StatusIndicator` with #259, which the same demonstrator binds its classifier's output class to, `TextInput` with #260 — display and caret on a fixed-pitch grid, no input-method editing — and `Button` and `CriticalButton` with #261, which draw a face and resolve a press to a closed action and the requirement it is traced to |
+| `.medui` compiler | [#15](https://github.com/Compliatory/MduX/issues/15) | complete front to back: parsing, semantic validation, bounded layout, text budgets, golden references, the canonical package, both C++ emitters, `mdux-meduic`, `mdux-medui-check`, and a governed runtime that draws a compiled screen. One committed screen reaches pixels in `ScreenPixelTests`, carrying text (#242), fields (#255) and a baked QOI-derived Image (#256); it also carries a `StatusIndicator` (#259) whose bound state reaches pixels in the same suite — word and tint — and which `EcgClassifierExample` binds as a tint alone, since it opens no files to join a locale with, a `TextInput` (#260) whose bound value and caret reach pixels there too, a `CriticalButton` (#261) whose face and label do, traced to a requirement and pinned by a golden, and — since #318 — a deterministic `Clock` and an ordinary `Button` the assembled monitor loop drives in two approved locales |
+| Rendered-truth verification | [#16](https://github.com/Compliatory/MduX/issues/16) | beyond the current pixel test |
+| Content components | [#17](https://github.com/Compliatory/MduX/issues/17) | complete. `Image` shipped with #256, `SignalTrace` with #257 — the `EcgClassifierExample` binds the same ring its classifier reads — `NumericDisplay` and `Clock` with #258, `StatusIndicator` with #259, which the same demonstrator binds its classifier's output class to, `TextInput` with #260 — display and caret on a fixed-pitch grid, no input-method editing — and `Button` and `CriticalButton` with #261, which draw a face and resolve a press to a closed action and the requirement it is traced to |
 
 ### The HTML/CSS path is gone, not planned
 
 `MedicalUiRenderer`, `MedicalUiConfig`, `MedicalUiContent`, `UiFileWatcher`, `UiReloadEvent` and
-`RenderStatistics` were **deleted** by [#127](https://github.com/ambroise-leclerc/MduX/issues/127).
+`RenderStatistics` were **deleted** by [#127](https://github.com/Compliatory/MduX/issues/127).
 `MedicalUiRenderer::render()` recorded no Vulkan commands and `uiPipeline` stayed `VK_NULL_HANDLE`
 for the object's whole lifetime; it was removed rather than fixed.
 

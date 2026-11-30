@@ -86,7 +86,7 @@ before you write one:
 - **`max_length` is measured against your box**, since this issue: `max_length` cells of the font's
   widest glyph plus the caret's column must fit, or the screen fails to compile with `MEDUI-E050`.
   A `max_length` past `maxFieldCells` (64) is `MEDUI-E053` instead, because no box makes it drawable.
-- **Your `charset:` bounds what the device displays, since [#297](https://github.com/ambroise-leclerc/MduX/issues/297).**
+- **Your `charset:` bounds what the device displays, since [#297](https://github.com/Compliatory/MduX/issues/297).**
   It says which code points this field's data can produce; the compiler checks the font package can
   draw all of them (`MEDUI-E053`) *and* writes the resolved ranges into the compiled node, so the
   runtime holds the field to your set and not only to the font's. A host that sends a letter to a
@@ -145,13 +145,13 @@ rectangle as an equality and only the label's glyphs reach the full tint `ColorH
 The HTML/CSS path that used to stand in for all of this - `UiFileWatcher::loadContent()`, which
 sniffed a file extension and stored the file as a string, with no parsing, layout or rendering
 behind it - was deleted by
-[issue #127](https://github.com/ambroise-leclerc/MduX/issues/127).
+[issue #127](https://github.com/Compliatory/MduX/issues/127).
 
 What exists now is the layer a `.medui` compiler will target: `mdux.draw` describes a frame as
 bounded vertex, index and command buffers with a compiler-computed budget, and
 `mdux.render.vulkan` renders one. So the compiler's job is to emit a `DrawList` and a
 `DrawBudget`, not to invent a rendering path. `.medui` itself is
-[issue #15](https://github.com/ambroise-leclerc/MduX/issues/15). The implementation pins the shared
+[issue #15](https://github.com/Compliatory/MduX/issues/15). The implementation pins the shared
 contract in `medui-conformance.toml`. This skill records MduX status and integration; canonical
 grammar, component semantics, diagnostics, and portable guidance live in
 [`Compliatory/MedUI` at `9a57f64`](https://github.com/Compliatory/MedUI/tree/9a57f6462b6f8dbdf1f0b8b4519674f1c6235dbb) (`v0.3.0-rc.1`).

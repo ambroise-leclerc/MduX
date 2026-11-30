@@ -377,18 +377,18 @@ combinations fail at configure time. MoltenVK translates Vulkan to Metal and doe
 Vulkan feature or performance parity.
 
 **Linux Clang is unverified.** The general floor is enforced and `ninja-clang` exists, but its CI
-job is manual-only ([#48](https://github.com/ambroise-leclerc/MduX/issues/48)). The automatic macOS
+job is manual-only ([#48](https://github.com/Compliatory/MduX/issues/48)). The automatic macOS
 Clang job covers only the exact Apple Silicon tuple above. Cross-toolchain evidence claims remain
 anchored by MSVC and GCC; the macOS run is an additional check, not a certification claim.
 
 **Rendering is a vertical slice, not a UI toolkit.** `mdux.draw` records solid and textured rects
 into a fixed budget, `mdux.render.vulkan` draws them, and the `.medui` path supplies bounded layout
 plus baked `Label` text. The remaining component appearances and live-data geometry are still
-[#17](https://github.com/ambroise-leclerc/MduX/issues/17); they are not a general widget toolkit.
+[#17](https://github.com/Compliatory/MduX/issues/17); they are not a general widget toolkit.
 
 **The HTML/CSS path is gone.** If you find documentation elsewhere describing `MedicalUiRenderer`,
 `UiFileWatcher` or loading `.html` files, it is stale — that path was deleted by
-[#127](https://github.com/ambroise-leclerc/MduX/issues/127) because it rendered nothing.
+[#127](https://github.com/Compliatory/MduX/issues/127) because it rendered nothing.
 
 **ML is `f32` and eight operations.** Dense, Conv1D, MaxPool1D, AvgPool1D, Flatten, and
 relu/sigmoid/softmax. `int8`, recurrent layers and attention are out of scope by decision, not by

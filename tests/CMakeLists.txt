@@ -496,7 +496,7 @@ mdux_discover_tests(vulkansc_object_tests)
 # SpecLab BDD specs
 # ---------------------------------------------------------------------------
 #
-# SpecLab (https://github.com/ambroise-leclerc/SpecLab) provides Given/When/Then without macros,
+# SpecLab (https://github.com/Compliatory/SpecLab) provides Given/When/Then without macros,
 # via `import speclab;`. It is a test-only dependency: no library target links it, and
 # mdux_verify_trust_zones() would fail the configure step if a governed target ever did.
 #
@@ -559,7 +559,7 @@ mdux_discover_tests(vulkansc_object_tests)
 # accident in a comment about a different repository.
 CPMAddPackage(
     NAME SpecLab
-    GITHUB_REPOSITORY ambroise-leclerc/SpecLab
+    GITHUB_REPOSITORY Compliatory/SpecLab
     # SpecLab v0.4.0
     GIT_TAG d85c1f74d95a25b2bf2733316149ba7936ed7df6
     OPTIONS
