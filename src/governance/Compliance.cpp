@@ -1,20 +1,25 @@
-/**
- * @file Compliance.cpp
- * @brief The two release-evidence exports, over the governance model in Governance.cppm.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * These functions and `ComplianceProgram::validate()` deliberately read the same data and
- * disagree about what to do with a gap - see the module comment in Compliance.cppm before
- * changing either.
- *
- * Every member name emitted here matches the field it comes from in the schemas under
- * `docs/iec62304/schemas/`, so a row of the matrix and the record it was built from can be read
- * side by side. `tools/docs-lint/check_schema_type_drift.py` keeps those schemas and the C++
- * types aligned; this file is what makes the export agree with both.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-28
+//
+// MduX — mdux.governance.compliance
+// Role: The two release-evidence exports, over the governance model in Governance.cppm.
+// Zone: governed | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Emitted member names must match docs/iec62304/schemas/ exactly. Read Compliance.cppm on why gaps are rows here
+//      while validate() rejects them, before changing either.
+//
+// These functions and `ComplianceProgram::validate()` deliberately read the same data and
+// disagree about what to do with a gap - see the module comment in Compliance.cppm before
+// changing either.
+//
+// Every member name emitted here matches the field it comes from in the schemas under
+// `docs/iec62304/schemas/`, so a row of the matrix and the record it was built from can be read
+// side by side. `tools/docs-lint/check_schema_type_drift.py` keeps those schemas and the C++
+// types aligned; this file is what makes the export agree with both.
+
 module;
 
 module mdux.governance.compliance;

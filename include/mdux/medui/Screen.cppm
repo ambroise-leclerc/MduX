@@ -1,218 +1,223 @@
-/**
- * @file Screen.cppm
- * @brief The governed screen runtime: a compiled screen becomes draw commands, with no allocation,
- *        no parsing and no work a device cannot bound before it runs.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- *
- * Part of MduXCore, which is what puts it under `mdux-governed-lint` and
- * `governed.noThrow.symbolScan` without either being told about it. The scratch is the caller's, the
- * bound is the screen's own `DrawBudget`, and every refusal is a `Result`.
- *
- * ## What this runtime draws, and what it does not
- *
- * It draws a `Panel`: a filled rectangle in the colour its token resolves to. It draws a `Label`
- * too, when the caller supplies the packages a locale-free screen has to be joined to. Since #255 it
- * also draws the **field** a `NumericDisplay` or a `SignalTrace` reserves - the node's whole resolved
- * rectangle, in the single colour token that node carries - and since #261 the **face** a `Button`
- * or a `CriticalButton` carries, on the same rule. Since #323 it draws a `VulkanViewport`'s
- * **waterfall** too, when the caller supplies one - the one live component with no field to fall
- * back on, because it has no colour token to reserve one in. What is left visited, counted and
- * undrawn is any component whose live content the caller has not bound. That is a stated limit
- * rather than an omission, so it is worth saying exactly why for each.
- *
- * - `Label` draws **text**, and does so through `TextBinding` (#242). A compiled screen carries a
- *   `textKey`, not glyphs (ADR-011), so drawing one is a join with a baked text package for the
- *   locale the device is running. Without a binding there is nothing to join to and the node is
- *   deferred exactly as before, which is also what a screen with no text costs: nothing.
- * - `NumericDisplay` draws its field, and since #258 the **digits inside it** as well, when the
- *   caller supplies a `ReadingBinding` naming that node. Without one the node is exactly what it was
- *   after #255: the opaque field it reserves. The expansion is `mdux.medui.reading`'s, and what a
- *   `templateId` stands for arrives with the value rather than out of the artifact - see
- *   `ReadingSlot` for why, and for what the runtime re-checks so that cannot go wrong quietly.
- * - `SignalTrace` draws its field, and since #257 the **waveform inside it** as well, when the
- *   caller supplies a `SignalBinding` naming that node's stream. Without one the node is exactly
- *   what it was after #255: the opaque field it reserves. The expansion itself is
- *   `mdux.medui.trace`'s, split out for the reason `mdux.text.draw` is - geometry that can be tested
- *   against numbers rather than only against a rendered frame.
- * - `VulkanViewport` draws nothing until #323, and since then the **waterfall inside it** - one
- *   solid-coloured cell per row/bin of a caller-owned `WaterfallGrid` - when the caller supplies a
- *   `ViewportBinding` naming that node's stream. Unlike every component above it has no field to
- *   fall back on when unbound: `fieldColorToken()` has no case for it, deliberately (ADR-022
- *   decision 2 - a continuous numeric stream has no single tint `ColorHash` could check), so an
- *   unbound node draws nothing at all rather than an opaque rectangle. The expansion itself is
- *   `mdux.medui.viewport`'s `recordWaterfall()`, over the pure composition math
- *   (`waterfallCellRect()`/`waterfallCellColor()`) ADR-022 fixed - split out for `mdux.medui.trace`'s
- *   reason, and reusing its ring-validated-fresh-every-frame discipline generalised from a scalar to
- *   a row.
- * - `Button` and `CriticalButton` draw since #261: the face their single token names, and their
- *   label's word over it when a locale is bound - `StatusIndicator`'s composition, for
- *   `StatusIndicator`'s reason, since a button's label and its face are the same token and a word in
- *   the field's own tint over an opaque field of that tint is invisible. This bullet used to say a
- *   button "has a face nothing in this project has decided"; the two arguments that decided it are
- *   below, under "Why a button's rectangle is its face".
- * - `TextInput` draws since #260, when the caller supplies a `TextInputBinding` naming that node:
- *   the value's glyphs on the fixed-pitch grid `mdux.medui.field` defines, and a caret when the slot
- *   carries one. Display and caret is the whole of it - #17 cuts input-method editing, and ADR-004
- *   is why: an IME needs the platform headers a governed module is compiled without. What it does
- *   *not* draw is a box or a border, for the reason a `Label`'s box is not filled either: its single
- *   token is the text's colour, and no artifact names it a face.
- * - `Clock` carries no colour token at all, and a `StatusIndicator` carries one per state, so
- *   neither has a single tint a *field* could be painted in while nothing is bound - which is the
- *   same reason `collectGoldens()` refuses `ColorHash` for such a node. A `Clock` draws since #258,
- *   and draws its **reading and nothing else**: there is no field under it, because there is no
- *   token to paint one in. Its tint comes from the `ReadingBinding`, which is the one appearance
- *   decision in this module a caller makes rather than an artifact - see `ReadingBinding` for why
- *   that contradicts no golden.
- * - `StatusIndicator` draws since #259, when the caller supplies a `StatusBinding` naming that node
- *   and one of its states. A state resolves the plural the deferral rested on: the node carries one
- *   tint *per state*, and a bound state is one state, so this frame has exactly one tint for it -
- *   the field in that tint, and the state's own word over it when a locale is bound. Without a slot
- *   the node is deferred exactly as before, because a default state is a reading nobody supplied.
- *   See `StatusSlot` for why the state is a position in a closed list rather than a name.
- * - `Image` draws when the caller supplies the exact baked package the screen approved (#256).
- *   Without an `ImageBinding` it is deferred, just as a Label is without text.
- *
- * ## Why the field is read off the artifact rather than invented here
- *
- * This module used to defer `NumericDisplay` and `SignalTrace` too, on the ground that "what they
- * paint is a function of a sample this module is not given" - and that remains true of the reading.
- * It was never true of the field, and the artifact says so.
- *
- * `collectGoldens()` applies ADR-011's predicate while the AST still carries its inputs and writes
- * one entry per selected node into `goldens.json`: `bounds` is that node's **whole** resolved
- * rectangle and `colorToken` is the single token the author gave it. ADR-014 decision 2 makes those
- * two values the verifier's expectation, and `mdux::verify::goldenBounds()` reads the first as an
- * equality - the content inside the declared rectangle has to *be* that rectangle, edge for edge.
- * So the compiled artifact already asserts, on the author's behalf and in a file four CI legs
- * byte-compare, that this node's whole rectangle carries that tint. A runtime that painted nothing
- * there would not be declining to invent an appearance; it would be disagreeing with the artifact
- * its own compiler emitted, which is the state ADR-014's consequences recorded and #255 closes.
- *
- * What is still deliberately *not* claimed: that a `Label`'s box should be filled with its colour,
- * or that a `TextInput`'s should. Neither has a golden that says so - their token is the *text*
- * colour and their box is text-sized. Those remain per-component appearance decisions this project
- * has not settled, not in the ADRs, which stop at "where each node is and which validated token it
- * draws with", and not in the sibling, whose `render_frame` returns frame statistics rather than
- * geometry (`crates/trustsc-ui/src/lib.rs:539`). So this module still counts what it cannot decide
- * and says so in `FrameStats::deferred`.
- *
- * ## Why a button's rectangle is its face
- *
- * This paragraph used to put `Button` in the sentence above, beside `Label`, and #261 moved it out.
- * Two arguments do that, and only the pair is sufficient - the first alone would move a `Label` too.
- *
- * The first is the artifact's, and it is #255's verbatim. A `Button` and a `CriticalButton` each
- * carry exactly one `color:`, `mdux::verify::colorTokenOf()` reads it as the node's tint, and
- * `collectGoldens()` pairs it with the node's **whole** resolved rectangle for any button an author
- * annotates `@safety_critical` or positions. `goldenBounds()` reads that rectangle as an equality,
- * so a button that painted only its word could never discharge the golden its own compiler emitted.
- *
- * The second is the component's, and it is what a `Label` has no version of: **a button's rectangle
- * is its hit target.** `resolvePress()` resolves a coordinate against exactly that rectangle and
- * against nothing else, so a button drawn as a word floating on the ground is a control whose
- * pressable area an operator has to guess at - and guessing wrong on a `CriticalButton` is a press
- * that did not happen when someone believes it did. An unpainted face is not a missing decoration
- * there; it is the failure that looks most like a working control, which is the same objection
- * `StatusBinding` raises against an indicator with no per-state tint.
- *
- * What that face is *not* is a border, a bevel, a pressed state or a disabled one. Those are
- * appearances no artifact names and no golden pins, and this module invents none of them. It fills
- * the rectangle the compiler resolved with the token the author gave it, which is the whole of what
- * the screen says about how a button looks.
- *
- * One consequence of the field rule is worth stating rather than discovering, because it constrains
- * #257 and #258 rather than being free. `ColorHash` admits only pixels that are a blend of the
- * node's ground and its tint at one coverage, so a reading drawn *inside* a field in some third
- * colour fails the golden its own screen was compiled with. A component whose field a golden pins
- * with `ColorHash` therefore has two ways to show a reading and no others: in the field's own tint,
- * or knocked out of it back to the ground.
- *
- * #257 met that constraint head on and neither option was available as written. An additive draw
- * list cannot knock a stroke back to the ground - there is no erase - and a stroke in the field's
- * own tint over an opaque field of that tint is invisible. What was available is the *third* reading
- * of the same rule, which the sentence above did not have to spell out because nothing had needed it
- * yet: one tint at **two coverages**. A bound trace paints its field at `boundFieldCoverage`
- * and its stroke at full tint, so every pixel is still a blend of ground and tint at one coverage -
- * what `ColorHash` asks - the stroke supplies the fully covered pixels `ColorHash` additionally
- * requires, and the field keeps `goldenBounds()` seeing the node's whole rectangle as painted, which
- * a stroke alone would not. An unbound trace is unchanged, which is why the committed screen's
- * pixels and its `verify` leg are unchanged too: both render it without signals.
- *
- * That paragraph is an argument, and arguments about what a check admits belong to the check. So it
- * is also a scenario: `verify-golden-two-coverage-composition` in `tests/verify/GoldenCheckTests.cpp`
- * paints exactly this composition and asserts that `goldenBounds()` and `colorHash()` both hold -
- * and that the field alone, without the stroke, is the `TintAbsent` the stroke exists to answer.
- *
- * ## Where a label's glyphs go, and why that is not an invention
- *
- * Drawing text needs one decision this module cannot avoid making: where the run sits inside the
- * node's rectangle. The shared component model does not say - it constrains which fields a `Label`
- * carries and that its text must fit its box, and stops there - and the font package carries no
- * ascent, so there is no baseline metric to derive a placement from either.
- *
- * The rule here is therefore chosen, and chosen to be the one that is **already validated**: the
- * run's *ink* box is placed at the node's top-left corner. #195 measures ink - the union of the
- * rectangles the atlas actually paints, blanks skipped - against the node's resolved bounds, and
- * refuses the screen when it does not fit. Placing that same box at that same origin makes the
- * property the compiler checked and the property the frame has the identical property. Centring, or
- * a baseline offset, would leave the build-time guarantee true of a rectangle nobody draws.
- *
- * That argument holds only while the bound package is the one the compiler measured, and nothing in
- * the artifacts says so (see `TextBinding`). So the same box is measured again here and refused as
- * `TextOverflowsNode` when it does not fit, which costs one comparison over a walk the placement
- * needs anyway. The build-time check remains the one that reports a *useful* diagnostic, at the
- * right time, to the person who can fix it; this one exists so that a screen can never draw text
- * over its neighbours because it was joined to the wrong package.
- *
- * Two consequences worth stating rather than discovering. Leading placement means a right-to-left
- * locale would need a different rule - and cannot arrive without one, since `mdux-textbake` refuses
- * every RTL code point (ADR-010's v1 repertoire). And ink placement means a label whose text has no
- * ink at all - a single space - draws nothing and is *not* deferred: it was joined, measured, and
- * found to paint nothing, which is a different fact from having no package to join to.
- *
- * ## Bounded work, and the counter that proves it
- *
- * Work per frame is the node count times per-node work, both known before the device runs: the node
- * count is fixed in the package, and per-node work is bounded by the `DrawBudget` every write fails
- * closed against. The source language bans loops and recursion, so nothing can make either factor
- * depend on data.
- *
- * `FrameStats::steps` counts each unit of per-node work this runtime performs, and three tests read
- * it: identical screens rendered twice do identical work, *n* and *2n* nodes scale linearly, and -
- * the one that carries the weight - two screens with the *same* node count but different geometry
- * and different colours do the *same* work. That third case is what would catch work proportional to
- * a rectangle's width; the first two would not, since duplicating identical nodes doubles any
- * per-node cost whatever it depends on.
- *
- * What these tests establish is bounded, and the bound is worth stating rather than implying.
- * `steps` is self-reported: a future inner loop that performed work without incrementing it would
- * leave all three green. What they do establish is that the work this runtime performs scales
- * linearly with the node count.
- *
- * A `Label` is the first component whose per-node work is *not* constant: it is proportional to the
- * run's length. This paragraph used to promise the cap that fixes it - "a type-level cap, as TrustSC
- * does with `TextRuntime::<MAX_GLYPH_COMMANDS_PER_RUN>`, belonging with the first component whose
- * geometry is variable" - and `maxGlyphsPerRun` is it. A run longer than that is refused rather than
- * truncated, so per-node work is bounded by a constant a device knows before it runs, and the bound
- * on a frame is `nodes * maxGlyphsPerRun` rather than a number that depends on what a translator
- * wrote.
- *
- * ## Two things this deliberately does not do
- *
- * **It does not validate the screen.** `ScreenPackage::validate()` is `constexpr` and generated code
- * carries a `static_assert` over it, so validity is a property of the binary rather than of the
- * frame. Re-checking per frame would pay a quadratic id comparison for something already proved.
- * What this runtime still refuses is a colour token the governed table does not define, because a
- * screen built by hand at run time never met that `static_assert`.
- *
- * **It does not leave a half-drawn frame.** A refused write rolls the list back to where the frame
- * began, so a frame is whole or absent. A partial frame is the worst outcome available on a medical
- * display: it looks like a reading.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-22
+//
+// MduX — mdux.medui.screen
+// Role: The governed screen runtime: a compiled screen becomes draw commands, with no allocation, no parsing and no
+//       work a device cannot bound before it runs.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// LLM: Read ADR-011/012 and tests/medui/ScreenNoHeapTests.cpp. render() must stay inside the screen's DrawBudget and
+//      caller scratch; an unbound live component is deferred, not drawn with guesses.
+//
+// Part of MduXCore, which is what puts it under `mdux-governed-lint` and
+// `governed.noThrow.symbolScan` without either being told about it. The scratch is the caller's, the
+// bound is the screen's own `DrawBudget`, and every refusal is a `Result`.
+//
+// ## What this runtime draws, and what it does not
+//
+// It draws a `Panel`: a filled rectangle in the colour its token resolves to. It draws a `Label`
+// too, when the caller supplies the packages a locale-free screen has to be joined to. Since #255 it
+// also draws the **field** a `NumericDisplay` or a `SignalTrace` reserves - the node's whole resolved
+// rectangle, in the single colour token that node carries - and since #261 the **face** a `Button`
+// or a `CriticalButton` carries, on the same rule. Since #323 it draws a `VulkanViewport`'s
+// **waterfall** too, when the caller supplies one - the one live component with no field to fall
+// back on, because it has no colour token to reserve one in. What is left visited, counted and
+// undrawn is any component whose live content the caller has not bound. That is a stated limit
+// rather than an omission, so it is worth saying exactly why for each.
+//
+// - `Label` draws **text**, and does so through `TextBinding` (#242). A compiled screen carries a
+//   `textKey`, not glyphs (ADR-011), so drawing one is a join with a baked text package for the
+//   locale the device is running. Without a binding there is nothing to join to and the node is
+//   deferred exactly as before, which is also what a screen with no text costs: nothing.
+// - `NumericDisplay` draws its field, and since #258 the **digits inside it** as well, when the
+//   caller supplies a `ReadingBinding` naming that node. Without one the node is exactly what it was
+//   after #255: the opaque field it reserves. The expansion is `mdux.medui.reading`'s, and what a
+//   `templateId` stands for arrives with the value rather than out of the artifact - see
+//   `ReadingSlot` for why, and for what the runtime re-checks so that cannot go wrong quietly.
+// - `SignalTrace` draws its field, and since #257 the **waveform inside it** as well, when the
+//   caller supplies a `SignalBinding` naming that node's stream. Without one the node is exactly
+//   what it was after #255: the opaque field it reserves. The expansion itself is
+//   `mdux.medui.trace`'s, split out for the reason `mdux.text.draw` is - geometry that can be tested
+//   against numbers rather than only against a rendered frame.
+// - `VulkanViewport` draws nothing until #323, and since then the **waterfall inside it** - one
+//   solid-coloured cell per row/bin of a caller-owned `WaterfallGrid` - when the caller supplies a
+//   `ViewportBinding` naming that node's stream. Unlike every component above it has no field to
+//   fall back on when unbound: `fieldColorToken()` has no case for it, deliberately (ADR-022
+//   decision 2 - a continuous numeric stream has no single tint `ColorHash` could check), so an
+//   unbound node draws nothing at all rather than an opaque rectangle. The expansion itself is
+//   `mdux.medui.viewport`'s `recordWaterfall()`, over the pure composition math
+//   (`waterfallCellRect()`/`waterfallCellColor()`) ADR-022 fixed - split out for `mdux.medui.trace`'s
+//   reason, and reusing its ring-validated-fresh-every-frame discipline generalised from a scalar to
+//   a row.
+// - `Button` and `CriticalButton` draw since #261: the face their single token names, and their
+//   label's word over it when a locale is bound - `StatusIndicator`'s composition, for
+//   `StatusIndicator`'s reason, since a button's label and its face are the same token and a word in
+//   the field's own tint over an opaque field of that tint is invisible. This bullet used to say a
+//   button "has a face nothing in this project has decided"; the two arguments that decided it are
+//   below, under "Why a button's rectangle is its face".
+// - `TextInput` draws since #260, when the caller supplies a `TextInputBinding` naming that node:
+//   the value's glyphs on the fixed-pitch grid `mdux.medui.field` defines, and a caret when the slot
+//   carries one. Display and caret is the whole of it - #17 cuts input-method editing, and ADR-004
+//   is why: an IME needs the platform headers a governed module is compiled without. What it does
+//   *not* draw is a box or a border, for the reason a `Label`'s box is not filled either: its single
+//   token is the text's colour, and no artifact names it a face.
+// - `Clock` carries no colour token at all, and a `StatusIndicator` carries one per state, so
+//   neither has a single tint a *field* could be painted in while nothing is bound - which is the
+//   same reason `collectGoldens()` refuses `ColorHash` for such a node. A `Clock` draws since #258,
+//   and draws its **reading and nothing else**: there is no field under it, because there is no
+//   token to paint one in. Its tint comes from the `ReadingBinding`, which is the one appearance
+//   decision in this module a caller makes rather than an artifact - see `ReadingBinding` for why
+//   that contradicts no golden.
+// - `StatusIndicator` draws since #259, when the caller supplies a `StatusBinding` naming that node
+//   and one of its states. A state resolves the plural the deferral rested on: the node carries one
+//   tint *per state*, and a bound state is one state, so this frame has exactly one tint for it -
+//   the field in that tint, and the state's own word over it when a locale is bound. Without a slot
+//   the node is deferred exactly as before, because a default state is a reading nobody supplied.
+//   See `StatusSlot` for why the state is a position in a closed list rather than a name.
+// - `Image` draws when the caller supplies the exact baked package the screen approved (#256).
+//   Without an `ImageBinding` it is deferred, just as a Label is without text.
+//
+// ## Why the field is read off the artifact rather than invented here
+//
+// This module used to defer `NumericDisplay` and `SignalTrace` too, on the ground that "what they
+// paint is a function of a sample this module is not given" - and that remains true of the reading.
+// It was never true of the field, and the artifact says so.
+//
+// `collectGoldens()` applies ADR-011's predicate while the AST still carries its inputs and writes
+// one entry per selected node into `goldens.json`: `bounds` is that node's **whole** resolved
+// rectangle and `colorToken` is the single token the author gave it. ADR-014 decision 2 makes those
+// two values the verifier's expectation, and `mdux::verify::goldenBounds()` reads the first as an
+// equality - the content inside the declared rectangle has to *be* that rectangle, edge for edge.
+// So the compiled artifact already asserts, on the author's behalf and in a file four CI legs
+// byte-compare, that this node's whole rectangle carries that tint. A runtime that painted nothing
+// there would not be declining to invent an appearance; it would be disagreeing with the artifact
+// its own compiler emitted, which is the state ADR-014's consequences recorded and #255 closes.
+//
+// What is still deliberately *not* claimed: that a `Label`'s box should be filled with its colour,
+// or that a `TextInput`'s should. Neither has a golden that says so - their token is the *text*
+// colour and their box is text-sized. Those remain per-component appearance decisions this project
+// has not settled, not in the ADRs, which stop at "where each node is and which validated token it
+// draws with", and not in the sibling, whose `render_frame` returns frame statistics rather than
+// geometry (`crates/trustsc-ui/src/lib.rs:539`). So this module still counts what it cannot decide
+// and says so in `FrameStats::deferred`.
+//
+// ## Why a button's rectangle is its face
+//
+// This paragraph used to put `Button` in the sentence above, beside `Label`, and #261 moved it out.
+// Two arguments do that, and only the pair is sufficient - the first alone would move a `Label` too.
+//
+// The first is the artifact's, and it is #255's verbatim. A `Button` and a `CriticalButton` each
+// carry exactly one `color:`, `mdux::verify::colorTokenOf()` reads it as the node's tint, and
+// `collectGoldens()` pairs it with the node's **whole** resolved rectangle for any button an author
+// annotates `@safety_critical` or positions. `goldenBounds()` reads that rectangle as an equality,
+// so a button that painted only its word could never discharge the golden its own compiler emitted.
+//
+// The second is the component's, and it is what a `Label` has no version of: **a button's rectangle
+// is its hit target.** `resolvePress()` resolves a coordinate against exactly that rectangle and
+// against nothing else, so a button drawn as a word floating on the ground is a control whose
+// pressable area an operator has to guess at - and guessing wrong on a `CriticalButton` is a press
+// that did not happen when someone believes it did. An unpainted face is not a missing decoration
+// there; it is the failure that looks most like a working control, which is the same objection
+// `StatusBinding` raises against an indicator with no per-state tint.
+//
+// What that face is *not* is a border, a bevel, a pressed state or a disabled one. Those are
+// appearances no artifact names and no golden pins, and this module invents none of them. It fills
+// the rectangle the compiler resolved with the token the author gave it, which is the whole of what
+// the screen says about how a button looks.
+//
+// One consequence of the field rule is worth stating rather than discovering, because it constrains
+// #257 and #258 rather than being free. `ColorHash` admits only pixels that are a blend of the
+// node's ground and its tint at one coverage, so a reading drawn *inside* a field in some third
+// colour fails the golden its own screen was compiled with. A component whose field a golden pins
+// with `ColorHash` therefore has two ways to show a reading and no others: in the field's own tint,
+// or knocked out of it back to the ground.
+//
+// #257 met that constraint head on and neither option was available as written. An additive draw
+// list cannot knock a stroke back to the ground - there is no erase - and a stroke in the field's
+// own tint over an opaque field of that tint is invisible. What was available is the *third* reading
+// of the same rule, which the sentence above did not have to spell out because nothing had needed it
+// yet: one tint at **two coverages**. A bound trace paints its field at `boundFieldCoverage`
+// and its stroke at full tint, so every pixel is still a blend of ground and tint at one coverage -
+// what `ColorHash` asks - the stroke supplies the fully covered pixels `ColorHash` additionally
+// requires, and the field keeps `goldenBounds()` seeing the node's whole rectangle as painted, which
+// a stroke alone would not. An unbound trace is unchanged, which is why the committed screen's
+// pixels and its `verify` leg are unchanged too: both render it without signals.
+//
+// That paragraph is an argument, and arguments about what a check admits belong to the check. So it
+// is also a scenario: `verify-golden-two-coverage-composition` in `tests/verify/GoldenCheckTests.cpp`
+// paints exactly this composition and asserts that `goldenBounds()` and `colorHash()` both hold -
+// and that the field alone, without the stroke, is the `TintAbsent` the stroke exists to answer.
+//
+// ## Where a label's glyphs go, and why that is not an invention
+//
+// Drawing text needs one decision this module cannot avoid making: where the run sits inside the
+// node's rectangle. The shared component model does not say - it constrains which fields a `Label`
+// carries and that its text must fit its box, and stops there - and the font package carries no
+// ascent, so there is no baseline metric to derive a placement from either.
+//
+// The rule here is therefore chosen, and chosen to be the one that is **already validated**: the
+// run's *ink* box is placed at the node's top-left corner. #195 measures ink - the union of the
+// rectangles the atlas actually paints, blanks skipped - against the node's resolved bounds, and
+// refuses the screen when it does not fit. Placing that same box at that same origin makes the
+// property the compiler checked and the property the frame has the identical property. Centring, or
+// a baseline offset, would leave the build-time guarantee true of a rectangle nobody draws.
+//
+// That argument holds only while the bound package is the one the compiler measured, and nothing in
+// the artifacts says so (see `TextBinding`). So the same box is measured again here and refused as
+// `TextOverflowsNode` when it does not fit, which costs one comparison over a walk the placement
+// needs anyway. The build-time check remains the one that reports a *useful* diagnostic, at the
+// right time, to the person who can fix it; this one exists so that a screen can never draw text
+// over its neighbours because it was joined to the wrong package.
+//
+// Two consequences worth stating rather than discovering. Leading placement means a right-to-left
+// locale would need a different rule - and cannot arrive without one, since `mdux-textbake` refuses
+// every RTL code point (ADR-010's v1 repertoire). And ink placement means a label whose text has no
+// ink at all - a single space - draws nothing and is *not* deferred: it was joined, measured, and
+// found to paint nothing, which is a different fact from having no package to join to.
+//
+// ## Bounded work, and the counter that proves it
+//
+// Work per frame is the node count times per-node work, both known before the device runs: the node
+// count is fixed in the package, and per-node work is bounded by the `DrawBudget` every write fails
+// closed against. The source language bans loops and recursion, so nothing can make either factor
+// depend on data.
+//
+// `FrameStats::steps` counts each unit of per-node work this runtime performs, and three tests read
+// it: identical screens rendered twice do identical work, *n* and *2n* nodes scale linearly, and -
+// the one that carries the weight - two screens with the *same* node count but different geometry
+// and different colours do the *same* work. That third case is what would catch work proportional to
+// a rectangle's width; the first two would not, since duplicating identical nodes doubles any
+// per-node cost whatever it depends on.
+//
+// What these tests establish is bounded, and the bound is worth stating rather than implying.
+// `steps` is self-reported: a future inner loop that performed work without incrementing it would
+// leave all three green. What they do establish is that the work this runtime performs scales
+// linearly with the node count.
+//
+// A `Label` is the first component whose per-node work is *not* constant: it is proportional to the
+// run's length. This paragraph used to promise the cap that fixes it - "a type-level cap, as TrustSC
+// does with `TextRuntime::<MAX_GLYPH_COMMANDS_PER_RUN>`, belonging with the first component whose
+// geometry is variable" - and `maxGlyphsPerRun` is it. A run longer than that is refused rather than
+// truncated, so per-node work is bounded by a constant a device knows before it runs, and the bound
+// on a frame is `nodes * maxGlyphsPerRun` rather than a number that depends on what a translator
+// wrote.
+//
+// ## Two things this deliberately does not do
+//
+// **It does not validate the screen.** `ScreenPackage::validate()` is `constexpr` and generated code
+// carries a `static_assert` over it, so validity is a property of the binary rather than of the
+// frame. Re-checking per frame would pay a quadratic id comparison for something already proved.
+// What this runtime still refuses is a colour token the governed table does not define, because a
+// screen built by hand at run time never met that `static_assert`.
+//
+// **It does not leave a half-drawn frame.** A refused write rolls the list back to where the frame
+// began, so a frame is whole or absent. A partial frame is the worst outcome available on a medical
+// display: it looks like a reading.
+
 module;
 
 export module mdux.medui.screen;

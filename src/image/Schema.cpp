@@ -1,7 +1,13 @@
-/**
- * @file Schema.cpp
- * @brief Implementation of the governed baked-image package schema.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-05
+//
+// MduX — mdux.image.schema
+// Role: Implementation of the governed baked-image package schema.
+// Zone: governed | Alloc: unrestricted | Throws: never
+// LLM: Read tests/image/SchemaTests.cpp. isReservedSidecarPath() guards the package directory against overwriting
+//      package.json or report.json; loosening it lets a bake clobber its own evidence.
+
 module;
 
 module mdux.image.schema;

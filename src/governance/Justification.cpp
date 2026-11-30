@@ -1,15 +1,20 @@
-/**
- * @file Justification.cpp
- * @brief Justification serialization and validation for the governed governance zone.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-005 Error handling and exceptions policy
- *
- * Every check here has a direct counterpart in docs/governance/schemas/justification.schema.json
- * - this file and that schema should be read side by side if either one changes. The shape
- * checks themselves live in `detail` (src/governance/Governance.cpp), shared with the lifecycle
- * records so an id or a citation key means the same thing everywhere in this module.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-28
+//
+// MduX — mdux.governance
+// Role: Justification serialization and validation for the governed governance zone.
+// Zone: governed | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-005 Error handling and exceptions policy
+// LLM: Read docs/governance/schemas/justification.schema.json and tests/governance/JustificationTests.cpp. Shape checks
+//      belong in detail (Governance.cpp), not duplicated here.
+//
+// Every check here has a direct counterpart in docs/governance/schemas/justification.schema.json
+// - this file and that schema should be read side by side if either one changes. The shape
+// checks themselves live in `detail` (src/governance/Governance.cpp), shared with the lifecycle
+// records so an id or a citation key means the same thing everywhere in this module.
+
 module;
 
 module mdux.governance;

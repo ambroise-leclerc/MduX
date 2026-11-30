@@ -1,15 +1,20 @@
-/**
- * @file Report.cpp
- * @brief Bake-report serialization for the governed evidence zone.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * Everything here goes through mdux.evidence.json's canonical writer. No number in a report is
- * a float, so no float ever reaches a formatter - but that is a property of the schema, not a
- * licence to relax the rule, which is why the evidence lint covers this file too.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — mdux.evidence.report
+// Role: Bake-report serialization for the governed evidence zone.
+// Zone: governed | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Every member goes through the canonical JSON writer; never format numbers yourself. Check
+//      tests/evidence/ReportTests.cpp and rerun the evidence label, as all committed report.json bytes depend on it.
+//
+// Everything here goes through mdux.evidence.json's canonical writer. No number in a report is
+// a float, so no float ever reaches a formatter - but that is a property of the schema, not a
+// licence to relax the rule, which is why the evidence lint covers this file too.
+
 module;
 
 module mdux.evidence.report;

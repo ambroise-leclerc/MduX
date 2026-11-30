@@ -1,53 +1,58 @@
-/**
- * @file Governance.cppm
- * @brief Governed-zone compliance model: the types a release gate checks before a build is
- *        allowed to claim it satisfies anything.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- *
- * Part of MduXCore. Two groups of types live here:
- *
- * - `Justification` - the machine-readable form of a citation from
- *   docs/governance/citation-convention.md. It mirrors
- *   docs/governance/schemas/justification.schema.json field-for-field, so a Justification built
- *   in C++ and one hand-written in a markdown fence validate against the same rules. This is the
- *   mechanical check that schema states as a JSON Schema document; usable at build time rather
- *   than only by an external JSON Schema validator.
- *
- * - `Requirement`, `Hazard`, `VerificationCase`, `ProblemReport`, `AuditEvent` and the
- *   `ComplianceProgram` that aggregates them - the lifecycle records IEC 62304 and ISO 14971
- *   require a manufacturer to keep, and the cross-references between them that can actually be
- *   machine-checked.
- *
- * ## What `ComplianceProgram::validate()` is for
- *
- * It is the function a release gate calls. Two rules in it are the reason the whole type exists:
- *
- * - **every `Requirement` is covered by at least one `VerificationCase`** - IEC 62304 §5.2.4's
- *   "verify software requirements", reduced to something a build can fail on;
- * - **every `Hazard` names at least one control, and every control resolves to a real
- *   `Requirement`** - the ISO 14971 §7 / IEC 62304 §4.2 join. A hazard whose control is a
- *   dangling id is the exact failure this check exists to catch, and it is invisible to any
- *   per-object validate().
- *
- * It returns the *whole* list of failures rather than the first one, and each failure names the
- * record it is about. An unverified requirement and a hazard with no control are different
- * problems; a gate that reports one at a time turns a release review into a guessing game.
- *
- * ## What is deliberately not checked here
- *
- * This module checks *structure*, never *adequacy*. That a `VerificationCase` exists says
- * nothing about whether the verification was any good, and that a `Hazard` names a control says
- * nothing about whether the control reduces risk acceptably. Those are review judgements owed by
- * the integrating manufacturer under its own quality system; see docs/regulatory-compliance.md
- * for the scope limits this project claims. Nor is a `SafetyClass` a classification MduX can
- * make on a manufacturer's behalf - it is recorded here as a declared input to the program, not
- * as a conclusion (see docs/iec62304/01-scope-and-terms.md).
- *
- * Field names and semantics match the JSON Schemas under docs/<standard>/schemas/; the two are
- * checked against each other by tools/docs-lint/check_schema_type_drift.py.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-28
+//
+// MduX — mdux.governance
+// Role: Governed-zone compliance model: the types a release gate checks before a build is allowed to claim it satisfies
+//       anything.
+// Zone: governed | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// LLM: Mirror docs/governance/schemas/justification.schema.json field for field; check_schema_type_drift.py fails on
+//      drift. validate() must keep returning every failure, not just the first.
+//
+// Part of MduXCore. Two groups of types live here:
+//
+// - `Justification` - the machine-readable form of a citation from
+//   docs/governance/citation-convention.md. It mirrors
+//   docs/governance/schemas/justification.schema.json field-for-field, so a Justification built
+//   in C++ and one hand-written in a markdown fence validate against the same rules. This is the
+//   mechanical check that schema states as a JSON Schema document; usable at build time rather
+//   than only by an external JSON Schema validator.
+//
+// - `Requirement`, `Hazard`, `VerificationCase`, `ProblemReport`, `AuditEvent` and the
+//   `ComplianceProgram` that aggregates them - the lifecycle records IEC 62304 and ISO 14971
+//   require a manufacturer to keep, and the cross-references between them that can actually be
+//   machine-checked.
+//
+// ## What `ComplianceProgram::validate()` is for
+//
+// It is the function a release gate calls. Two rules in it are the reason the whole type exists:
+//
+// - **every `Requirement` is covered by at least one `VerificationCase`** - IEC 62304 §5.2.4's
+//   "verify software requirements", reduced to something a build can fail on;
+// - **every `Hazard` names at least one control, and every control resolves to a real
+//   `Requirement`** - the ISO 14971 §7 / IEC 62304 §4.2 join. A hazard whose control is a
+//   dangling id is the exact failure this check exists to catch, and it is invisible to any
+//   per-object validate().
+//
+// It returns the *whole* list of failures rather than the first one, and each failure names the
+// record it is about. An unverified requirement and a hazard with no control are different
+// problems; a gate that reports one at a time turns a release review into a guessing game.
+//
+// ## What is deliberately not checked here
+//
+// This module checks *structure*, never *adequacy*. That a `VerificationCase` exists says
+// nothing about whether the verification was any good, and that a `Hazard` names a control says
+// nothing about whether the control reduces risk acceptably. Those are review judgements owed by
+// the integrating manufacturer under its own quality system; see docs/regulatory-compliance.md
+// for the scope limits this project claims. Nor is a `SafetyClass` a classification MduX can
+// make on a manufacturer's behalf - it is recorded here as a declared input to the program, not
+// as a conclusion (see docs/iec62304/01-scope-and-terms.md).
+//
+// Field names and semantics match the JSON Schemas under docs/<standard>/schemas/; the two are
+// checked against each other by tools/docs-lint/check_schema_type_drift.py.
+
 module;
 
 export module mdux.governance;

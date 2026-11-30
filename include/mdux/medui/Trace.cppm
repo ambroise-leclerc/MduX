@@ -1,90 +1,95 @@
-/**
- * @file Trace.cppm
- * @brief Governed-zone waveform expansion: a caller-owned ring of samples into stroke quads.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- *
- * Part of MduXCore, which is what puts it under `mdux-governed-lint`, `governed.noThrow.symbolScan`
- * and `screen.noheap.symbolScan` without any of the three being told about it.
- *
- * This module is to `SignalTrace` what `mdux.text.draw` is to `Label`: the expansion step, split out
- * from the screen runtime that decides *whether* to call it. `mdux.medui.screen` owns the binding
- * and the composition; this owns the geometry, so the geometry can be tested against numbers rather
- * than only against a rendered frame.
- *
- * ## The samples are the caller's, and stay the caller's
- *
- * A waveform's producer is a device driver on a timer, not a UI. `SampleRing` is therefore a view of
- * storage the caller allocated once and writes into forever - this module never owns it, never
- * copies it into a scratch buffer, and never asks it to be contiguous or ordered. What it does is
- * read `count` samples starting at `oldest`, wrapping, which is the shape a ring already has.
- *
- * The consequence worth stating is that the ring is **mutable between frames and validated on every
- * one**. A `create()` that proved `oldest` and `count` consistent once, as `TextBinding` proves its
- * packages, would be proving it of a snapshot the producer has since moved. So the validation is
- * per-frame and bounded: three comparisons before the walk, plus one finiteness test per sample.
- *
- * ## Segments as quads, joints as caps
- *
- * Each pair of consecutive samples becomes one quad: the segment displaced by half the stroke width
- * along its normal. Each sample additionally becomes a small square quad centred on it.
- *
- * Both are built from one value - the centre of the pixel the sample quantised onto, which is the
- * pixel's corner plus half a pixel. That half is not a detail: a stroke through a pixel *corner*
- * covers half of each of two rows, so a 1px trace drawn that way is two rows of 50% coverage rather
- * than one row of the tint, and `ColorHash`'s "a fully covered pixel is exactly the tint" would find
- * no such pixel anywhere in the node. Building the cap as a quad rather than as the `core::Rect` an
- * axis-aligned square would naturally be is what lets both primitives share that one centre: a
- * rect's edges are integers, and an even stroke width centred on a pixel centre has half-integer
- * edges.
- *
- * That square is the "round-cap overdraw" the epic's design note asks for, and it is worth being
- * exact about what it is rather than letting the name carry a claim the code does not make. A true
- * round join is a disc; this is the disc's bounding square. At the stroke widths this module admits
- * - 1 to 3 pixels - a disc and its bounding square differ by at most the four corner pixels of a 3x3
- * block, and at 1px they are the same pixel. That is the whole reason the width is capped at 3
- * (`maxStrokeWidth`): past it the approximation starts to be visible as a squared-off join, and a
- * component that quietly stopped looking like what its documentation says is worse than one that
- * refuses a width it cannot draw honestly.
- *
- * The alternative - mitred joins - needs the intersection of two offset lines, which is unbounded as
- * the angle between segments closes: a near-reversal produces a spike whose length has no limit, and
- * a spike is exactly the artefact a waveform must not invent. Overdraw has no such failure mode, and
- * costs one extra quad per sample.
- *
- * ## Integer positions, and the one float this cannot avoid
- *
- * Which *pixel* a sample lands on is decided in integers. x is a whole column computed by integer
- * division, so two toolchains cannot disagree about which column a sample is in; y is a whole row,
- * the sample normalised against the caller's declared range and quantised exactly as
- * `medui::quantise()` turns a channel into a byte, with the multiply and the add kept as separate
- * statements so the rounding cannot depend on whether the compiler fuses them. The half-pixel that
- * turns that pixel into a centre is a literal, added last.
- *
- * What stays floating point is the **normal**: the perpendicular offset that gives a segment its
- * width is `half / length` along a direction, and `length` is a square root that is irrational for
- * all but a handful of slopes. Rounding it to whole pixels would make a 1px stroke alternate between
- * one and two pixels wide as the slope changed. `std::sqrt` is safe to depend on here in a way
- * `std::exp` was not for ADR-008: IEEE 754 requires it to be correctly rounded, so every conforming
- * implementation returns the same bits for the same input, which is the property a frame compared
- * across toolchains needs.
- *
- * ## Refused, never truncated
- *
- * A ring holding more than `maxSamplesPerTrace` samples is `TooManySamples`. It is not the last *n*
- * of them, and it is not the first: a waveform silently showing a window other than the one the
- * caller believes it is showing is the failure this refusal exists to prevent, and on a medical
- * display it is indistinguishable from a correct reading of different data.
- *
- * The second refusal is the budget's, and it belongs to `DrawList` rather than to this module: an
- * expansion that does not fit rolls back to where the trace began and reports `ListRejected`, so a
- * frame never carries half a waveform. Both bounds are knowable before a device runs - the cap is a
- * constant and the budget is baked into the compiled screen - which is what makes "the storage is
- * sized once and never grown" a property rather than an intention.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-05
+//
+// MduX — mdux.medui.trace
+// Role: Governed-zone waveform expansion: a caller-owned ring of samples into stroke quads.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// LLM: Read tests/medui/TraceTests.cpp first. SampleRing is revalidated every frame because the producer moves it;
+//      caching that check, or dropping the half-pixel centre, breaks trace pixels.
+//
+// Part of MduXCore, which is what puts it under `mdux-governed-lint`, `governed.noThrow.symbolScan`
+// and `screen.noheap.symbolScan` without any of the three being told about it.
+//
+// This module is to `SignalTrace` what `mdux.text.draw` is to `Label`: the expansion step, split out
+// from the screen runtime that decides *whether* to call it. `mdux.medui.screen` owns the binding
+// and the composition; this owns the geometry, so the geometry can be tested against numbers rather
+// than only against a rendered frame.
+//
+// ## The samples are the caller's, and stay the caller's
+//
+// A waveform's producer is a device driver on a timer, not a UI. `SampleRing` is therefore a view of
+// storage the caller allocated once and writes into forever - this module never owns it, never
+// copies it into a scratch buffer, and never asks it to be contiguous or ordered. What it does is
+// read `count` samples starting at `oldest`, wrapping, which is the shape a ring already has.
+//
+// The consequence worth stating is that the ring is **mutable between frames and validated on every
+// one**. A `create()` that proved `oldest` and `count` consistent once, as `TextBinding` proves its
+// packages, would be proving it of a snapshot the producer has since moved. So the validation is
+// per-frame and bounded: three comparisons before the walk, plus one finiteness test per sample.
+//
+// ## Segments as quads, joints as caps
+//
+// Each pair of consecutive samples becomes one quad: the segment displaced by half the stroke width
+// along its normal. Each sample additionally becomes a small square quad centred on it.
+//
+// Both are built from one value - the centre of the pixel the sample quantised onto, which is the
+// pixel's corner plus half a pixel. That half is not a detail: a stroke through a pixel *corner*
+// covers half of each of two rows, so a 1px trace drawn that way is two rows of 50% coverage rather
+// than one row of the tint, and `ColorHash`'s "a fully covered pixel is exactly the tint" would find
+// no such pixel anywhere in the node. Building the cap as a quad rather than as the `core::Rect` an
+// axis-aligned square would naturally be is what lets both primitives share that one centre: a
+// rect's edges are integers, and an even stroke width centred on a pixel centre has half-integer
+// edges.
+//
+// That square is the "round-cap overdraw" the epic's design note asks for, and it is worth being
+// exact about what it is rather than letting the name carry a claim the code does not make. A true
+// round join is a disc; this is the disc's bounding square. At the stroke widths this module admits
+// - 1 to 3 pixels - a disc and its bounding square differ by at most the four corner pixels of a 3x3
+// block, and at 1px they are the same pixel. That is the whole reason the width is capped at 3
+// (`maxStrokeWidth`): past it the approximation starts to be visible as a squared-off join, and a
+// component that quietly stopped looking like what its documentation says is worse than one that
+// refuses a width it cannot draw honestly.
+//
+// The alternative - mitred joins - needs the intersection of two offset lines, which is unbounded as
+// the angle between segments closes: a near-reversal produces a spike whose length has no limit, and
+// a spike is exactly the artefact a waveform must not invent. Overdraw has no such failure mode, and
+// costs one extra quad per sample.
+//
+// ## Integer positions, and the one float this cannot avoid
+//
+// Which *pixel* a sample lands on is decided in integers. x is a whole column computed by integer
+// division, so two toolchains cannot disagree about which column a sample is in; y is a whole row,
+// the sample normalised against the caller's declared range and quantised exactly as
+// `medui::quantise()` turns a channel into a byte, with the multiply and the add kept as separate
+// statements so the rounding cannot depend on whether the compiler fuses them. The half-pixel that
+// turns that pixel into a centre is a literal, added last.
+//
+// What stays floating point is the **normal**: the perpendicular offset that gives a segment its
+// width is `half / length` along a direction, and `length` is a square root that is irrational for
+// all but a handful of slopes. Rounding it to whole pixels would make a 1px stroke alternate between
+// one and two pixels wide as the slope changed. `std::sqrt` is safe to depend on here in a way
+// `std::exp` was not for ADR-008: IEEE 754 requires it to be correctly rounded, so every conforming
+// implementation returns the same bits for the same input, which is the property a frame compared
+// across toolchains needs.
+//
+// ## Refused, never truncated
+//
+// A ring holding more than `maxSamplesPerTrace` samples is `TooManySamples`. It is not the last *n*
+// of them, and it is not the first: a waveform silently showing a window other than the one the
+// caller believes it is showing is the failure this refusal exists to prevent, and on a medical
+// display it is indistinguishable from a correct reading of different data.
+//
+// The second refusal is the budget's, and it belongs to `DrawList` rather than to this module: an
+// expansion that does not fit rolls back to where the trace began and reports `ListRejected`, so a
+// frame never carries half a waveform. Both bounds are knowable before a device runs - the cap is a
+// constant and the budget is baked into the compiled screen - which is what makes "the storage is
+// sized once and never grown" a property rather than an intention.
+
 module;
 
 export module mdux.medui.trace;

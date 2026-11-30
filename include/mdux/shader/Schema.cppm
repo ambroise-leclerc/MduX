@@ -1,57 +1,62 @@
-/**
- * @file Schema.cppm
- * @brief Governed-zone shader package types: the canonical shape of every shader `package.json`.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * Part of MduXCore. This module is canonical: `mdux-shaderbake` (issue #119), the generated-code
- * emitter (#121) and the renderer (#124) all import it rather than restating its records. That is
- * the Wave 2 lesson applied - two files describing the same artifact will disagree eventually, and
- * the disagreement surfaces as a byte-comparison failure nobody can localise.
- *
- * Note there are no Vulkan types here, deliberately. `DescriptorKind` and `Stage` are MduX's own
- * enumerations with their own wire spellings, translated to `VkDescriptorType` and
- * `VkShaderStageFlagBits` in the adapter zone. A governed module that named a Vk type could not
- * be linked into MduXCore at all - `mdux_verify_trust_zones()` fails the configure step - and the
- * package format would become unreadable by any tool that does not have the Vulkan headers.
- *
- * A shader package looks like this:
- *
- * ```json
- * {
- *   "schemaVersion": 1,
- *   "id": "mdux-ui",
- *   "kind": "shader",
- *   "sidecar":   { "path": "shaders.spv", "byteLength": 4096, "sha256": "…" },
- *   "modules": [
- *     { "id": "ui.vert", "stage": "vertex", "entryPoint": "main",
- *       "byteOffset": 0, "byteLength": 2048, "sha256": "…" },
- *     { "id": "ui.frag", "stage": "fragment", "entryPoint": "main",
- *       "byteOffset": 2048, "byteLength": 2048, "sha256": "…" }
- *   ],
- *   "descriptors":   [ { "set": 0, "binding": 0, "kind": "combinedImageSampler",
- *                        "count": 1, "stages": ["fragment"] } ],
- *   "pushConstants": [ { "offset": 0, "size": 16, "stages": ["vertex", "fragment"] } ]
- * }
- * ```
- *
- * ## One sidecar, not one file per module
- *
- * Every module's SPIR-V lives in a single binary sidecar addressed by `byteOffset`/`byteLength`,
- * rather than in a file each. The package then has exactly one payload whose digest can be checked
- * in one read, and the emitter (#121) produces one C array rather than one per stage. Per-module
- * digests are still recorded, so a corrupted range is attributable to the module it broke.
- *
- * ## Why the offsets are validated so aggressively
- *
- * `validate()` rejects overlapping module ranges, ranges past the end of the sidecar, and byte
- * lengths that are not a multiple of 4. A SPIR-V module is a sequence of 32-bit words; a length
- * that is not word-aligned cannot be one, and an overlap means two modules would report different
- * digests for bytes they share. These are cheap to check here and produce an actionable
- * diagnostic, where the same mistake reaching `vkCreateShaderModule` produces a device lost.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — mdux.shader.schema
+// Role: Governed-zone shader package types: the canonical shape of every shader `package.json`.
+// Zone: governed | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read tests/shader/SchemaTests.cpp and generated/shader/. Never name a Vk type here: DescriptorKind and Stage
+//      stay MduX enums, or mdux_verify_trust_zones() fails configure.
+//
+// Part of MduXCore. This module is canonical: `mdux-shaderbake` (issue #119), the generated-code
+// emitter (#121) and the renderer (#124) all import it rather than restating its records. That is
+// the Wave 2 lesson applied - two files describing the same artifact will disagree eventually, and
+// the disagreement surfaces as a byte-comparison failure nobody can localise.
+//
+// Note there are no Vulkan types here, deliberately. `DescriptorKind` and `Stage` are MduX's own
+// enumerations with their own wire spellings, translated to `VkDescriptorType` and
+// `VkShaderStageFlagBits` in the adapter zone. A governed module that named a Vk type could not
+// be linked into MduXCore at all - `mdux_verify_trust_zones()` fails the configure step - and the
+// package format would become unreadable by any tool that does not have the Vulkan headers.
+//
+// A shader package looks like this:
+//
+// ```json
+// {
+//   "schemaVersion": 1,
+//   "id": "mdux-ui",
+//   "kind": "shader",
+//   "sidecar":   { "path": "shaders.spv", "byteLength": 4096, "sha256": "…" },
+//   "modules": [
+//     { "id": "ui.vert", "stage": "vertex", "entryPoint": "main",
+//       "byteOffset": 0, "byteLength": 2048, "sha256": "…" },
+//     { "id": "ui.frag", "stage": "fragment", "entryPoint": "main",
+//       "byteOffset": 2048, "byteLength": 2048, "sha256": "…" }
+//   ],
+//   "descriptors":   [ { "set": 0, "binding": 0, "kind": "combinedImageSampler",
+//                        "count": 1, "stages": ["fragment"] } ],
+//   "pushConstants": [ { "offset": 0, "size": 16, "stages": ["vertex", "fragment"] } ]
+// }
+// ```
+//
+// ## One sidecar, not one file per module
+//
+// Every module's SPIR-V lives in a single binary sidecar addressed by `byteOffset`/`byteLength`,
+// rather than in a file each. The package then has exactly one payload whose digest can be checked
+// in one read, and the emitter (#121) produces one C array rather than one per stage. Per-module
+// digests are still recorded, so a corrupted range is attributable to the module it broke.
+//
+// ## Why the offsets are validated so aggressively
+//
+// `validate()` rejects overlapping module ranges, ranges past the end of the sidecar, and byte
+// lengths that are not a multiple of 4. A SPIR-V module is a sequence of 32-bit words; a length
+// that is not word-aligned cannot be one, and an overlap means two modules would report different
+// digests for bytes they share. These are cheap to check here and produce an actionable
+// diagnostic, where the same mistake reaching `vkCreateShaderModule` produces a device lost.
+
 module;
 
 export module mdux.shader.schema;

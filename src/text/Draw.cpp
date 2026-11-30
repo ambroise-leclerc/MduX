@@ -1,14 +1,19 @@
-/**
- * @file Draw.cpp
- * @brief Implementation of the governed-zone coverage draw path.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-010 No on-device text shaping
- *
- * See Draw.cppm for why replaying a baked run is not the layout ADR-010 forbids, and for the
- * record layout this file decodes.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-09
+//
+// MduX — mdux.text.draw
+// Role: Implementation of the governed-zone coverage draw path.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-010 No on-device text shaping
+// LLM: Decodes the 6-byte little-endian run record documented in text/Draw.cppm. Keep little-endian decoding spelled
+//      out, not memcpy'd, and refuse an out-of-table glyph index rather than clamping it.
+//
+// See Draw.cppm for why replaying a baked run is not the layout ADR-010 forbids, and for the
+// record layout this file decodes.
+
 module;
 
 module mdux.text.draw;

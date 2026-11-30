@@ -1,37 +1,42 @@
-/**
- * @file Draw.cppm
- * @brief Governed-zone fixed-budget draw types: what a frame is, before Vulkan sees it.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- *
- * Part of MduXCore. There is no Vulkan handle, no descriptor, and no device concept anywhere in
- * this module - `mdux_verify_trust_zones()` would fail the configure step if there were. A
- * `DrawList` is a description of a frame that could equally be rendered by something else,
- * inspected by a test, or compared against an expected frame without a GPU present. That is what
- * makes #125's headless verification and #126's pixel test possible at all.
- *
- * ## Fixed budget means the storage is the caller's
- *
- * A `DrawList` never allocates. It is constructed over spans the caller owns - typically a
- * `static` array sized from a budget the `.medui` compiler computed for the screen - and it fails
- * explicitly the moment a frame would exceed them. That failure is the point: a UI that silently
- * grew its buffers would have a per-frame cost nobody bounded, and on a device the first symptom
- * of that is a missed deadline rather than an error.
- *
- * `reset()` returns the list to empty without touching the storage, so the per-frame cost is a
- * few integer stores and nothing else.
- *
- * ## The vertex layout is shared with the shader, and neither side may drift
- *
- * `UiVertex` is exactly the 24-byte layout `recipes/shader/mdux-ui/ui.vert` declares. The static
- * assertions below pin the size, alignment and every member offset; the shader's own comment
- * names the same four fields. There is no mechanism that checks the two automatically - a GLSL
- * source is not something this module can read - so the assertions and the paired comments are
- * the mechanism, and changing one without the other should be uncomfortable.
- *
- * `DrawMode`'s values are likewise the shader's `modeSolid` / `modeCoverageR8` constants.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — mdux.draw
+// Role: Governed-zone fixed-budget draw types: what a frame is, before Vulkan sees it.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// LLM: Read recipes/shader/mdux-ui/ui.vert beside the UiVertex static_asserts. Changing the 24-byte layout or DrawMode
+//      values without the shader corrupts every frame with no compile error.
+//
+// Part of MduXCore. There is no Vulkan handle, no descriptor, and no device concept anywhere in
+// this module - `mdux_verify_trust_zones()` would fail the configure step if there were. A
+// `DrawList` is a description of a frame that could equally be rendered by something else,
+// inspected by a test, or compared against an expected frame without a GPU present. That is what
+// makes #125's headless verification and #126's pixel test possible at all.
+//
+// ## Fixed budget means the storage is the caller's
+//
+// A `DrawList` never allocates. It is constructed over spans the caller owns - typically a
+// `static` array sized from a budget the `.medui` compiler computed for the screen - and it fails
+// explicitly the moment a frame would exceed them. That failure is the point: a UI that silently
+// grew its buffers would have a per-frame cost nobody bounded, and on a device the first symptom
+// of that is a missed deadline rather than an error.
+//
+// `reset()` returns the list to empty without touching the storage, so the per-frame cost is a
+// few integer stores and nothing else.
+//
+// ## The vertex layout is shared with the shader, and neither side may drift
+//
+// `UiVertex` is exactly the 24-byte layout `recipes/shader/mdux-ui/ui.vert` declares. The static
+// assertions below pin the size, alignment and every member offset; the shader's own comment
+// names the same four fields. There is no mechanism that checks the two automatically - a GLSL
+// source is not something this module can read - so the assertions and the paired comments are
+// the mechanism, and changing one without the other should be uncomfortable.
+//
+// `DrawMode`'s values are likewise the shader's `modeSolid` / `modeCoverageR8` constants.
+
 module;
 
 // offsetof is a macro, and `import std;` exports no macros - so the one thing that can pin the

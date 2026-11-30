@@ -1,16 +1,21 @@
-/**
- * @file Schema.cpp
- * @brief Implementation of the governed shader package types.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * Every member written here goes through mdux.evidence.json's canonical writer, so a package's
- * bytes are identical on MSVC, libstdc++ and libc++. Note there is not a single floating-point
- * value in the format: a shader contract is offsets, sizes and identifiers, so the `{"bits": N}`
- * float encoding ADR-007 requires never comes up here.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — mdux.shader.schema
+// Role: Implementation of the governed shader package types.
+// Zone: governed | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: All output goes through the canonical JSON writer; the format has no floats. After edits, rerun the evidence
+//      label: generated/shader/ must stay byte-identical (CommittedPackageTests.cpp).
+//
+// Every member written here goes through mdux.evidence.json's canonical writer, so a package's
+// bytes are identical on MSVC, libstdc++ and libc++. Note there is not a single floating-point
+// value in the format: a shader contract is offsets, sizes and identifiers, so the `{"bits": N}`
+// float encoding ADR-007 requires never comes up here.
+
 module;
 
 module mdux.shader.schema;

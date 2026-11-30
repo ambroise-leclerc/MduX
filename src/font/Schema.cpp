@@ -1,15 +1,20 @@
-/**
- * @file Schema.cpp
- * @brief Implementation of the governed-zone font package types.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-010 No on-device text shaping
- *
- * `validate()` carries the rules; `toJson()` and `parse()` are the two sides of one shape and are
- * deliberately written next to each other, because a writer and a reader that drift apart is the
- * failure this module exists to prevent.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-08
+//
+// MduX — mdux.font.schema
+// Role: Implementation of the governed-zone font package types.
+// Zone: governed | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-010 No on-device text shaping
+// LLM: toJson() and parse() sit side by side on purpose: change both together and round-trip in
+//      tests/font/SchemaTests.cpp, or committed font packages stop parsing.
+//
+// `validate()` carries the rules; `toJson()` and `parse()` are the two sides of one shape and are
+// deliberately written next to each other, because a writer and a reader that drift apart is the
+// failure this module exists to prevent.
+
 module;
 
 module mdux.font.schema;

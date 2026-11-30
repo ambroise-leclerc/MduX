@@ -1,73 +1,78 @@
-/**
- * @file Schema.cppm
- * @brief Governed-zone font package types: the canonical shape of every baked font `package.json`,
- *        and the restricted-charset table that makes "no shaping on device" checkable.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-008 Zero-SOUP ML inference (decision 1, mirrored to text by ADR-010: one
- *             definition imported by both the baker and the runtime, not two that could drift)
- * @compliance ADR-010 No on-device text shaping
- *
- * Part of MduXCore. `mdux-textbake` (#160) writes packages through this module and the device
- * runtime reads them through it, which is the point: a baker that produced one shape and a
- * runtime that expected another is the Wave 2 lesson, and the reason `mdux.text.schema` exists in
- * the same form for text packages.
- *
- * S4 emitted this JSON by hand, because the baker landed before this module did. Adopting the
- * type here does not change what a package *is* - it removes the second, informal definition.
- *
- * A font package is one font, rasterised at one pixel size, for one set of approved locales:
- *
- * ```json
- * {
- *   "schemaVersion": 1,
- *   "id": "dejavu-ui",
- *   "kind": "font",
- *   "unitsPerEm": 2048,
- *   "pixelSize": 16,
- *   "locales": ["en-US"],
- *   "atlas":  { "path": "atlas.bin", "width": 128, "height": 128, "byteLength": 16384,
- *               "sha256": "…", "occupancyPercent": 54 },
- *   "glyphs": [ { "codePoint": 65, "glyphIndex": 36, "advanceWidth": 1401, … } ],
- *   "kerning": [ { "left": 65, "right": 86, "adjustment": -80 } ],
- *   "restrictedCharset": [ { "first": 32, "last": 126 } ]
- * }
- * ```
- *
- * ## What the restricted charset is for
- *
- * ADR-010's commitment is that a device performs no shaping: every glyph it draws was baked, at a
- * known slot, with a known advance. Static text is safe by construction - the baker positioned it.
- * *Dynamic* text is not: a screen that formats a number or interpolates a value at runtime can
- * reach a code point nobody baked, and the runtime has no fallback because having one would mean
- * mapping code points on device.
- *
- * `restrictedCharset` is the declared answer: the exact set of code points this package can draw.
- * It lets the `.medui` compiler (#15) reject a dynamic-text format whose output could escape the
- * set *at build time*, which is what turns the ADR's commitment from a slogan into a compile
- * error. This module carries the table and the membership test; the compiler is what enforces it,
- * and #161 is where the table starts existing to be enforced against.
- *
- * The table is stored as ranges rather than a code-point list because that is how a charset is
- * written and reviewed - "U+0020..U+007E" is checkable by eye in a way that ninety-five integers
- * is not - and because membership is then a binary search rather than a scan.
- *
- * ## Tabular figures
- *
- * `validate()` requires every decimal digit the package contains to share one advance width.
- *
- * This is a safety property, not a typographic preference. A numeric field on a medical device -
- * a heart rate, a dose, an elapsed time - is redrawn as its value changes. If '1' is narrower
- * than '8', the digits shift horizontally on every update and the field jitters. A clinician
- * reading a changing number at a glance is exactly the reader that motion hurts most, and the
- * defect is invisible in a static screenshot, so it has to be caught where the font is baked
- * rather than where it is looked at.
- *
- * A font whose digits are proportional is not broken - it is unsuitable for this use, and the
- * baker says so with a stable code rather than shipping a package that will jitter.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-08
+//
+// MduX — mdux.font.schema
+// Role: Governed-zone font package types: the canonical shape of every baked font `package.json`, and the
+//       restricted-charset table that makes "no shaping on device" checkable.
+// Zone: governed | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-008 Zero-SOUP ML inference (decision 1, mirrored to text by ADR-010: one definition imported by both
+//             the baker and the runtime, not two that could drift)
+// Compliance: ADR-010 No on-device text shaping
+// LLM: Read ADR-010 and tests/font/SchemaTests.cpp. mdux-textbake and the runtime share this one definition; a field
+//      changed here without rebaking makes committed font packages fail the evidence check.
+//
+// Part of MduXCore. `mdux-textbake` (#160) writes packages through this module and the device
+// runtime reads them through it, which is the point: a baker that produced one shape and a
+// runtime that expected another is the Wave 2 lesson, and the reason `mdux.text.schema` exists in
+// the same form for text packages.
+//
+// S4 emitted this JSON by hand, because the baker landed before this module did. Adopting the
+// type here does not change what a package *is* - it removes the second, informal definition.
+//
+// A font package is one font, rasterised at one pixel size, for one set of approved locales:
+//
+// ```json
+// {
+//   "schemaVersion": 1,
+//   "id": "dejavu-ui",
+//   "kind": "font",
+//   "unitsPerEm": 2048,
+//   "pixelSize": 16,
+//   "locales": ["en-US"],
+//   "atlas":  { "path": "atlas.bin", "width": 128, "height": 128, "byteLength": 16384,
+//               "sha256": "…", "occupancyPercent": 54 },
+//   "glyphs": [ { "codePoint": 65, "glyphIndex": 36, "advanceWidth": 1401, … } ],
+//   "kerning": [ { "left": 65, "right": 86, "adjustment": -80 } ],
+//   "restrictedCharset": [ { "first": 32, "last": 126 } ]
+// }
+// ```
+//
+// ## What the restricted charset is for
+//
+// ADR-010's commitment is that a device performs no shaping: every glyph it draws was baked, at a
+// known slot, with a known advance. Static text is safe by construction - the baker positioned it.
+// *Dynamic* text is not: a screen that formats a number or interpolates a value at runtime can
+// reach a code point nobody baked, and the runtime has no fallback because having one would mean
+// mapping code points on device.
+//
+// `restrictedCharset` is the declared answer: the exact set of code points this package can draw.
+// It lets the `.medui` compiler (#15) reject a dynamic-text format whose output could escape the
+// set *at build time*, which is what turns the ADR's commitment from a slogan into a compile
+// error. This module carries the table and the membership test; the compiler is what enforces it,
+// and #161 is where the table starts existing to be enforced against.
+//
+// The table is stored as ranges rather than a code-point list because that is how a charset is
+// written and reviewed - "U+0020..U+007E" is checkable by eye in a way that ninety-five integers
+// is not - and because membership is then a binary search rather than a scan.
+//
+// ## Tabular figures
+//
+// `validate()` requires every decimal digit the package contains to share one advance width.
+//
+// This is a safety property, not a typographic preference. A numeric field on a medical device -
+// a heart rate, a dose, an elapsed time - is redrawn as its value changes. If '1' is narrower
+// than '8', the digits shift horizontally on every update and the field jitters. A clinician
+// reading a changing number at a glance is exactly the reader that motion hurts most, and the
+// defect is invisible in a static screenshot, so it has to be caught where the font is baked
+// rather than where it is looked at.
+//
+// A font whose digits are proportional is not broken - it is unsuitable for this use, and the
+// baker says so with a stable code rather than shipping a package that will jitter.
+
 module;
 
 export module mdux.font.schema;

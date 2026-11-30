@@ -1,38 +1,43 @@
-/**
- * @file Scenario.cppm
- * @brief The bounded interaction-scenario data a replay consumes (#319, ADR-020).
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- * @compliance ADR-011 The deterministic `.medui` compile boundary (a scenario compiles the same way)
- * @compliance ADR-020 Bounded interaction scenarios and their replay
- *
- * Part of MduXCore. A `.scenario` script is compiled on the host by `mdux-scenariobake` into a
- * committed `generated/scenario/<id>/scenario.json`, and `mdux-scenarioemit` renders that into a
- * `constexpr` `CompiledScenario` a device build can hold by name - exactly the arrangement a
- * `.medui` screen has (ADR-012). This module is the runtime side of that boundary: the immutable
- * data types, their bounds, and `validate()`. The **replay** of a scenario through an application's
- * event/update path is `ScenarioRunner` (#320), added to this module without changing anything
- * here.
- *
- * ## Implementation-local, like the input contract
- *
- * MedUI #16 / MEDUI-DEC-008 name interaction *profiles* but deliver no schema and no corpus, so a
- * scenario carries no `medui-conformance.toml` key and every type here begins implementation-local
- * - the same stance [ADR-018](../../../docs/adr/ADR-018-bounded-input-and-update-order.md) took for
- * the event vocabulary and [ADR-016](../../../docs/adr/ADR-016-locally-versioned-observation-profiles.md)
- * for the rendered checks. A later reviewed migration maps these onto the canonical set if it is
- * ever delivered.
- *
- * ## The step model
- *
- * A scenario is an ordered list of `ScenarioStep`s. `Pointer` / `Key` / `Text` / `Focus` steps
- * queue one platform event; an `Advance` step consumes the events queued since the previous
- * `Advance` as **one accepted batch** and runs that many application updates (ADR-018 clause 6);
- * an `Expect` step checks one typed fact about the state settled by the preceding `Advance`; a
- * `Capture` step names a frame the replay must hand to its capture callback. Everything is
- * caller-owned and bounded.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — mdux.medui.scenario
+// Role: The bounded interaction-scenario data a replay consumes (#319, ADR-020).
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary (a scenario compiles the same way)
+// Compliance: ADR-020 Bounded interaction scenarios and their replay
+// LLM: Read ADR-020 and tests/scenario/ScenarioNoHeapTests.cpp. These types are what mdux-scenarioemit renders as
+//      constexpr; a field added here also needs the baker, the emitter and regenerated scenarios.
+//
+// Part of MduXCore. A `.scenario` script is compiled on the host by `mdux-scenariobake` into a
+// committed `generated/scenario/<id>/scenario.json`, and `mdux-scenarioemit` renders that into a
+// `constexpr` `CompiledScenario` a device build can hold by name - exactly the arrangement a
+// `.medui` screen has (ADR-012). This module is the runtime side of that boundary: the immutable
+// data types, their bounds, and `validate()`. The **replay** of a scenario through an application's
+// event/update path is `ScenarioRunner` (#320), added to this module without changing anything
+// here.
+//
+// ## Implementation-local, like the input contract
+//
+// MedUI #16 / MEDUI-DEC-008 name interaction *profiles* but deliver no schema and no corpus, so a
+// scenario carries no `medui-conformance.toml` key and every type here begins implementation-local
+// - the same stance [ADR-018](../../../docs/adr/ADR-018-bounded-input-and-update-order.md) took for
+// the event vocabulary and [ADR-016](../../../docs/adr/ADR-016-locally-versioned-observation-profiles.md)
+// for the rendered checks. A later reviewed migration maps these onto the canonical set if it is
+// ever delivered.
+//
+// ## The step model
+//
+// A scenario is an ordered list of `ScenarioStep`s. `Pointer` / `Key` / `Text` / `Focus` steps
+// queue one platform event; an `Advance` step consumes the events queued since the previous
+// `Advance` as **one accepted batch** and runs that many application updates (ADR-018 clause 6);
+// an `Expect` step checks one typed fact about the state settled by the preceding `Advance`; a
+// `Capture` step names a frame the replay must hand to its capture callback. Everything is
+// caller-owned and bounded.
+
 module;
 
 export module mdux.medui.scenario;

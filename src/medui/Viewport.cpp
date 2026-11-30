@@ -1,8 +1,12 @@
-/**
- * @file Viewport.cpp
- * @brief Implementation of `recordWaterfall()`, the one part of `mdux.medui.viewport` that touches a
- *        `DrawList`.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-13
+//
+// MduX — mdux.medui.viewport
+// Role: Implementation of `recordWaterfall()`, the one part of `mdux.medui.viewport` that touches a `DrawList`.
+// Zone: governed | Alloc: none | Throws: never
+// LLM: Only recordWaterfall() lives here; the contract and pure geometry are in Viewport.cppm (ADR-022). Its rollback
+//      is all-or-nothing on a full DrawList; tests/medui/ViewportContractTests.cpp pins that.
 
 module;
 

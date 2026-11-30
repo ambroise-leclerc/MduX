@@ -1,14 +1,19 @@
-/**
- * @file Kernels.cpp
- * @brief The v1 kernel set. Read the module comment in Kernels.cppm before changing anything here.
- *
- * @compliance ADR-005 Error handling and exceptions policy (noexcept throughout, no throwing)
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * Every loop below is written in a fixed order on purpose. The plainness is the specification: a
- * reader has to be able to see the accumulation order, and a golden-vector mismatch has to mean
- * "the toolchain or the FPU differs", not "one of two implementations drifted".
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — mdux.ml.kernels
+// Role: The v1 kernel set. Read the module comment in Kernels.cppm before changing anything here.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-005 Error handling and exceptions policy (noexcept throughout, no throwing)
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read Kernels.cppm's determinism rule first. Loops are the specification, not a draft to optimise;
+//      tests/ml/DeterminismTests.cpp catches reordering only via golden-vector mismatch.
+//
+// Every loop below is written in a fixed order on purpose. The plainness is the specification: a
+// reader has to be able to see the accumulation order, and a golden-vector mismatch has to mean
+// "the toolchain or the FPU differs", not "one of two implementations drifted".
+
 module;
 
 module mdux.ml.kernels;

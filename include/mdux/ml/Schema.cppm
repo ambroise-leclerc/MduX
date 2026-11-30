@@ -1,54 +1,59 @@
-/**
- * @file Schema.cppm
- * @brief Governed-zone ML model types: the canonical shape of every model package.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * Part of MduXCore. This module is canonical: the kernels (issue #58), the runtime (#62), the
- * golden-vector generator and `mdux-mlbake` (#61) all import it rather than restating its records.
- * Two files describing the same artifact will disagree eventually, and the disagreement surfaces as
- * a byte-comparison failure nobody can localise.
- *
- * Header-only by design - there is no `src/ml/Schema.cpp`. Everything here is `constexpr`, so a
- * generated `ModelPackage` can be validated at compile time and placed in read-only memory.
- *
- * ## Two design points worth defending in review
- *
- * **`TensorRef` holds a byte offset, not a pointer.** That is what lets `ModelPackage` be a
- * `constexpr` object while the weights live in a separately-supplied blob - an mmap, ROM, flash, or
- * a linked byte array. A pointer would make the package non-`constexpr` and force multi-megabyte
- * weights into generated source, which MSVC does not survive in reasonable time.
- *
- * **`GoldenVector` stores `u32` bit patterns, not floats.** Comparison is bitwise. Never decimal,
- * never an epsilon. An epsilon comparison would silently accept exactly the floating-point drift
- * this mechanism exists to detect, and a decimal round-trip is a lossy re-encoding of the thing
- * being checked. See ADR-008, decision 4.
- *
- * ## `f32` only
- *
- * v1 scope per ADR-008, decision 5. There is no dtype field to get wrong: every tensor is `f32`,
- * so `byteLength()` is `elementCount() * 4` and nothing here can express anything else. `int8`
- * quantisation needs its own ADR and its own determinism argument, not an enumerator.
- *
- * ## What this module deliberately does not check
- *
- * `validate()` does not reject weight tensors whose byte ranges overlap. Weight tying is a real
- * technique, and a package that shares one tensor between two layers is well-formed. The importer
- * (#60) rejects overlap in *safetensors input*, where it means a malformed file; that is the layer
- * where the check is meaningful.
- *
- * It also **accepts a package carrying no golden vectors**, which is worth defending because
- * ADR-008 decision 4 makes the goldens a mandatory fail-closed control. The control belongs at the
- * device boundary, not here: `Classifier1D::create()` (#62) rejects an empty golden set, because
- * that is the point where an unverified model would actually be executed. `validate()` is a
- * *structural* check, and it is deliberately usable on a half-assembled package - the baker calls
- * it to check an architecture against imported weights before it has generated any goldens, and
- * the golden generator needs a validated layer chain to run at all. Rejecting empty goldens here
- * would make that bootstrap impossible and would move the safety argument to the wrong layer.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — mdux.ml.schema
+// Role: Governed-zone ML model types: the canonical shape of every model package.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read ADR-008 decisions 4-5. TensorRef stays a byte offset so ModelPackage remains constexpr, and goldens stay
+//      u32 bit patterns compared bitwise; an epsilon would hide float drift.
+//
+// Part of MduXCore. This module is canonical: the kernels (issue #58), the runtime (#62), the
+// golden-vector generator and `mdux-mlbake` (#61) all import it rather than restating its records.
+// Two files describing the same artifact will disagree eventually, and the disagreement surfaces as
+// a byte-comparison failure nobody can localise.
+//
+// Header-only by design - there is no `src/ml/Schema.cpp`. Everything here is `constexpr`, so a
+// generated `ModelPackage` can be validated at compile time and placed in read-only memory.
+//
+// ## Two design points worth defending in review
+//
+// **`TensorRef` holds a byte offset, not a pointer.** That is what lets `ModelPackage` be a
+// `constexpr` object while the weights live in a separately-supplied blob - an mmap, ROM, flash, or
+// a linked byte array. A pointer would make the package non-`constexpr` and force multi-megabyte
+// weights into generated source, which MSVC does not survive in reasonable time.
+//
+// **`GoldenVector` stores `u32` bit patterns, not floats.** Comparison is bitwise. Never decimal,
+// never an epsilon. An epsilon comparison would silently accept exactly the floating-point drift
+// this mechanism exists to detect, and a decimal round-trip is a lossy re-encoding of the thing
+// being checked. See ADR-008, decision 4.
+//
+// ## `f32` only
+//
+// v1 scope per ADR-008, decision 5. There is no dtype field to get wrong: every tensor is `f32`,
+// so `byteLength()` is `elementCount() * 4` and nothing here can express anything else. `int8`
+// quantisation needs its own ADR and its own determinism argument, not an enumerator.
+//
+// ## What this module deliberately does not check
+//
+// `validate()` does not reject weight tensors whose byte ranges overlap. Weight tying is a real
+// technique, and a package that shares one tensor between two layers is well-formed. The importer
+// (#60) rejects overlap in *safetensors input*, where it means a malformed file; that is the layer
+// where the check is meaningful.
+//
+// It also **accepts a package carrying no golden vectors**, which is worth defending because
+// ADR-008 decision 4 makes the goldens a mandatory fail-closed control. The control belongs at the
+// device boundary, not here: `Classifier1D::create()` (#62) rejects an empty golden set, because
+// that is the point where an unverified model would actually be executed. `validate()` is a
+// *structural* check, and it is deliberately usable on a half-assembled package - the baker calls
+// it to check an architecture against imported weights before it has generated any goldens, and
+// the golden generator needs a validated layer chain to run at all. Rejecting empty goldens here
+// would make that bootstrap impossible and would move the safety argument to the wrong layer.
+
 module;
 
 export module mdux.ml.schema;

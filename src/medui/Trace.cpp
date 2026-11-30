@@ -1,7 +1,12 @@
-/**
- * @file Trace.cpp
- * @brief Implementation of the governed waveform expansion.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-05
+//
+// MduX — mdux.medui.trace
+// Role: Implementation of the governed waveform expansion.
+// Zone: governed | Alloc: none | Throws: never
+// LLM: Read Trace.cppm then tests/medui/TraceTests.cpp. Quads are built from pixel centres and a row counted from the
+//      band top; changing either shifts every committed trace pixel by a row.
 
 module;
 

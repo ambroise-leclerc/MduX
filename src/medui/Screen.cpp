@@ -1,7 +1,12 @@
-/**
- * @file Screen.cpp
- * @brief Implementation of the governed screen runtime.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-22
+//
+// MduX — mdux.medui.screen
+// Role: Implementation of the governed screen runtime.
+// Zone: governed | Alloc: none | Throws: never
+// LLM: Read Screen.cppm and tests/medui/ScreenRuntimeTests.cpp. Every refusal is a Result; recorded geometry must stay
+//      inside the node's bounds, which is checked against verticesBefore.
 
 module;
 

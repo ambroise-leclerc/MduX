@@ -1,14 +1,19 @@
-/**
- * @file Verify.cpp
- * @brief Implementation of the four rendered-truth checks and the two expectation views.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone)
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-014 What rendered-truth verification checks, and what it cannot
- *
- * See Verify.cppm for what each check claims, why an expectation carries two resolved colours, and
- * which failures each check is structurally unable to see. This file adds only the arithmetic.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-01
+//
+// MduX — mdux.verify
+// Role: Implementation of the four rendered-truth checks and the two expectation views.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone)
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-014 What rendered-truth verification checks, and what it cannot
+// LLM: Arithmetic only; read Verify.cppm for what each check can and cannot see. The coverage compositing here must
+//      match the shader blend, or ColorHash rejects correct frames (tests/verify/).
+//
+// See Verify.cppm for what each check claims, why an expectation carries two resolved colours, and
+// which failures each check is structurally unable to see. This file adds only the arithmetic.
+
 module;
 
 module mdux.verify;

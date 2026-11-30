@@ -1,14 +1,19 @@
-/**
- * @file Draw.cpp
- * @brief Implementation of the governed fixed-budget draw types.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-005 Error handling and exceptions policy
- *
- * Nothing here allocates, throws, or recurses. Every budget check is written as a subtraction
- * against the remaining capacity rather than an addition compared to the limit, so a count near
- * the top of its range cannot overflow into looking acceptable.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — mdux.draw
+// Role: Implementation of the governed fixed-budget draw types.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-005 Error handling and exceptions policy
+// LLM: Read ADR-029 and tests/draw/PrimitiveTests.cpp. Budget checks are written as remaining-capacity subtractions;
+//      rewriting one as an addition reopens overflow near the limit.
+//
+// Nothing here allocates, throws, or recurses. Every budget check is written as a subtraction
+// against the remaining capacity rather than an addition compared to the limit, so a count near
+// the top of its range cannot overflow into looking acceptable.
+
 module;
 
 module mdux.draw;

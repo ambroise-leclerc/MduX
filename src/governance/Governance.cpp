@@ -1,17 +1,22 @@
-/**
- * @file Governance.cpp
- * @brief Vocabulary shared by every governance record: error descriptions, the approved-standard
- *        set, the closed enums' wire spellings, and the small shape checks the record types
- *        would otherwise each reimplement slightly differently.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-005 Error handling and exceptions policy
- *
- * Every check in `detail` has a counterpart in the JSON Schemas under docs/<standard>/schemas/
- * and in docs/governance/schemas/justification.schema.json. This file and those schemas should
- * be read side by side if either one changes; tools/docs-lint/check_schema_type_drift.py fails
- * the build when they stop agreeing.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-28
+//
+// MduX — mdux.governance
+// Role: Vocabulary shared by every governance record: error descriptions, the approved-standard set, the closed enums'
+//       wire spellings, and the small shape checks the record types would otherwise each reimplement slightly
+//       differently.
+// Zone: governed | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-005 Error handling and exceptions policy
+// LLM: Each detail check has a twin in docs/<standard>/schemas/; edit both and run check_schema_type_drift.py.
+//      Closed-enum wire spellings here are what the schemas validate.
+//
+// Every check in `detail` has a counterpart in the JSON Schemas under docs/<standard>/schemas/
+// and in docs/governance/schemas/justification.schema.json. This file and those schemas should
+// be read side by side if either one changes; tools/docs-lint/check_schema_type_drift.py fails
+// the build when they stop agreeing.
+
 module;
 
 module mdux.governance;
