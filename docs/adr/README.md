@@ -35,8 +35,9 @@ in the index below, numbers contiguous from ADR-001.
 | [ADR-026](ADR-026-component-admission-criteria.md) | Component admission criteria | **Proposed** (maintainer acceptance) | 2026-11-26 |
 | [ADR-027](ADR-027-dictionary-extension-and-local-extensions.md) | Dictionary extension, dictionary versioning and local extensions | **Proposed** (maintainer acceptance) | 2026-11-29 |
 | [ADR-028](ADR-028-script-support-shaping-in-the-baker.md) | Script support: shaping moves into the baker, implemented in this repository | **Proposed** (maintainer acceptance) | 2026-11-29 |
+| [ADR-029](ADR-029-draw-primitives-by-tessellation.md) | Draw primitives by tessellation, with gradients and shadows left out | Accepted | 2026-11-30 |
 
-Every number from 001 to 028 appears exactly once. A superseded decision keeps its number and its
+Every number from 001 to 029 appears exactly once. A superseded decision keeps its number and its
 file — the trail is only useful if the abandoned turns are still visible.
 
 ## What is not here
@@ -70,7 +71,7 @@ decision record that lists only benefits documents an advertisement rather than 
 ## Writing a new ADR
 
 1. Copy [`template.md`](template.md).
-2. Take the next free number from the index above — currently **ADR-029**.
+2. Take the next free number from the index above — currently **ADR-030**.
 3. Name the file `ADR-NNN-short-description.md`, lowercase and hyphenated.
 4. Add a row to the index in this file. An ADR that is not indexed does not exist.
 5. If it supersedes an earlier decision, set that ADR's status to `Superseded by ADR-NNN`, link

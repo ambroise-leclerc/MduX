@@ -160,6 +160,8 @@ enum class DrawError : std::uint8_t {
     DegenerateRect,          ///< zero or negative width or height
     WrongList,               ///< a rollback marker names a position in a different list, or none
     DegenerateQuad,          ///< a quad's corners enclose no area, or one of them is not finite
+    DegenerateShape,         ///< a line, rounded rectangle, border, arc or ring whose parameters, or whose float vertices, describe no area (#397)
+    EmptyClip,               ///< a clip that leaves nothing visible: empty, off the surface's origin, or disjoint from the clip in force (#397)
 };
 
 [[nodiscard]] std::string_view describe(DrawError error) noexcept;
@@ -179,6 +181,80 @@ enum class DrawError : std::uint8_t {
     const std::array<std::uint8_t, 4> bytes{color.r, color.g, color.b, color.a};
     return std::bit_cast<std::uint32_t>(bytes);
 }
+
+/**
+ * @brief Applies a constant opacity to a colour's alpha, as `DrawList::setOpacity()` does.
+ *
+ * `alpha * opacity / 255`, rounded half up, in integers. Exported so a test or a renderer-side
+ * expectation computes the same byte the list writes rather than a float approximation of it: an
+ * opacity of 255 returns the colour unchanged and an opacity of 0 returns alpha 0, exactly.
+ */
+[[nodiscard]] constexpr mdux::core::ColorRgba8 applyOpacity(mdux::core::ColorRgba8 color,
+                                                            std::uint8_t opacity) noexcept {
+    const std::uint32_t scaled = (static_cast<std::uint32_t>(color.a) * opacity) + 127U;
+    color.a = static_cast<std::uint8_t>(scaled / 255U);
+    return color;
+}
+
+/**
+ * @brief The most one primitive can take from a `DrawBudget`.
+ *
+ * This is where the cost model of #388's H2 (ADR-026 AC-03) reads a primitive's price: one constant
+ * per primitive below, each a function of nothing but the primitive's kind, and each a ceiling the
+ * primitive's own unit test proves is met exactly on its worst case. A component states its cost as
+ * a sum of these, which is why the constants are `constexpr` in the governed module rather than a
+ * table in a document - the compiler and the runtime then read one number, not two copies of it.
+ *
+ * Every tessellated primitive is refused as `DegenerateShape` when its vertices, once converted to
+ * float, cover no area at all - a 1 px line at y = 1e8, where float's spacing is 8 px, is a valid
+ * request that no float vertex can draw. A primitive is recorded only if it draws something.
+ *
+ * `commands` is at most one for every primitive, and it is charged only when the primitive is the
+ * first in the list or the first after a clip change. `setClip()`, `clipTo()` and `setOpacity()`
+ * cost nothing by themselves: a clip change is paid for by the next primitive's command.
+ */
+struct PrimitiveCost {
+    std::uint32_t vertices{0};
+    std::uint32_t indices{0};
+    std::uint32_t commands{0};
+
+    constexpr bool operator==(const PrimitiveCost&) const = default;
+};
+
+/// Sums two costs, for a component whose face is several primitives.
+[[nodiscard]] constexpr PrimitiveCost operator+(const PrimitiveCost& a, const PrimitiveCost& b) noexcept {
+    return PrimitiveCost{.vertices = a.vertices + b.vertices,
+                         .indices = a.indices + b.indices,
+                         .commands = a.commands + b.commands};
+}
+
+/// Segments one rounded corner is tessellated into. A fixed number, so a corner's cost never
+/// depends on its radius: the chord of a 1/32-turn segment departs from the true arc by
+/// `r * (1 - cos(pi/32))`, under 0.12 px for a radius up to 24 px.
+inline constexpr std::uint32_t cornerSegments = 8;
+
+/// Segments a full turn of an arc or ring is tessellated into; an arc takes the share its sweep
+/// covers, rounded up. The chord error is under 0.25 px for a radius up to 200 px.
+inline constexpr std::uint32_t arcSegmentsPerTurn = 64;
+
+/// `addRect()`, `addSolidRect()`, `addSolidQuad()` and `addLine()`: two triangles.
+inline constexpr PrimitiveCost quadCost{.vertices = 4, .indices = 6, .commands = 1};
+
+/// `addRoundedRect()`: a fan from the centre over four corners of `cornerSegments` each.
+inline constexpr PrimitiveCost roundedRectCost{.vertices = 1 + (4 * (cornerSegments + 1)),
+                                               .indices = 3 * 4 * (cornerSegments + 1),
+                                               .commands = 1};
+
+/// `addBorder()`: a strip between the outer and the inner rounded outline.
+inline constexpr PrimitiveCost borderCost{.vertices = 2 * 4 * (cornerSegments + 1),
+                                          .indices = 6 * 4 * (cornerSegments + 1),
+                                          .commands = 1};
+
+/// `addArc()` at its worst - a sweep just short of a full turn - and `addRing()`, whose closed
+/// band shares its first pair of vertices rather than repeating it.
+inline constexpr PrimitiveCost arcCost{.vertices = 2 * (arcSegmentsPerTurn + 1),
+                                       .indices = 6 * arcSegmentsPerTurn,
+                                       .commands = 1};
 
 /**
  * @brief A bounded, non-allocating description of one frame.
@@ -247,8 +323,113 @@ public:
     [[nodiscard]] mdux::core::ResultVoid<DrawError> addSolidQuad(
         const std::array<Point2F, 4>& corners, mdux::core::ColorRgba8 color) noexcept;
 
+    /**
+     * @brief Records a straight line of `width` pixels from `from` to `to`, with butt ends.
+     *
+     * A quad centred on the segment: the ends are square and stop exactly at the two points, so
+     * two lines meeting at a point neither overlap there nor leave a gap along their common axis.
+     * Refused as `DegenerateShape` when a coordinate or the width is not finite, the width is not
+     * positive, or the two points coincide. Costs `quadCost`.
+     */
+    [[nodiscard]] mdux::core::ResultVoid<DrawError> addLine(Point2F from, Point2F to, float width,
+                                                            mdux::core::ColorRgba8 color) noexcept;
+
+    /**
+     * @brief Records a filled rectangle whose four corners are quarter circles of `radius` pixels.
+     *
+     * Each corner is `cornerSegments` chords, and the straight edges between them lie exactly on
+     * the rectangle's integer edges - so a rounded rectangle covers the same pixels as `addSolidRect()`
+     * everywhere but near its corners. A radius of `min(width, height) / 2` draws a pill, and on a
+     * square a disc. A radius of zero is drawn as `addSolidRect()` would draw it.
+     *
+     * Refused as `DegenerateRect` for a rectangle with no area, and as `DegenerateShape` for a
+     * negative radius or one larger than half the shorter side - refused rather than clamped,
+     * because a clamped radius is a different shape from the one the caller declared. Costs
+     * `roundedRectCost`.
+     */
+    [[nodiscard]] mdux::core::ResultVoid<DrawError> addRoundedRect(const mdux::core::Rect& rect,
+                                                                   mdux::core::Px radius,
+                                                                   mdux::core::ColorRgba8 color) noexcept;
+
+    /**
+     * @brief Records the outline of a rounded rectangle: a band `thickness` pixels wide, inside `rect`.
+     *
+     * The stroke is entirely inside `rect`, so a bordered face and its fill share one rectangle and
+     * the border never grows the node's bounds. The inner outline's radius is `radius - thickness`,
+     * or zero when the band is thicker than the corner - concentric with the outer one, so the band
+     * keeps a constant width around each corner. A radius of zero draws a square border.
+     *
+     * Refused as `DegenerateRect` for a rectangle with no area, and as `DegenerateShape` for a
+     * thickness that is not positive or exceeds half the shorter side, or a radius that is negative
+     * or exceeds it. Costs `borderCost`.
+     */
+    [[nodiscard]] mdux::core::ResultVoid<DrawError> addBorder(const mdux::core::Rect& rect,
+                                                              mdux::core::Px radius, mdux::core::Px thickness,
+                                                              mdux::core::ColorRgba8 color) noexcept;
+
+    /**
+     * @brief Records a circular band from `startDegrees` sweeping `sweepDegrees`.
+     *
+     * Angles are in degrees on the surface: 0 points along +x and positive sweeps turn clockwise as
+     * seen on screen, because the surface's y axis points down. The band lies between
+     * `outerRadius - thickness` and `outerRadius`; a thickness equal to the radius is a pie slice.
+     * The sweep is split into `ceil(|sweep| / 360 * arcSegmentsPerTurn)` equal chords, so the
+     * band's ends lie exactly on the requested angles - an arc gauge's value is drawn where the
+     * value is, not at the nearest table entry.
+     *
+     * The sines and cosines come from this module's own polynomial, not from `<cmath>`: a libm's
+     * last bit differs between toolchains, and a vertex that moves by one ulp can move an edge
+     * pixel. Refused as `DegenerateShape` for a value that is not finite, a radius or thickness
+     * that is not positive, a thickness above the radius, a zero sweep, or a sweep beyond a full
+     * turn either way. Costs at most `arcCost`.
+     */
+    [[nodiscard]] mdux::core::ResultVoid<DrawError> addArc(Point2F center, float outerRadius, float thickness,
+                                                           float startDegrees, float sweepDegrees,
+                                                           mdux::core::ColorRgba8 color) noexcept;
+
+    /// Records a closed ring - `addArc()` over a full turn - or, with `thickness == outerRadius`, a
+    /// disc. The band closes on its own first vertices, so no seam is drawn twice. Costs at most
+    /// `arcCost`, and is refused on the same terms as `addArc()`.
+    [[nodiscard]] mdux::core::ResultVoid<DrawError> addRing(Point2F center, float outerRadius, float thickness,
+                                                            mdux::core::ColorRgba8 color) noexcept;
+
     /// Sets the clip rectangle applied to subsequent primitives. A change starts a new command.
+    ///
+    /// Replaces whatever clip was in force; `clipTo()` narrows it instead. A default `Rect` means
+    /// "no clip".
     void setClip(const mdux::core::Rect& clip) noexcept;
+
+    /**
+     * @brief Narrows the clip to its intersection with `clip`, for nested content.
+     *
+     * With no clip in force it sets `clip`; otherwise the new clip is the overlap of the two, so a
+     * child can never draw outside a parent that clipped it. Refused as `EmptyClip`, with the clip
+     * in force unchanged, when `clip` has no area, starts left of or above the surface's origin (a
+     * scissor offset cannot be negative), ends beyond `INT32_MAX` (nor can a scissor's far edge), or
+     * does not overlap the clip in force.
+     *
+     * The refusal is the point of returning a result: an empty intersection cannot be recorded as a
+     * clip, because the empty `Rect` already means "no clip" - recording it would draw the content
+     * everywhere instead of nowhere. A caller that is refused has content that is wholly clipped
+     * away, and skips drawing it. `clip()` before the call and `setClip()` after restore the parent.
+     */
+    [[nodiscard]] mdux::core::ResultVoid<DrawError> clipTo(const mdux::core::Rect& clip) noexcept;
+
+    /// The clip in force; a default `Rect` when there is none.
+    [[nodiscard]] const mdux::core::Rect& clip() const noexcept { return clip_; }
+
+    /**
+     * @brief Sets the constant opacity applied to subsequent primitives, 255 being opaque.
+     *
+     * Every primitive recorded afterwards has its colour's alpha scaled by `applyOpacity()`, on the
+     * CPU and in integers, so the shader is unchanged and the byte in the vertex is the byte a test
+     * can predict. It is per primitive, not per group: two overlapping translucent primitives blend
+     * with each other, as they would at that alpha anyway. Costs nothing. `reset()` restores 255.
+     */
+    void setOpacity(std::uint8_t opacity) noexcept { opacity_ = opacity; }
+
+    /// The opacity in force, 255 when none was set.
+    [[nodiscard]] std::uint8_t opacity() const noexcept { return opacity_; }
 
     /// Empties the list without touching the storage or the budget.
     void reset() noexcept;
@@ -278,13 +459,14 @@ public:
         std::uint32_t commandCount{0};
         std::uint32_t lastCommandIndexCount{0};
         mdux::core::Rect clip{};
+        std::uint8_t opacity{255};
     };
 
     /// The list's current position, for a later `rollback()`.
     [[nodiscard]] Marker mark() const noexcept;
 
     /**
-     * @brief Discards everything recorded since `marker`, restoring the clip that was in force.
+     * @brief Discards everything recorded since `marker`, restoring the clip and opacity in force.
      *
      * For the caller that records several primitives as one unit and must not leave half of it in
      * the frame - a glyph run whose fourth record names a glyph the package does not have should
@@ -328,6 +510,37 @@ private:
     /// copy of it would be a second place for that to stop being true.
     [[nodiscard]] mdux::core::ResultVoid<DrawError> appendQuad(const std::array<UiVertex, 4>& corners) noexcept;
 
+    /// The general form of `appendQuad()`: `vertices` and triangles indexing into them from zero.
+    ///
+    /// The same all-or-nothing contract - every budget is checked before anything is written - for
+    /// the tessellated primitives, whose vertex and index counts are fixed by their kind but are not
+    /// four and six. `indices` are relative to `vertices` and are rebased onto the list here.
+    [[nodiscard]] mdux::core::ResultVoid<DrawError> appendMesh(std::span<const UiVertex> vertices,
+                                                               std::span<const Index> indices) noexcept;
+
+    /**
+     * @brief Storage past the counters for one mesh, already checked against every budget.
+     *
+     * The tessellated primitives write their vertices and their mesh-relative indices straight into
+     * the list's own storage rather than into a scratch array on the stack - a 130-vertex arc's
+     * scratch alone is past the 4 KiB frame some toolchains enforce. Writing past the counters is
+     * invisible until `commitMesh()` moves them: `vertices()`, `indices()` and `commands()` all end
+     * at the counters, which is the property `rollback()` already relies on. So a primitive that is
+     * refused after it was written leaves nothing behind but bytes no observer can read.
+     */
+    struct MeshSlot {
+        std::span<UiVertex> vertices;
+        std::span<Index> indices;
+        bool newCommand{false};
+    };
+
+    /// The slot for a mesh of `vertexCount` vertices and `indexCount` indices, or the budget it exceeds.
+    [[nodiscard]] mdux::core::Result<MeshSlot, DrawError> reserveMesh(std::uint32_t vertexCount,
+                                                                      std::uint32_t indexCount) noexcept;
+
+    /// Rebases the slot's mesh-relative indices onto the list and moves the counters past it.
+    void commitMesh(const MeshSlot& slot) noexcept;
+
     std::span<UiVertex> vertices_;
     std::span<Index> indices_;
     std::span<DrawCommand> commands_;
@@ -339,6 +552,8 @@ private:
     /// "no clip", which is also what `reset()` restores - so no separate "is one set?" flag is
     /// needed, and one did exist here without ever being read.
     mdux::core::Rect clip_{};
+    /// The opacity every subsequent primitive's alpha is scaled by. 255 leaves it unchanged.
+    std::uint8_t opacity_{255};
 };
 
 }  // namespace mdux::draw
