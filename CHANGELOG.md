@@ -35,8 +35,10 @@ because the history is unavailable.
   `develop` still builds survives, and what it no longer builds goes.
 - **The policy is unchanged in substance:** every run restores the newest cache `develop` saved, and
   only `develop` saves (`save: develop`), so a pull request saves nothing. The key now names the OS,
-  the architecture and the compiler with a digest of its version line, followed by the job's
-  configure preset, which keeps the macOS Release and ASan/UBSan jobs apart.
+  the architecture and the compiler with a digest of its version line, followed by a key per job:
+  its configure preset, `ninja-macos-clang-release` for the macOS Release job. The action restores
+  by prefix, so neither macOS key may begin the other, and the Release and ASan/UBSan jobs, which
+  share one clang++, stay apart.
 - **A `develop` run whose job fails saves nothing.** The save is `actions/cache`'s post step, which
   runs only when the job succeeds; it used to follow the build directly. The next green `develop`
   run saves. This was chosen over keeping a save step of our own (#408, option 1).
