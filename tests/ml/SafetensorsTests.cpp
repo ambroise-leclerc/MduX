@@ -1,18 +1,22 @@
-/**
- * @file SafetensorsTests.cpp
- * @brief BDD scenarios for the host-side weight importer (issue #60).
- *
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * The corpus is built in memory rather than committed as binary fixtures. A malformed safetensors
- * file is a handful of bytes described by one line of code here; as a committed blob it would be an
- * opaque artifact whose intended defect a reviewer has to take on trust, and which the
- * source-tree-cleanliness gate would have to be taught about.
- *
- * Every case asserts a specific diagnostic code, not merely that parsing failed. A parser that
- * rejects everything with one generic error passes "it was rejected" and is useless to the author
- * who has to fix the file.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — tests/ml
+// Role: BDD scenarios for the host-side weight importer (issue #60).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read tools/ml/Safetensors.cppm and ArchValidate.cppm. The malformed corpus is built in memory; assert the
+//      specific diagnostic code per case, never just that parsing failed.
+//
+// The corpus is built in memory rather than committed as binary fixtures. A malformed safetensors
+// file is a handful of bytes described by one line of code here; as a committed blob it would be an
+// opaque artifact whose intended defect a reviewer has to take on trust, and which the
+// source-tree-cleanliness gate would have to be taught about.
+//
+// Every case asserts a specific diagnostic code, not merely that parsing failed. A parser that
+// rejects everything with one generic error passes "it was rejected" and is useless to the author
+// who has to fix the file.
 
 import std;
 import speclab;

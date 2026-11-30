@@ -1,23 +1,27 @@
-/**
- * @file KernelTests.cpp
- * @brief BDD scenarios for mdux.ml.kernels (issue #58).
- *
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * Every kernel case below uses values that are exact in `f32`, so the expectations are equality -
- * a tolerance there would hide the drift these kernels exist to make visible.
- *
- * Two scenarios deliberately do use a tolerance, and the distinction matters. `expF32` is compared
- * against `std::exp`, and softmax against a sum of 1.0: in both, the reference is something this
- * code is explicitly *not* required to match bit for bit. Where a comparison is bitwise, it is
- * written as a bit-pattern equality so nobody has to guess which kind it is.
- *
- * The scenario that matters most is `accumulationOrderIsNormative`. It does not freeze a bit
- * pattern taken from the implementation, which would bless whatever the code happened to do.
- * Instead it picks data where `f32` addition is provably non-associative, states the value the
- * documented order must produce, and separately asserts that the opposite order produces a
- * different one - so the test is demonstrably sensitive to the property it claims to check.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — tests/ml
+// Role: BDD scenarios for mdux.ml.kernels (issue #58).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read include/mdux/ml/Kernels.cppm before editing. Inputs are exact in f32 so equality is intended; adding a
+//      tolerance, or weakening accumulationOrderIsNormative's opposite-order check, hides drift.
+//
+// Every kernel case below uses values that are exact in `f32`, so the expectations are equality -
+// a tolerance there would hide the drift these kernels exist to make visible.
+//
+// Two scenarios deliberately do use a tolerance, and the distinction matters. `expF32` is compared
+// against `std::exp`, and softmax against a sum of 1.0: in both, the reference is something this
+// code is explicitly *not* required to match bit for bit. Where a comparison is bitwise, it is
+// written as a bit-pattern equality so nobody has to guess which kind it is.
+//
+// The scenario that matters most is `accumulationOrderIsNormative`. It does not freeze a bit
+// pattern taken from the implementation, which would bless whatever the code happened to do.
+// Instead it picks data where `f32` addition is provably non-associative, states the value the
+// documented order must produce, and separately asserts that the opposite order produces a
+// different one - so the test is demonstrably sensitive to the property it claims to check.
 
 import std;
 import speclab;

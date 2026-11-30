@@ -1,26 +1,30 @@
-/**
- * @file TextBudgetTests.cpp
- * @brief BDD scenarios for text-budget and dynamic-charset validation (issue #195).
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-010 No on-device text shaping
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- *
- * The fixture font and the per-locale text packages are built here rather than read from
- * `generated/`, and that is a deliberate difference from the evidence suites. A committed package
- * pins one set of real translations; these scenarios need a *pair* of locales whose widths differ
- * by a known number of pixels, so that "the widest approved translation is what the budget is
- * measured against" is checkable by arithmetic rather than by whichever German string happens to be
- * in the corpus today.
- *
- * The font is still a real `mdux::font::FontPackage` and passes `validate()`; the runs are still
- * real v1 records decoded by the same `mdux::text::draw::decodeRecord()` the device draws with.
- * What is synthetic is the vocabulary, not the format.
- *
- * Every call supplies both locales the fixture font approves, because the stage refuses a subset -
- * a budget measured over some of the approved locales is not a budget. The scenarios that leave one
- * out are the ones asserting that refusal.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-17
+//
+// MduX — tests/medui
+// Role: BDD scenarios for text-budget and dynamic-charset validation (issue #195).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-010 No on-device text shaping
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Text-budget stage (#195) with a synthetic two-locale font built in-test. Every call must supply all approved
+//      locales; a budget measured over a subset is refused, and scenarios omitting one assert that.
+//
+// The fixture font and the per-locale text packages are built here rather than read from
+// `generated/`, and that is a deliberate difference from the evidence suites. A committed package
+// pins one set of real translations; these scenarios need a *pair* of locales whose widths differ
+// by a known number of pixels, so that "the widest approved translation is what the budget is
+// measured against" is checkable by arithmetic rather than by whichever German string happens to be
+// in the corpus today.
+//
+// The font is still a real `mdux::font::FontPackage` and passes `validate()`; the runs are still
+// real v1 records decoded by the same `mdux::text::draw::decodeRecord()` the device draws with.
+// What is synthetic is the vocabulary, not the format.
+//
+// Every call supplies both locales the fixture font approves, because the stage refuses a subset -
+// a budget measured over some of the approved locales is not a budget. The scenarios that leave one
+// out are the ones asserting that refusal.
 
 import std;
 import speclab;

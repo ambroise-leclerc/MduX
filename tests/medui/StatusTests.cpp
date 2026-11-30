@@ -1,29 +1,33 @@
-/**
- * @file StatusTests.cpp
- * @brief BDD scenarios for the screen runtime's status binding (#259).
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- *
- * A `StatusIndicator`'s `states:` list is closed by the time a device holds it: every key was
- * validated against every approved locale and the widest of them measured against the node's box.
- * What the host still supplies is which of them is on screen, and these scenarios are about the one
- * question that follows - what happens to a position the list does not have.
- *
- * Three of them carry this issue's acceptance rather than ordinary coverage:
- *
- * - `medui-status-state-outside-the-list-is-refused` - an index past the end is refused at
- *   `create()`, where a caller can still act on it. Clamping shows a neighbouring state and wrapping
- *   shows the first one; both are a state the device is not in, drawn as confidently as one it is.
- * - `medui-status-frame-rechecks-the-closed-list` - the same refusal from `render()`, over a screen
- *   whose node lost a state after the binding was made. The id check cannot see that substitution,
- *   which is exactly why the list is indexed only after it has been bounded again.
- * - `medui-status-untinted-indicator-is-refused` - a node with no `colors:` is refused rather than
- *   bound, because its states are told apart by nothing a frame carries unless a locale happens to
- *   be bound. An indicator that paints the same rectangle in every state is the failure here that
- *   looks most like a working one.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-05
+//
+// MduX — tests/medui
+// Role: BDD scenarios for the screen runtime's status binding (#259).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: StatusIndicator binding (#259): an index outside the closed states list is refused at create() and again at
+//      render(). Never clamp or wrap the index; either draws a device state that is not the real one.
+//
+// A `StatusIndicator`'s `states:` list is closed by the time a device holds it: every key was
+// validated against every approved locale and the widest of them measured against the node's box.
+// What the host still supplies is which of them is on screen, and these scenarios are about the one
+// question that follows - what happens to a position the list does not have.
+//
+// Three of them carry this issue's acceptance rather than ordinary coverage:
+//
+// - `medui-status-state-outside-the-list-is-refused` - an index past the end is refused at
+//   `create()`, where a caller can still act on it. Clamping shows a neighbouring state and wrapping
+//   shows the first one; both are a state the device is not in, drawn as confidently as one it is.
+// - `medui-status-frame-rechecks-the-closed-list` - the same refusal from `render()`, over a screen
+//   whose node lost a state after the binding was made. The id check cannot see that substitution,
+//   which is exactly why the list is indexed only after it has been bounded again.
+// - `medui-status-untinted-indicator-is-refused` - a node with no `colors:` is refused rather than
+//   bound, because its states are told apart by nothing a frame carries unless a locale happens to
+//   be bound. An indicator that paints the same rectangle in every state is the failure here that
+//   looks most like a working one.
 
 import std;
 import speclab;

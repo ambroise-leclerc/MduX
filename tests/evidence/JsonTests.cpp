@@ -1,17 +1,21 @@
-/**
- * @file JsonTests.cpp
- * @brief Tests for the governed-zone mdux.evidence.json module.
- *
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * Two things are being established here, and they are not the same thing:
- *
- * 1. The writer emits exactly one byte sequence for a given value - asserted against literal
- *    expected strings, not against a re-serialization, because a test that compares the writer
- *    to itself cannot detect that the canonical form changed.
- * 2. The reader accepts that byte sequence and rejects everything a hand-edited or
- *    foreign-written artifact would contain.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — tests/evidence
+// Role: Tests for the governed-zone mdux.evidence.json module.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Canonical-JSON writer is asserted against literal byte strings, read ADR-007 first. Never compare the writer to
+//      a re-serialization, or a canonical-form change goes unnoticed and committed artifacts stop matching.
+//
+// Two things are being established here, and they are not the same thing:
+//
+// 1. The writer emits exactly one byte sequence for a given value - asserted against literal
+//    expected strings, not against a re-serialization, because a test that compares the writer
+//    to itself cannot detect that the canonical form changed.
+// 2. The reader accepts that byte sequence and rejects everything a hand-edited or
+//    foreign-written artifact would contain.
 
 import std;
 import mdux.evidence.json;

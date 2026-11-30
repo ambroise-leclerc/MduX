@@ -1,18 +1,22 @@
-/**
- * @file ComplianceTests.cpp
- * @brief Tests for the two release-evidence exports in mdux.governance.compliance.
- *
- * @compliance ADR-007 (indirectly, via mdux.evidence.json)
- *
- * The central property under test is issue #35's own acceptance criterion: a program built with a
- * deliberate gap - an unverified Requirement, a Hazard with an empty controlledBy - must fail
- * `validate()` *and* `traceabilityMatrix()` must still name the specific gap rather than omit it.
- *
- * The invariants of `ComplianceProgram::validate()` itself are covered in
- * ComplianceProgramTests.cpp, which owns the model; this file tests only the exports over it.
- * That split is deliberate: when these two files each had their own `ComplianceProgram`, the two
- * definitions drifted apart in exactly the way one shared model prevents.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-28
+//
+// MduX — tests/governance
+// Role: Tests for the two release-evidence exports in mdux.governance.compliance.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 (indirectly, via mdux.evidence.json)
+// LLM: Tests only the exports in mdux.governance.compliance; model invariants live in ComplianceProgramTests.cpp. A
+//      deliberate gap must fail validate() and still be named by traceabilityMatrix(), never omitted (#35).
+//
+// The central property under test is issue #35's own acceptance criterion: a program built with a
+// deliberate gap - an unverified Requirement, a Hazard with an empty controlledBy - must fail
+// `validate()` *and* `traceabilityMatrix()` must still name the specific gap rather than omit it.
+//
+// The invariants of `ComplianceProgram::validate()` itself are covered in
+// ComplianceProgramTests.cpp, which owns the model; this file tests only the exports over it.
+// That split is deliberate: when these two files each had their own `ComplianceProgram`, the two
+// definitions drifted apart in exactly the way one shared model prevents.
 
 import std;
 import mdux.core.result;

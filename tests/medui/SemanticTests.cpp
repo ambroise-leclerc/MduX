@@ -1,10 +1,14 @@
-/**
- * @file SemanticTests.cpp
- * @brief BDD scenarios for `.medui` semantic analysis (issue #193).
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-16
+//
+// MduX — tests/medui
+// Role: BDD scenarios for `.medui` semantic analysis (issue #193).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Semantic analysis of .medui sources (#193) over the fixtures/ corpus. Assert on MEDUI-EXXX codes and positions;
+//      a check that moves to another stage must keep its code, as docs/medui/grammar.json publishes it.
 
 import std;
 import speclab;

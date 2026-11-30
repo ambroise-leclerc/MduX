@@ -1,29 +1,33 @@
-/**
- * @file ReadingTests.cpp
- * @brief BDD scenarios for `mdux.medui.reading` and the screen runtime's reading binding (#258).
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-010 No on-device text shaping (decision 4, as amended by #258)
- *
- * Two halves, tested apart for the reason the module is split apart. The pattern half reads glyph
- * rectangles back and checks numbers - which digit went where, what a pattern's envelope bounds,
- * which alphabet a slot character belongs to. The binding half checks the join: what
- * `ReadingBinding::create()` refuses once, and what `render()` composes for a node that has a value
- * against one that does not.
- *
- * Three scenarios carry this issue's acceptance rather than ordinary coverage:
- *
- * - `reading-refuses-an-oversized-value` - a value with more digits than its slots is refused, not
- *   truncated. A truncating implementation shows `9.9` for `109.9` in a box whose unit says mmHg,
- *   which is the single worst thing this module could do and the one that looks most like a reading.
- * - `reading-envelope-bounds-every-value` - what `measurePattern()` certifies at build time really
- *   does bound what the runtime draws, checked by drawing the extremes rather than by argument.
- *   ADR-010 decision 4's amendment rests on exactly that implication.
- * - `screen-reading-overflowing-its-node-is-refused` - the runtime re-check that makes a
- *   host-supplied pattern safe when the table the device holds is not the table the compiler
- *   measured.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-05
+//
+// MduX — tests/medui
+// Role: BDD scenarios for `mdux.medui.reading` and the screen runtime's reading binding (#258).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-010 No on-device text shaping (decision 4, as amended by #258)
+// LLM: mdux.medui.reading patterns and ReadingBinding (#258); read the ADR-010 decision 4 amendment first. An oversized
+//      value must be refused: truncating 109.9 to 9.9 is the worst failure this module can make.
+//
+// Two halves, tested apart for the reason the module is split apart. The pattern half reads glyph
+// rectangles back and checks numbers - which digit went where, what a pattern's envelope bounds,
+// which alphabet a slot character belongs to. The binding half checks the join: what
+// `ReadingBinding::create()` refuses once, and what `render()` composes for a node that has a value
+// against one that does not.
+//
+// Three scenarios carry this issue's acceptance rather than ordinary coverage:
+//
+// - `reading-refuses-an-oversized-value` - a value with more digits than its slots is refused, not
+//   truncated. A truncating implementation shows `9.9` for `109.9` in a box whose unit says mmHg,
+//   which is the single worst thing this module could do and the one that looks most like a reading.
+// - `reading-envelope-bounds-every-value` - what `measurePattern()` certifies at build time really
+//   does bound what the runtime draws, checked by drawing the extremes rather than by argument.
+//   ADR-010 decision 4's amendment rests on exactly that implication.
+// - `screen-reading-overflowing-its-node-is-refused` - the runtime re-check that makes a
+//   host-supplied pattern safe when the table the device holds is not the table the compiler
+//   measured.
 
 import std;
 import speclab;

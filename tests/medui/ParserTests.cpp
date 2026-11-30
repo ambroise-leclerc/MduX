@@ -1,21 +1,25 @@
-/**
- * @file ParserTests.cpp
- * @brief BDD scenarios for the `.medui` lexer and parser (issue #192).
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- *
- * The rejection scenarios assert on the **code**, not on the message, because #191 published the
- * codes as the compiler's contract and messages are explicitly rewordable. They also assert the
- * **position**, which #192 requires: a diagnostic that names the right problem at the wrong place
- * costs an author as much time as one that names the wrong problem, and a lexer that dropped
- * columns would make that impossible to notice from the code alone.
- *
- * Fixtures live in `fixtures/` as real `.medui` files rather than as string literals in this file.
- * They are what an author would write, they can be opened in an editor, and #200's
- * `mdux-medui-check` will be pointed at the same corpus - a fixture that only exists inside a test
- * cannot be reused by the tool that exists to check files.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-13
+//
+// MduX — tests/medui
+// Role: BDD scenarios for the `.medui` lexer and parser (issue #192).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Lexer/parser rejections assert on diagnostic code and line/column, never on message text (#191, #192). Fixtures
+//      stay as real .medui files under fixtures/ so mdux-medui-check can run the same corpus.
+//
+// The rejection scenarios assert on the **code**, not on the message, because #191 published the
+// codes as the compiler's contract and messages are explicitly rewordable. They also assert the
+// **position**, which #192 requires: a diagnostic that names the right problem at the wrong place
+// costs an author as much time as one that names the wrong problem, and a lexer that dropped
+// columns would make that impossible to notice from the code alone.
+//
+// Fixtures live in `fixtures/` as real `.medui` files rather than as string literals in this file.
+// They are what an author would write, they can be opened in an editor, and #200's
+// `mdux-medui-check` will be pointed at the same corpus - a fixture that only exists inside a test
+// cannot be reused by the tool that exists to check files.
 
 import std;
 import speclab;

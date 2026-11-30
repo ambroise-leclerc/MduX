@@ -1,13 +1,17 @@
-/**
- * @file JustificationTests.cpp
- * @brief Tests for the governed-zone mdux.governance module.
- *
- * @compliance ADR-007 (indirectly, via mdux.evidence.json)
- *
- * Every constraint here has a sibling test in tools/docs-lint/test_mdux_docs_lint.py, checking
- * the same rule against the JSON Schema and against the fenced-```json-block heuristic
- * respectively. All three should agree on what a valid Justification looks like.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-28
+//
+// MduX — tests/governance
+// Role: Tests for the governed-zone mdux.governance module.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 (indirectly, via mdux.evidence.json)
+// LLM: Justification rules here mirror tools/docs-lint/test_mdux_docs_lint.py and docs/governance schema. Change all
+//      three together, or the C++ type, JSON Schema and docs heuristic disagree on what is valid.
+//
+// Every constraint here has a sibling test in tools/docs-lint/test_mdux_docs_lint.py, checking
+// the same rule against the JSON Schema and against the fenced-```json-block heuristic
+// respectively. All three should agree on what a valid Justification looks like.
 
 import std;
 import mdux.core.result;

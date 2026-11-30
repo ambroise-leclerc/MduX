@@ -1,18 +1,22 @@
-/**
- * @file ViewportContractTests.cpp
- * @brief BDD scenarios for `mdux.medui.viewport` (issues #322/#323): the streaming-viewport data,
- *        composition contract and `DrawList` expansion, plus the screen runtime's viewport binding.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-022 Streaming viewport data and composition contract
- *
- * Three halves, tested apart for the reason `TraceTests.cpp` gives: the composition half reads
- * numbers back (where a cell lands, what colour a sample maps to), the expansion half reads vertices
- * back (`recordWaterfall()`'s cells, its all-or-nothing rollback), and the binding half checks the
- * join `mdux.medui.screen` makes - which refusals `ViewportBinding::create()` makes once, and what
- * `render()` composes with it.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-13
+//
+// MduX — tests/medui
+// Role: BDD scenarios for `mdux.medui.viewport` (issues #322/#323): the streaming-viewport data, composition contract
+//       and `DrawList` expansion, plus the screen runtime's viewport binding.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-022 Streaming viewport data and composition contract
+// LLM: Read include/mdux/medui/Viewport.cppm and ADR-022 first. Keep the composition, expansion and binding halves
+//      separate, and keep asserting recordWaterfall() rolls back all-or-nothing on overrun.
+//
+// Three halves, tested apart for the reason `TraceTests.cpp` gives: the composition half reads
+// numbers back (where a cell lands, what colour a sample maps to), the expansion half reads vertices
+// back (`recordWaterfall()`'s cells, its all-or-nothing rollback), and the binding half checks the
+// join `mdux.medui.screen` makes - which refusals `ViewportBinding::create()` makes once, and what
+// `render()` composes with it.
 
 import std;
 import speclab;

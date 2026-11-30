@@ -1,26 +1,31 @@
-/**
- * @file DrawTests.cpp
- * @brief BDD scenarios for mdux.draw, converted from the Wave 3 MduXTest suite (issue #141).
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone)
- *
- * Three groups, and the boundaries are where the value is. The layout assertions are compile-time
- * and live in the module itself; what is tested here is the behaviour at the edge of a budget -
- * a frame that exactly fills it must succeed, and the very next primitive must fail with nothing
- * half-recorded - and the determinism a byte-compared frame depends on.
- *
- * Conversion rule from the issue: a REQUIRE stays a hard failure and a CHECK becomes a collected
- * expectation (`mdux::spec::Checks`). Sizes that guard indexing stay hard, so a wrong size fails
- * the scenario rather than letting the checks read out of bounds.
- *
- * This suite is the pattern for #365. A hard failure is `Assertions::require(cond, "fmt", args)`,
- * which formats only on failure and captures the caller's location (`cond` must be a `bool`; a
- * stream or `std::expected` needs `static_cast<bool>` first); the helpers below keep an
- * `if` and call `Assertions::fail`, because their message reads `result.error()`, which require()
- * would evaluate on the success path too. Step state is a `speclab::Test<State>`: each state
- * struct sits at namespace scope just above its scenario, because MSVC 19.44 cannot instantiate
- * `Test<State>` for a function-local type (ambroise-leclerc/SpecLab#28).
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — tests/draw
+// Role: BDD scenarios for mdux.draw, converted from the Wave 3 MduXTest suite (issue #141).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone)
+// LLM: Reference SpecLab pattern for #365 (Assertions::require, speclab::Test<State> at namespace scope for MSVC
+//      19.44). Budget-edge scenarios require a refused primitive to leave the list exactly unchanged.
+//
+// Three groups, and the boundaries are where the value is. The layout assertions are compile-time
+// and live in the module itself; what is tested here is the behaviour at the edge of a budget -
+// a frame that exactly fills it must succeed, and the very next primitive must fail with nothing
+// half-recorded - and the determinism a byte-compared frame depends on.
+//
+// Conversion rule from the issue: a REQUIRE stays a hard failure and a CHECK becomes a collected
+// expectation (`mdux::spec::Checks`). Sizes that guard indexing stay hard, so a wrong size fails
+// the scenario rather than letting the checks read out of bounds.
+//
+// This suite is the pattern for #365. A hard failure is `Assertions::require(cond, "fmt", args)`,
+// which formats only on failure and captures the caller's location (`cond` must be a `bool`; a
+// stream or `std::expected` needs `static_cast<bool>` first); the helpers below keep an
+// `if` and call `Assertions::fail`, because their message reads `result.error()`, which require()
+// would evaluate on the success path too. Step state is a `speclab::Test<State>`: each state
+// struct sits at namespace scope just above its scenario, because MSVC 19.44 cannot instantiate
+// `Test<State>` for a function-local type (ambroise-leclerc/SpecLab#28).
+
 // offsetof is a macro, so it comes from a header rather than `import std;` - and the header has
 // to precede the import, exactly as the Vulkan SC tests include <vulkan/vulkan.h> first. Included
 // afterwards, <cstddef> redefines std::byte against the module and the translation unit does not

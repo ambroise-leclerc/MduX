@@ -1,24 +1,30 @@
-/**
- * @file PixelTestMain.cpp
- * @brief End-to-end rendered-truth execution through the production driver.
- *
- * Two fixtures, one device. `textless` passes and proves the locale-free render scope ADR-014
- * decision 3 requires, and the frame image #261 attaches on a *passing* run; `overdrawn` fails and
- * proves the diff image #255 attaches on a failure. The two images are asserted on opposite outcomes
- * deliberately: each is the run the other one cannot describe.
- *
- * `overdrawn` is a screen whose `Panel` is listed after the `SignalTrace` it covers half of, so the
- * trace's field is painted and then partly painted over. Its golden opts into both checks: `Bounds`
- * still holds, because the covering panel is not the ground either and the painted box is still the
- * whole rectangle, while `ColorHash` reports `ForeignColour` at the first covered pixel. That pairing
- * is deliberate - one held and one failed obligation in one scope - because a fixture where
- * everything failed could not show that the image marks the failure rather than the frame.
- *
- * The failing one is here rather than in `verify_ui_spec` because nothing about it is checkable
- * without a frame: the image is composed from a readback, and a test that handed `composeDiff()` an
- * array it painted itself - which `DiffTests.cpp` does, and should - could not notice that the
- * driver never called it, wrote it to the wrong place, or drew the previous scope's frame.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-02
+//
+// MduX — tests/verify_ui
+// Role: End-to-end rendered-truth execution through the production driver.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Drives fixtures textless (passes, frame image) and overdrawn (fails, diff image) under tests/verify_ui/fixtures.
+//      Keep exit 77 reserved for no Vulkan device; reuse would hide real failures.
+//
+// Two fixtures, one device. `textless` passes and proves the locale-free render scope ADR-014
+// decision 3 requires, and the frame image #261 attaches on a *passing* run; `overdrawn` fails and
+// proves the diff image #255 attaches on a failure. The two images are asserted on opposite outcomes
+// deliberately: each is the run the other one cannot describe.
+//
+// `overdrawn` is a screen whose `Panel` is listed after the `SignalTrace` it covers half of, so the
+// trace's field is painted and then partly painted over. Its golden opts into both checks: `Bounds`
+// still holds, because the covering panel is not the ground either and the painted box is still the
+// whole rectangle, while `ColorHash` reports `ForeignColour` at the first covered pixel. That pairing
+// is deliberate - one held and one failed obligation in one scope - because a fixture where
+// everything failed could not show that the image marks the failure rather than the frame.
+//
+// The failing one is here rather than in `verify_ui_spec` because nothing about it is checkable
+// without a frame: the image is composed from a readback, and a test that handed `composeDiff()` an
+// array it painted itself - which `DiffTests.cpp` does, and should - could not notice that the
+// driver never called it, wrote it to the wrong place, or drew the previous scope's frame.
+
 import std;
 import mdux.tools.verify.driver;
 import mdux.verify;

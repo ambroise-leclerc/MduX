@@ -1,11 +1,17 @@
-/**
- * @file ArtifactTests.cpp
- * @brief What `verification.json` records, and the three things it must never record.
- *
- * Direct-library tests over a synthesized `RunResult`, so what a check asserts is the writer's
- * behaviour and not a rendered frame's. The end-to-end path - compile, render, serialize, compare -
- * is `evidence.screen.<id>`, which runs the real producer on every ADR-007 leg.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-02
+//
+// MduX — tests/verify_ui
+// Role: What `verification.json` records, and the three things it must never record.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Read tools/verify/Artifact.cppm. Tests use a synthesized RunResult; keep asserting the three things
+//      verification.json must never record, since evidence.screen.<id> only covers the happy path.
+//
+// Direct-library tests over a synthesized `RunResult`, so what a check asserts is the writer's
+// behaviour and not a rendered frame's. The end-to-end path - compile, render, serialize, compare -
+// is `evidence.screen.<id>`, which runs the real producer on every ADR-007 leg.
+
 import std;
 import speclab;
 import mdux.evidence.json;

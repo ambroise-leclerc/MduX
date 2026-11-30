@@ -1,7 +1,13 @@
-/**
- * @file QoiTests.cpp
- * @brief Dependency-free QOI decoder scenarios.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-05
+//
+// MduX — tests/image
+// Role: Dependency-free QOI decoder scenarios.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Scenarios for the dependency-free mdux.tools.qoi decoder. Malformed or truncated QOI streams must be refused
+//      with an error, never decoded partially, because the baker would then commit wrong pixels.
+
 import std;
 import speclab;
 import mdux.tools.qoi;

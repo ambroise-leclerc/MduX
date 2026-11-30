@@ -1,7 +1,13 @@
-/**
- * @file EmitTests.cpp
- * @brief Host-tool scenarios for the constexpr model emitter (issue #153).
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-31
+//
+// MduX — tests/ml
+// Role: Host-tool scenarios for the constexpr model emitter (issue #153).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Read tools/ml/Emit.cppm and cmake/MduXModelEmit.cmake first. Fixtures come from the committed demonstrator under
+//      generated/model/; asserting on a hand-built package would stop proving the emitter matches real output.
+
 import std;
 import speclab;
 import mdux.tools.cli;

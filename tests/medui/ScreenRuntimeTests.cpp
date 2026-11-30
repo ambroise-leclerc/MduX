@@ -1,17 +1,21 @@
-/**
- * @file ScreenRuntimeTests.cpp
- * @brief BDD scenarios for the governed screen runtime (issue #199).
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- *
- * Two of these are #199's acceptance rather than ordinary coverage: the work a frame does must be a
- * pure function of the package, and it must scale with the node count. Both are read off
- * `FrameStats::steps`, which exists for them. A future component that looped until a condition, or
- * whose work grew with its data, breaks one or the other - which is the point, since the bound
- * otherwise holds only by argument.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-22
+//
+// MduX — tests/medui
+// Role: BDD scenarios for the governed screen runtime (issue #199).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// LLM: Screen runtime (#199): per-frame work, read off FrameStats::steps, must be a pure function of the package and
+//      scale with node count. A component looping on data breaks this bound only here.
+//
+// Two of these are #199's acceptance rather than ordinary coverage: the work a frame does must be a
+// pure function of the package, and it must scale with the node count. Both are read off
+// `FrameStats::steps`, which exists for them. A future component that looped until a condition, or
+// whose work grew with its data, breaks one or the other - which is the point, since the bound
+// otherwise holds only by argument.
 
 import std;
 import speclab;

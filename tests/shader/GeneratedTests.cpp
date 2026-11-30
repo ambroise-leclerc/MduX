@@ -1,25 +1,28 @@
-/**
- * @file GeneratedTests.cpp
- * @brief BDD scenarios for the generated module and header forms, converted from the Wave 3
- *        MduXTest suite (issue #141).
- *
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * The generated module and header must describe identical bytes and an identical contract,
- * and both must agree with the committed artifact they were rendered from.
- *
- * Three things are being checked, and they are not the same thing:
- *
- *  1. The two generated forms agree with each other. If they ever diverge, whichever of #122 or
- *     #124 used the other one would be linking different shaders than the reviewer read.
- *  2. The generated data agrees with `generated/shader/mdux-ui/package.json`. The emitter is a
- *     mechanical rendering, so a disagreement means the rendering is wrong.
- *  3. The bytes really are the reviewed bytes - checked against the digest the committed package
- *     records, which is the number a reviewer actually looked at.
- *
- * Conversion rule from the issue: a REQUIRE stays a hard failure (thrown AssertionFailure) and a
- * CHECK becomes a collected expectation (`mdux::spec::Checks`).
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — tests/shader
+// Role: BDD scenarios for the generated module and header forms, converted from the Wave 3 MduXTest suite (issue #141).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Compares both generated forms with each other, with generated/shader/mdux-ui/package.json, and with its recorded
+//      digest. Keep all three checks: they fail for different emitter or bake faults.
+//
+// The generated module and header must describe identical bytes and an identical contract,
+// and both must agree with the committed artifact they were rendered from.
+//
+// Three things are being checked, and they are not the same thing:
+//
+//  1. The two generated forms agree with each other. If they ever diverge, whichever of #122 or
+//     #124 used the other one would be linking different shaders than the reviewer read.
+//  2. The generated data agrees with `generated/shader/mdux-ui/package.json`. The emitter is a
+//     mechanical rendering, so a disagreement means the rendering is wrong.
+//  3. The bytes really are the reviewed bytes - checked against the digest the committed package
+//     records, which is the number a reviewer actually looked at.
+//
+// Conversion rule from the issue: a REQUIRE stays a hard failure (thrown AssertionFailure) and a
+// CHECK becomes a collected expectation (`mdux::spec::Checks`).
 
 import std;
 import speclab;

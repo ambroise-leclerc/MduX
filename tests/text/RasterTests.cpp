@@ -1,27 +1,31 @@
-/**
- * @file RasterTests.cpp
- * @brief BDD scenarios for the host-tools glyph rasteriser (issue #159).
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-010 No on-device text shaping
- *
- * Part of text_tools_spec rather than text_spec since #116, because `mdux.text.raster` moved to
- * the host-tools zone. The scenarios themselves are unchanged: the rasteriser is still
- * integer-only, and the frozen-digest scenario at the bottom still holds it to the byte.
- *
- * The outlines here are built in code rather than loaded from a font, for the reason
- * `TruetypeTests.cpp` gives: a fixture whose intended defect a reviewer has to take on trust is
- * a worse fixture. They are also chosen so their *expected coverage is derivable by hand* rather
- * than recorded from a run - a square aligned to pixel boundaries must be solid 255, a square
- * covering exactly half of each edge pixel must be 127, and a counter-rotating inner contour
- * must leave a hole. A test that only asserts "the same as last time" cannot distinguish correct
- * output from consistently wrong output, and the frozen-digest scenario at the bottom is exactly
- * that kind of test - which is why it sits alongside these rather than replacing them.
- *
- * Coordinates below use unitsPerEm 2048 and pixel sizes that divide it, so font units map to
- * pixels exactly and the arithmetic in an assertion is visible rather than approximate.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-08
+//
+// MduX — tests/text
+// Role: BDD scenarios for the host-tools glyph rasteriser (issue #159).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-010 No on-device text shaping
+// LLM: Read tools/text/Raster.cppm. Outlines are built in code with hand-derivable coverage (255, 127); the
+//      frozen-digest scenario holds the integer-only rasteriser to the byte, never refresh it casually.
+//
+// Part of text_tools_spec rather than text_spec since #116, because `mdux.text.raster` moved to
+// the host-tools zone. The scenarios themselves are unchanged: the rasteriser is still
+// integer-only, and the frozen-digest scenario at the bottom still holds it to the byte.
+//
+// The outlines here are built in code rather than loaded from a font, for the reason
+// `TruetypeTests.cpp` gives: a fixture whose intended defect a reviewer has to take on trust is
+// a worse fixture. They are also chosen so their *expected coverage is derivable by hand* rather
+// than recorded from a run - a square aligned to pixel boundaries must be solid 255, a square
+// covering exactly half of each edge pixel must be 127, and a counter-rotating inner contour
+// must leave a hole. A test that only asserts "the same as last time" cannot distinguish correct
+// output from consistently wrong output, and the frozen-digest scenario at the bottom is exactly
+// that kind of test - which is why it sits alongside these rather than replacing them.
+//
+// Coordinates below use unitsPerEm 2048 and pixel sizes that divide it, so font units map to
+// pixels exactly and the arithmetic in an assertion is visible rather than approximate.
 
 import std;
 import speclab;

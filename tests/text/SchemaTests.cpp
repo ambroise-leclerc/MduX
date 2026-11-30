@@ -1,15 +1,19 @@
-/**
- * @file SchemaTests.cpp
- * @brief BDD scenarios for mdux.text.schema (issue #157).
- *
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-010 No on-device text shaping
- *
- * The rejections are the point. A schema whose `validate()` only ever succeeds is a comment
- * claiming there are invariants, so every `SchemaError` blow has a case that produces exactly it -
- * and the round-trip scenario asserts that a package survives `write()` and `parse()` unchanged,
- * which is the property the whole evidence pipeline rests on.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-06
+//
+// MduX — tests/text
+// Role: BDD scenarios for mdux.text.schema (issue #157).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-010 No on-device text shaping
+// LLM: Read include/mdux/text/Schema.cppm. One case per SchemaError plus the write()/parse() round-trip; this suite
+//      links MduX::Core only via TextSpecMain.cpp, so no host-tools import.
+//
+// The rejections are the point. A schema whose `validate()` only ever succeeds is a comment
+// claiming there are invariants, so every `SchemaError` blow has a case that produces exactly it -
+// and the round-trip scenario asserts that a package survives `write()` and `parse()` unchanged,
+// which is the property the whole evidence pipeline rests on.
 
 import std;
 import speclab;

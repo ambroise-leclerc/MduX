@@ -1,26 +1,32 @@
-/**
- * @file CountingAllocations.hpp
- * @brief Replaces the global `operator new` family with counting versions, for the no-heap suites.
- *
- * Included by exactly one translation unit per binary, because replacing a global operator is a
- * whole-program property: two definitions do not link, and a suite that shared a binary with an
- * allocating one would measure the wrong program.
- *
- * Extracted from `tests/ml/NoHeapTests.cpp` when the screen runtime needed the same measurement
- * (issue #199). It is subtle enough - over-aligned allocation by hand, a scoped GCC diagnostic for a
- * mismatched-new-delete the compiler cannot see through - that a second copy would have been a
- * second thing to keep right.
- *
- * What it catches and what it misses is the argument for the other two layers, and belongs with the
- * suites that use it: this sees any allocation through the global `operator new` family, including
- * one hidden inside a `std` call nobody expected to allocate. It does not see a direct
- * `std::malloc`, a pool allocator, or anything else that bypasses those operators - the symbol scan
- * covers those.
- *
- * A suite using this must include at least one scenario that allocates deliberately and asserts the
- * counter moves. Without it the file would be a test that cannot fail: if the interposition ever
- * stopped taking effect, every scenario would pass on a counter that never moved.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-22
+//
+// MduX — tests/framework
+// Role: Replaces the global `operator new` family with counting versions, for the no-heap suites.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Replaces global operator new for the no-heap suites; include from exactly one TU per binary. Every new/delete
+//      overload, including aligned nothrow, must be counted, or an allocation slips past unseen.
+//
+// Included by exactly one translation unit per binary, because replacing a global operator is a
+// whole-program property: two definitions do not link, and a suite that shared a binary with an
+// allocating one would measure the wrong program.
+//
+// Extracted from `tests/ml/NoHeapTests.cpp` when the screen runtime needed the same measurement
+// (issue #199). It is subtle enough - over-aligned allocation by hand, a scoped GCC diagnostic for a
+// mismatched-new-delete the compiler cannot see through - that a second copy would have been a
+// second thing to keep right.
+//
+// What it catches and what it misses is the argument for the other two layers, and belongs with the
+// suites that use it: this sees any allocation through the global `operator new` family, including
+// one hidden inside a `std` call nobody expected to allocate. It does not see a direct
+// `std::malloc`, a pool allocator, or anything else that bypasses those operators - the symbol scan
+// covers those.
+//
+// A suite using this must include at least one scenario that allocates deliberately and asserts the
+// counter moves. Without it the file would be a test that cannot fail: if the interposition ever
+// stopped taking effect, every scenario would pass on a counter that never moved.
+
 #pragma once
 
 namespace {

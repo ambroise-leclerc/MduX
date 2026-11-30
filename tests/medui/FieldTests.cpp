@@ -1,30 +1,34 @@
-/**
- * @file FieldTests.cpp
- * @brief BDD scenarios for `mdux.medui.field` and the screen runtime's text-input binding (#260).
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-010 No on-device text shaping (decision 4, as amended by #258 and #260)
- *
- * Two halves, tested apart for the reason the module is split apart. The grid half reads glyph
- * rectangles back and checks numbers - which cell a character landed in, what a field's envelope
- * bounds, where a caret stands. The binding half checks the join: what `TextInputBinding::create()`
- * refuses once, and what `render()` draws for a node that has a value against one that does not.
- *
- * The fixture font is built so the fixed pitch is *visible* in the numbers: `i` is narrow, `W` is
- * wide, and both occupy a cell of the same width. A proportional pen would put the second character
- * of `iW` somewhere else, and several scenarios below would fail if one were introduced.
- *
- * Three scenarios carry this issue's acceptance rather than ordinary coverage:
- *
- * - `medui-field-envelope-bounds-every-value` - what `measureField()` certifies at build time really
- *   does bound what the runtime draws, checked by drawing values rather than by arguing it follows.
- *   The compile-time check the budget stage performs rests on exactly that implication.
- * - `medui-field-refuses-an-oversized-value` - a value longer than the field is refused, not
- *   truncated. A truncated identifier is a different identifier and looks like a whole one.
- * - `medui-field-refuses-a-glyph-the-package-lacks` - no fallback, which is what makes the charset a
- *   bound on what can be displayed rather than a hint.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-06
+//
+// MduX — tests/medui
+// Role: BDD scenarios for `mdux.medui.field` and the screen runtime's text-input binding (#260).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-010 No on-device text shaping (decision 4, as amended by #258 and #260)
+// LLM: mdux.medui.field grid and TextInput binding (#260); read the second ADR-010 decision 4 amendment first. The
+//      fixture font makes fixed pitch visible ('i' vs 'W'); an oversized value must be refused, never clipped.
+//
+// Two halves, tested apart for the reason the module is split apart. The grid half reads glyph
+// rectangles back and checks numbers - which cell a character landed in, what a field's envelope
+// bounds, where a caret stands. The binding half checks the join: what `TextInputBinding::create()`
+// refuses once, and what `render()` draws for a node that has a value against one that does not.
+//
+// The fixture font is built so the fixed pitch is *visible* in the numbers: `i` is narrow, `W` is
+// wide, and both occupy a cell of the same width. A proportional pen would put the second character
+// of `iW` somewhere else, and several scenarios below would fail if one were introduced.
+//
+// Three scenarios carry this issue's acceptance rather than ordinary coverage:
+//
+// - `medui-field-envelope-bounds-every-value` - what `measureField()` certifies at build time really
+//   does bound what the runtime draws, checked by drawing values rather than by arguing it follows.
+//   The compile-time check the budget stage performs rests on exactly that implication.
+// - `medui-field-refuses-an-oversized-value` - a value longer than the field is refused, not
+//   truncated. A truncated identifier is a different identifier and looks like a whole one.
+// - `medui-field-refuses-a-glyph-the-package-lacks` - no fallback, which is what makes the charset a
+//   bound on what can be displayed rather than a hint.
 
 import std;
 import speclab;

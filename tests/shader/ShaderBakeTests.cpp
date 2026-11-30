@@ -1,20 +1,26 @@
-/**
- * @file ShaderBakeTests.cpp
- * @brief BDD scenarios for the shader baker's recipe model and bake/verify core, converted from
- * the Wave 3 MduXTest suite (issue #141).
- *
- * These drive `run()`, `write()` and `verify()` as calls rather than spawning mdux-shaderbake,
- * which is why the library and the executable are separate targets: a failing assertion here says
- * which artifact differed and at which byte, not that an exit status was 1.
- *
- * The verify cases are the ones that matter most. ADR-007's whole argument rests on bake and
- * verify being one code path, so the tests that earn that claim are the ones proving verify
- * *fails* - on a changed byte, a changed length, and a missing file.
- *
- * Conversion rule from the issue: a REQUIRE stays a hard failure (thrown AssertionFailure) and a
- * CHECK becomes a collected expectation (`mdux::spec::Checks`). Sizes that guard indexing stay
- * hard, so a wrong size throws rather than letting the checks read out of bounds.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — tests/shader
+// Role: BDD scenarios for the shader baker's recipe model and bake/verify core, converted from the Wave 3 MduXTest
+//       suite (issue #141).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Read tools/shader/ShaderBake.cppm and ADR-007. The verify-fails cases (changed byte, changed length, missing
+//      file) earn the bake-equals-verify claim; size guards stay hard require()s.
+//
+// These drive `run()`, `write()` and `verify()` as calls rather than spawning mdux-shaderbake,
+// which is why the library and the executable are separate targets: a failing assertion here says
+// which artifact differed and at which byte, not that an exit status was 1.
+//
+// The verify cases are the ones that matter most. ADR-007's whole argument rests on bake and
+// verify being one code path, so the tests that earn that claim are the ones proving verify
+// *fails* - on a changed byte, a changed length, and a missing file.
+//
+// Conversion rule from the issue: a REQUIRE stays a hard failure (thrown AssertionFailure) and a
+// CHECK becomes a collected expectation (`mdux::spec::Checks`). Sizes that guard indexing stay
+// hard, so a wrong size throws rather than letting the checks read out of bounds.
+
 import std;
 import mdux.evidence.digest;
 import mdux.evidence.report;

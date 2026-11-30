@@ -1,22 +1,26 @@
-/**
- * @file TraceTests.cpp
- * @brief BDD scenarios for `mdux.medui.trace` and the screen runtime's signal binding (issue #257).
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- *
- * Two halves, and they are tested apart for the reason the module is split apart. The geometry half
- * reads vertices back and checks numbers - where a sample landed, whether the stroke stayed inside
- * its band, what a second identical expansion produced. The binding half checks the join: which
- * refusals `SignalBinding::create()` makes once, and what `render()` composes for a trace that has
- * samples versus one that does not.
- *
- * The scenario this issue is judged on is `trace-refuses-an-oversized-ring`: a trace whose sample
- * count exceeds the cap must be **refused**, not truncated. A truncating implementation passes every
- * other scenario in this file, draws a plausible waveform, and is wrong in the one way a monitor
- * cannot show.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-05
+//
+// MduX — tests/medui
+// Role: BDD scenarios for `mdux.medui.trace` and the screen runtime's signal binding (issue #257).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// LLM: mdux.medui.trace geometry and SignalBinding (#257). trace-refuses-an-oversized-ring is the acceptance: an
+//      oversized ring must be refused, never truncated, since a truncated waveform still looks plausible.
+//
+// Two halves, and they are tested apart for the reason the module is split apart. The geometry half
+// reads vertices back and checks numbers - where a sample landed, whether the stroke stayed inside
+// its band, what a second identical expansion produced. The binding half checks the join: which
+// refusals `SignalBinding::create()` makes once, and what `render()` composes for a trace that has
+// samples versus one that does not.
+//
+// The scenario this issue is judged on is `trace-refuses-an-oversized-ring`: a trace whose sample
+// count exceeds the cap must be **refused**, not truncated. A truncating implementation passes every
+// other scenario in this file, draws a plausible waveform, and is wrong in the one way a monitor
+// cannot show.
 
 import std;
 import speclab;

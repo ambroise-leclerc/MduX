@@ -1,21 +1,26 @@
-/**
- * @file PrimitiveTests.cpp
- * @brief BDD scenarios for the primitives #397 added to mdux.draw: line, rounded rectangle, border,
- *        arc and ring, nested clip and constant opacity.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone)
- * @compliance ADR-029 Draw primitives by tessellation
- *
- * Three questions per primitive, and each has its own scenarios. Is the geometry where the
- * primitive says it is - checked on the vertices, with exact values wherever the design promises
- * exactness (the cardinal points of a curve, the straight edges of a rounded rectangle)? Is the
- * worst-case cost the module declares for it the cost it actually takes, so H2's cost model can sum
- * those constants and trust the sum? And is a primitive whose parameters describe nothing refused,
- * with the list left exactly as it was?
- *
- * Whether those vertices become the right pixels is `tests/render/PrimitivePixelTests.cpp`'s
- * question, and whether recording them allocates is `PrimitiveNoHeapTests.cpp`'s.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-11-30
+//
+// MduX — tests/draw
+// Role: BDD scenarios for the primitives #397 added to mdux.draw: line, rounded rectangle, border, arc and ring, nested
+//       clip and constant opacity.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone)
+// Compliance: ADR-029 Draw primitives by tessellation
+// LLM: Geometry, declared worst-case cost and refusal for #397 primitives; read ADR-029 first. The declared
+//      per-primitive cost constants must equal actual vertex/index use, since the H2 cost model sums them unchecked.
+//
+// Three questions per primitive, and each has its own scenarios. Is the geometry where the
+// primitive says it is - checked on the vertices, with exact values wherever the design promises
+// exactness (the cardinal points of a curve, the straight edges of a rounded rectangle)? Is the
+// worst-case cost the module declares for it the cost it actually takes, so H2's cost model can sum
+// those constants and trust the sum? And is a primitive whose parameters describe nothing refused,
+// with the list left exactly as it was?
+//
+// Whether those vertices become the right pixels is `tests/render/PrimitivePixelTests.cpp`'s
+// question, and whether recording them allocates is `PrimitiveNoHeapTests.cpp`'s.
+
 import std;
 import speclab;
 import mdux.core.result;

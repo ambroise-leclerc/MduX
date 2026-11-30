@@ -1,39 +1,45 @@
-/**
- * @file PixelExpectation.hpp
- * @brief Compares a rendered frame against an expectation, and says exactly where it differs.
- *
- * ## The expectation is code, not a committed image
- *
- * There is no golden PNG in this repository and there is not meant to be. An expected *image* is a
- * binary blob a reviewer cannot check, so the only thing a reviewer could do with a golden-image
- * diff is accept it - which makes "update the golden" the path of least resistance and the
- * comparison decorative. An expected *rectangle at (10, 8), 20x16, opaque red on black* is a
- * sentence a reviewer can disagree with.
- *
- * It follows that nothing here can silently rewrite a golden, because there is no golden to
- * rewrite. Changing what a test expects means editing the expectation in the test, in the diff,
- * under review. That is issue #126's "no golden is silently rewritten" requirement satisfied by
- * construction rather than by discipline.
- *
- * The same reasoning the shader emitter uses for not committing generated C++: review the thing a
- * human can actually check, and derive the rest.
- *
- * ## Include order
- *
- * A header rather than a module because it is test scaffolding, in the same spirit as
- * MduXTest.hpp and SpirvFixtures.hpp: **include it after `import std;` and after
- * `import mdux.core.units;`**. It names `std::vector`, `std::span` and `std::format`, and
- * `mdux::core::ColorRgba8`, `Rect` and `Extent2D`, and declares none of them itself - so included
- * before those imports it fails with a list of undeclared identifiers that does not suggest the
- * cause.
- *
- * ## Actionable output
- *
- * A failure reports the first differing pixels by coordinate with expected and actual values in
- * hex, plus how many differ in total. "The image does not match" sends a reader to a diff tool
- * they do not have; "(12, 8): expected #ff0000ff, actual #000000ff - 320 of 3072 pixels differ"
- * usually identifies the fault on its own.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — tests/render
+// Role: Compares a rendered frame against an expectation, and says exactly where it differs.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Expectations are code (rectangles), never a committed golden image; read the file comment before editing.
+//      compare() must report coordinate and both values, which PixelTests.cpp asserts.
+//
+// ## The expectation is code, not a committed image
+//
+// There is no golden PNG in this repository and there is not meant to be. An expected *image* is a
+// binary blob a reviewer cannot check, so the only thing a reviewer could do with a golden-image
+// diff is accept it - which makes "update the golden" the path of least resistance and the
+// comparison decorative. An expected *rectangle at (10, 8), 20x16, opaque red on black* is a
+// sentence a reviewer can disagree with.
+//
+// It follows that nothing here can silently rewrite a golden, because there is no golden to
+// rewrite. Changing what a test expects means editing the expectation in the test, in the diff,
+// under review. That is issue #126's "no golden is silently rewritten" requirement satisfied by
+// construction rather than by discipline.
+//
+// The same reasoning the shader emitter uses for not committing generated C++: review the thing a
+// human can actually check, and derive the rest.
+//
+// ## Include order
+//
+// A header rather than a module because it is test scaffolding, in the same spirit as
+// MduXTest.hpp and SpirvFixtures.hpp: **include it after `import std;` and after
+// `import mdux.core.units;`**. It names `std::vector`, `std::span` and `std::format`, and
+// `mdux::core::ColorRgba8`, `Rect` and `Extent2D`, and declares none of them itself - so included
+// before those imports it fails with a list of undeclared identifiers that does not suggest the
+// cause.
+//
+// ## Actionable output
+//
+// A failure reports the first differing pixels by coordinate with expected and actual values in
+// hex, plus how many differ in total. "The image does not match" sends a reader to a diff tool
+// they do not have; "(12, 8): expected #ff0000ff, actual #000000ff - 320 of 3072 pixels differ"
+// usually identifies the fault on its own.
+
 #pragma once
 
 namespace mdux::test {

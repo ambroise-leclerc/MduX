@@ -1,16 +1,20 @@
-/**
- * @file MonitorLoopTests.cpp
- * @brief BDD scenarios for the assembled monitor update - `examples/support/MonitorApp.hpp` (#318).
- *
- * @compliance ADR-004 Trust zones in C++ (examples-zone header, tested with MduX::Core only)
- * @compliance ADR-018 Bounded input, application update order and action policy (clause 6)
- *
- * `updateMonitor()` is steps 1-2 of ADR-018 clause 6: it drains one accepted event batch and
- * applies its presses and edits to caller-owned state, then advances the deterministic clock and
- * the demonstration generators. These scenarios drive it with hand-built event batches over the
- * committed `endoscope-monitor` screen - no window, no Vulkan, no display. The `--headless-smoke`
- * mode of `MedicalScreenMonitorExample` is the end-to-end counterpart that also renders a frame.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — tests/adapter
+// Role: BDD scenarios for the assembled monitor update - `examples/support/MonitorApp.hpp` (#318).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (examples-zone header, tested with MduX::Core only)
+// Compliance: ADR-018 Bounded input, application update order and action policy (clause 6)
+// LLM: Read ADR-018 clause 6 and examples/support/MonitorApp.hpp first. Scenarios assume updateMonitor() drains input
+//      before advancing the deterministic clock; reordering those steps changes which press wins silently.
+//
+// `updateMonitor()` is steps 1-2 of ADR-018 clause 6: it drains one accepted event batch and
+// applies its presses and edits to caller-owned state, then advances the deterministic clock and
+// the demonstration generators. These scenarios drive it with hand-built event batches over the
+// committed `endoscope-monitor` screen - no window, no Vulkan, no display. The `--headless-smoke`
+// mode of `MedicalScreenMonitorExample` is the end-to-end counterpart that also renders a frame.
 
 import std;
 import speclab;

@@ -1,12 +1,18 @@
-/**
- * @file ScenarioVerifyTests.cpp
- * @brief Direct-library tests for the dynamic scenario-capture verifier (#321, ADR-021).
- *
- * The positive case is a real GPU replay of the committed `endoscope-monitor-basics` bundle. The
- * rest are pure: obligation enumeration, the fail-closed reconciliation the issue names (deliberately
- * wrong value, dropped outcome, duplicated outcome, omitted capture), the artifact writer's
- * refusals, and the substitution / narrowing rejections.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-10
+//
+// MduX — tests/verify-scenario
+// Role: Direct-library tests for the dynamic scenario-capture verifier (#321, ADR-021).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Read tools/verify-scenario/ScenarioDriver.hpp and ADR-021. Keep each fail-closed reconciliation case (wrong
+//      value, dropped, duplicated, omitted capture) distinct, or a lenient reconciler passes.
+//
+// The positive case is a real GPU replay of the committed `endoscope-monitor-basics` bundle. The
+// rest are pure: obligation enumeration, the fail-closed reconciliation the issue names (deliberately
+// wrong value, dropped outcome, duplicated outcome, omitted capture), the artifact writer's
+// refusals, and the substitution / narrowing rejections.
+
 import std;
 import speclab;
 import mdux.core.result;

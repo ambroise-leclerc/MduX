@@ -1,7 +1,12 @@
-/**
- * @file CoreTests.cpp
- * @brief Tests for the governed-zone mdux.core.units and mdux.core.result modules.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — tests/core
+// Role: Tests for the governed-zone mdux.core.units and mdux.core.result modules.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: MduXTest cases for mdux.core.units and mdux.core.result; read include/mdux/core/ first. Rect edges are half-open
+//      (right/bottom exclusive), and draw, layout and hit-testing all assume it.
 
 import std;
 import mdux.core.units;

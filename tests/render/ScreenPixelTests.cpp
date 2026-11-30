@@ -1,69 +1,74 @@
-/**
- * @file ScreenPixelTests.cpp
- * @brief The first pixel drawn from an authored screen (issue #201).
- *
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- *
- * Every link in the chain this epic set out to build, exercised end to end in one test: an authored
- * `.medui` file becomes a committed, byte-compared artifact (#198), the artifact becomes `constexpr`
- * C++ this translation unit links (#197), the governed runtime turns that into draw commands without
- * allocating (#199), and the Vulkan renderer draws them into an offscreen target that is read back
- * and compared pixel by pixel (#125, #126).
- *
- * ## What is on screen
- *
- * The runtime draws a `Panel`, an authenticated `Image`, a `Label`, the two fields #255 added and the
- * critical control's face #261 added. `EndoscopeMonitor`'s Row
- * declares a background, so the solver synthesised one, and that is what appears first: a 1280x72
- * bar in `Theme.Colors.TopbarBackground`, with the screen's title drawn over it from the committed
- * text package (#242) and its halt control beside them. Below it the `NumericDisplay` and the
- * `SignalTrace` paint the rectangles they
- * reserve, in the tokens their author gave them. Its video surface is visited and, when no test
- * supplies a stream, counted as deferred and left undrawn - unlike every other live component, it
- * has no field to fall back on, because it carries no colour token at all (ADR-022 decision 2). Its
- * status indicator and its text input are drawn only by the scenarios that bind one, which is what
- * keeps the unbound path a tested contract rather than a code path nothing exercises.
- *
- * Several authored-screen scenarios below, deliberately not one. The first renders without bindings and is the older
- * claim unchanged - the panel and the fields land where the compiler put them, every text node
- * deferred. The second binds the committed font and text packages and checks the glyphs. Keeping
- * them apart is what makes the unbound path a tested contract rather than a code path nobody
- * exercises once bindings exist. The bound scenario also compares every rendered image pixel to
- * its committed RGBA sidecar, so a colour-space mismatch cannot be accepted as a new expectation.
- * A later scenario (#324) does the same for the video surface: since it has no golden to lean on,
- * it predicts every cell from `mdux.medui.viewport`'s own exported composition functions and checks
- * the actual rendered bytes against that prediction, across two different grids, so a ring update
- * that silently stopped reaching the pixels - or one that painted past its own rectangle - would be
- * caught here rather than by nothing at all.
- *
- * What this test proves is not that MduX can draw a clinical screen; it is that a bar, a title and
- * two reserved fields on this display came from files an author wrote, through every stage, with
- * nothing hand-carried between them. The content grows as each component learns what to show inside
- * its field; the path does not have to be built again.
- *
- * ## What the golden sidecar has here
- *
- * `goldens.json` has two consumers in this file. The **static** one reads the committed sidecar and
- * cross-checks every entry against the compiled screen: it fails if the `@safety_critical`
- * annotation is removed, or if a golden's bounds stop matching the node it names.
- *
- * The **rendered** one is the consumer ADR-012 describes, and until #255 it could not exist. Both
- * golden nodes this screen then had - a `NumericDisplay` and a `SignalTrace` - were deferred by the
- * runtime, so there were no pixels to check `Bounds` or `ColorHash` against, and the only node that
- * *was* drawn was the Row's synthetic `Panel`, which no golden can ever name: `collectGoldens()`
- * skips synthetic nodes, and a `Row` carries neither `requirement:` nor `position:`. The scenario
- * that stood in for it asserted the one rendered fact that was true - that the region the golden
- * named was empty - and said in its own comment that it was a tripwire which had to fail the day the
- * component drew. It did; this is its replacement.
- *
- * ## Compared against the compiled screen, not against a copy of it
- *
- * The expectation is painted from the package's own node bounds and the governed colour table -
- * `screen.find("topbar-background")->bounds` - rather than from four numbers written here. A test
- * carrying its own copy of the rectangle would pass while the compiler moved it, which is the one
- * regression this test exists to catch.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-23
+//
+// MduX — tests/render
+// Role: The first pixel drawn from an authored screen (issue #201).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// LLM: End-to-end .medui to pixels for endoscope-monitor; read ADR-011, ADR-012 and generated/screen/endoscope-monitor.
+//      Expected rectangles mirror the committed screen, so a re-bake must update them deliberately.
+//
+// Every link in the chain this epic set out to build, exercised end to end in one test: an authored
+// `.medui` file becomes a committed, byte-compared artifact (#198), the artifact becomes `constexpr`
+// C++ this translation unit links (#197), the governed runtime turns that into draw commands without
+// allocating (#199), and the Vulkan renderer draws them into an offscreen target that is read back
+// and compared pixel by pixel (#125, #126).
+//
+// ## What is on screen
+//
+// The runtime draws a `Panel`, an authenticated `Image`, a `Label`, the two fields #255 added and the
+// critical control's face #261 added. `EndoscopeMonitor`'s Row
+// declares a background, so the solver synthesised one, and that is what appears first: a 1280x72
+// bar in `Theme.Colors.TopbarBackground`, with the screen's title drawn over it from the committed
+// text package (#242) and its halt control beside them. Below it the `NumericDisplay` and the
+// `SignalTrace` paint the rectangles they
+// reserve, in the tokens their author gave them. Its video surface is visited and, when no test
+// supplies a stream, counted as deferred and left undrawn - unlike every other live component, it
+// has no field to fall back on, because it carries no colour token at all (ADR-022 decision 2). Its
+// status indicator and its text input are drawn only by the scenarios that bind one, which is what
+// keeps the unbound path a tested contract rather than a code path nothing exercises.
+//
+// Several authored-screen scenarios below, deliberately not one. The first renders without bindings and is the older
+// claim unchanged - the panel and the fields land where the compiler put them, every text node
+// deferred. The second binds the committed font and text packages and checks the glyphs. Keeping
+// them apart is what makes the unbound path a tested contract rather than a code path nobody
+// exercises once bindings exist. The bound scenario also compares every rendered image pixel to
+// its committed RGBA sidecar, so a colour-space mismatch cannot be accepted as a new expectation.
+// A later scenario (#324) does the same for the video surface: since it has no golden to lean on,
+// it predicts every cell from `mdux.medui.viewport`'s own exported composition functions and checks
+// the actual rendered bytes against that prediction, across two different grids, so a ring update
+// that silently stopped reaching the pixels - or one that painted past its own rectangle - would be
+// caught here rather than by nothing at all.
+//
+// What this test proves is not that MduX can draw a clinical screen; it is that a bar, a title and
+// two reserved fields on this display came from files an author wrote, through every stage, with
+// nothing hand-carried between them. The content grows as each component learns what to show inside
+// its field; the path does not have to be built again.
+//
+// ## What the golden sidecar has here
+//
+// `goldens.json` has two consumers in this file. The **static** one reads the committed sidecar and
+// cross-checks every entry against the compiled screen: it fails if the `@safety_critical`
+// annotation is removed, or if a golden's bounds stop matching the node it names.
+//
+// The **rendered** one is the consumer ADR-012 describes, and until #255 it could not exist. Both
+// golden nodes this screen then had - a `NumericDisplay` and a `SignalTrace` - were deferred by the
+// runtime, so there were no pixels to check `Bounds` or `ColorHash` against, and the only node that
+// *was* drawn was the Row's synthetic `Panel`, which no golden can ever name: `collectGoldens()`
+// skips synthetic nodes, and a `Row` carries neither `requirement:` nor `position:`. The scenario
+// that stood in for it asserted the one rendered fact that was true - that the region the golden
+// named was empty - and said in its own comment that it was a tripwire which had to fail the day the
+// component drew. It did; this is its replacement.
+//
+// ## Compared against the compiled screen, not against a copy of it
+//
+// The expectation is painted from the package's own node bounds and the governed colour table -
+// `screen.find("topbar-background")->bounds` - rather than from four numbers written here. A test
+// carrying its own copy of the rectangle would pass while the compiler moved it, which is the one
+// regression this test exists to catch.
+
 #include <cstddef>
 #include <cstdint>
 

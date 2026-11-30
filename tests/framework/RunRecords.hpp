@@ -1,19 +1,24 @@
-/**
- * @file RunRecords.hpp
- * @brief The v1 glyph-run record encoder, shared by the governed and rendered text suites.
- *
- * @compliance ADR-010 No on-device text shaping
- *
- * One encoder, because the six-byte layout is a format contract rather than a detail: the sidecar
- * is committed bytes compared across toolchains, so a test that encoded it differently from the
- * baker would agree with a decoder that was also wrong. `tests/text` and `tests/render` both need
- * to build records and are separate targets - governed-only and Vulkan-linked - so the encoder
- * lives here rather than in either.
- *
- * Written byte by byte in little-endian rather than memcpy'd from a struct, for the same reason
- * `mdux.text.draw` decodes it that way: a struct copy would inherit the host's padding and byte
- * order, and would then pass on both CI legs while meaning two different things.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-09
+//
+// MduX — tests/framework
+// Role: The v1 glyph-run record encoder, shared by the governed and rendered text suites.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-010 No on-device text shaping
+// LLM: Single encoder of the v1 six-byte glyph-run record for tests/text and tests/render; read ADR-010 and
+//      mdux.text.draw decodeRecord(). Keep it byte-by-byte little-endian and runRecordSize restated, not imported.
+//
+// One encoder, because the six-byte layout is a format contract rather than a detail: the sidecar
+// is committed bytes compared across toolchains, so a test that encoded it differently from the
+// baker would agree with a decoder that was also wrong. `tests/text` and `tests/render` both need
+// to build records and are separate targets - governed-only and Vulkan-linked - so the encoder
+// lives here rather than in either.
+//
+// Written byte by byte in little-endian rather than memcpy'd from a struct, for the same reason
+// `mdux.text.draw` decodes it that way: a struct copy would inherit the host's padding and byte
+// order, and would then pass on both CI legs while meaning two different things.
+
 #pragma once
 
 namespace mdux::spec {

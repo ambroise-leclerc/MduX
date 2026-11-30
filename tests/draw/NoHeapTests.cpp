@@ -1,19 +1,23 @@
-/**
- * @file NoHeapTests.cpp
- * @brief Layer 1 of the no-heap property for `mdux.draw` (#397): recording every primitive, on its
- *        accepted and its refused paths, makes no `operator new` call.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no allocation)
- * @compliance ADR-029 Draw primitives by tessellation
- *
- * The tessellated primitives build their vertices and indices in fixed-size arrays on the stack
- * before handing them to the list, so a frame's cost is the caller's storage and nothing else. That
- * is easy to break silently - a `std::vector` scratch in a tessellator would pass every geometry
- * test - so this binary replaces the global `operator new` family and measures it.
- *
- * `tests/framework/CountingAllocations.hpp` says what the interposition catches and what it does
- * not; `draw.noheap.symbolScan` is layer 2, over MduXCore's `/draw/` objects.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-11-30
+//
+// MduX — tests/draw
+// Role: Layer 1 of the no-heap property for `mdux.draw` (#397): recording every primitive, on its accepted and its
+//       refused paths, makes no `operator new` call.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no allocation)
+// Compliance: ADR-029 Draw primitives by tessellation
+// LLM: Layer 1 of mdux.draw no-heap (#397, ADR-029); read tests/framework/CountingAllocations.hpp first. Keep the
+//      deliberate-allocation scenario, or a broken interposition passes every case on a counter that never moves.
+//
+// The tessellated primitives build their vertices and indices in fixed-size arrays on the stack
+// before handing them to the list, so a frame's cost is the caller's storage and nothing else. That
+// is easy to break silently - a `std::vector` scratch in a tessellator would pass every geometry
+// test - so this binary replaces the global `operator new` family and measures it.
+//
+// `tests/framework/CountingAllocations.hpp` says what the interposition catches and what it does
+// not; `draw.noheap.symbolScan` is layer 2, over MduXCore's `/draw/` objects.
 
 import std;
 import speclab;

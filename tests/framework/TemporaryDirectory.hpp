@@ -1,20 +1,26 @@
-/**
- * @file TemporaryDirectory.hpp
- * @brief A scratch directory a scenario owns for its own lifetime, and nobody else's.
- *
- * Extracted when the third copy appeared (#200). Three test files were carrying the same class, and
- * all three carried the same defect with it: a fixed name directly under the system temporary
- * directory, removed at construction *and* at destruction. Two concurrent `medui_tools_spec` runs -
- * `ctest -j`, or two builds on one machine - would share the path, and either could delete files
- * while the other process was using them. The failure that produces is an intermittent subprocess
- * error with nothing to do with the code under test, which is the worst kind to debug and the
- * easiest to blame on the tool being tested.
- *
- * The name now carries a random suffix, so two runs cannot collide however they are launched.
- * `std::random_device` rather than a process id because it needs no platform header - this tree
- * reaches the standard library through `import std`, and mixing that with `<unistd.h>` or
- * `<process.h>` is what the C5050 diagnostics elsewhere in this epic were about.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-22
+//
+// MduX — tests/framework
+// Role: A scratch directory a scenario owns for its own lifetime, and nobody else's.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Per-scenario scratch dir with a random suffix (#200). Never revert to a fixed name under temp_directory_path:
+//      concurrent ctest -j runs would delete each other's files and fail intermittently.
+//
+// Extracted when the third copy appeared (#200). Three test files were carrying the same class, and
+// all three carried the same defect with it: a fixed name directly under the system temporary
+// directory, removed at construction *and* at destruction. Two concurrent `medui_tools_spec` runs -
+// `ctest -j`, or two builds on one machine - would share the path, and either could delete files
+// while the other process was using them. The failure that produces is an intermittent subprocess
+// error with nothing to do with the code under test, which is the worst kind to debug and the
+// easiest to blame on the tool being tested.
+//
+// The name now carries a random suffix, so two runs cannot collide however they are launched.
+// `std::random_device` rather than a process id because it needs no platform header - this tree
+// reaches the standard library through `import std`, and mixing that with `<unistd.h>` or
+// `<process.h>` is what the C5050 diagnostics elsewhere in this epic were about.
+
 #pragma once
 
 namespace mdux::test {

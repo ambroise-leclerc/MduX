@@ -1,14 +1,18 @@
-/**
- * @file DigestTests.cpp
- * @brief Tests for the governed-zone mdux.evidence.digest module.
- *
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * Every expected digest below is a published FIPS 180-4 value or was produced by an
- * independent implementation, never by this one - a test that compares an implementation
- * against itself proves only that it is deterministic, which is the weaker half of what
- * this module has to be.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — tests/evidence
+// Role: Tests for the governed-zone mdux.evidence.digest module.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: SHA-256 vectors come from FIPS 180-4 or an independent implementation, never from mdux.evidence.digest itself.
+//      Regenerating expectations from this code would turn the test into a mere determinism check.
+//
+// Every expected digest below is a published FIPS 180-4 value or was produced by an
+// independent implementation, never by this one - a test that compares an implementation
+// against itself proves only that it is deterministic, which is the weaker half of what
+// this module has to be.
 
 import std;
 import mdux.evidence.digest;

@@ -1,18 +1,22 @@
-/**
- * @file TextBakeTests.cpp
- * @brief BDD scenarios for the text baker's recipe parser and bake/write/verify core (#157).
- *
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-010 No on-device text shaping
- *
- * `text_spec` covers the governed schema; this file covers the host-tools baker that uses it,
- * so the ~300 lines of `mdux-textbake` core do not ship untested. The cases mirror the corpus
- * shape `SafetensorsTests.cpp` uses for the ML baker: each diagnostic path is pinned to its
- * stable code rather than checked merely for "it was rejected". `run()` here also exercises the
- * S1 contract - the produced `packageJson` parses via `TextPackage::parse()` and round-trips -
- * so a wave that breaks it fails this PR rather than silently changing the first committed
- * text package (#160).
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-06
+//
+// MduX — tests/text
+// Role: BDD scenarios for the text baker's recipe parser and bake/write/verify core (#157).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-010 No on-device text shaping
+// LLM: Read tools/text/TextBake.cppm and recipes/font. Each diagnostic path is pinned to its stable code, and run()
+//      output must parse via TextPackage::parse() and round-trip, guarding committed text packages.
+//
+// `text_spec` covers the governed schema; this file covers the host-tools baker that uses it,
+// so the ~300 lines of `mdux-textbake` core do not ship untested. The cases mirror the corpus
+// shape `SafetensorsTests.cpp` uses for the ML baker: each diagnostic path is pinned to its
+// stable code rather than checked merely for "it was rejected". `run()` here also exercises the
+// S1 contract - the produced `packageJson` parses via `TextPackage::parse()` and round-trips -
+// so a wave that breaks it fails this PR rather than silently changing the first committed
+// text package (#160).
 
 import std;
 import speclab;

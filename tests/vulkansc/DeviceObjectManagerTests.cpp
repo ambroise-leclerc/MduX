@@ -1,13 +1,17 @@
-/**
- * @file DeviceObjectManagerTests.cpp
- * @brief Test suite for Vulkan SC device-lifetime object manager
- *
- * @compliance IEC 62304 Software Unit Testing
- * @compliance Vulkan SC 1.0 Conformance Testing
- *
- * @note Object creation tests require real Vulkan device and are skipped
- *       These tests focus on configuration validation without Vulkan API calls
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2025-10-04
+//
+// MduX — tests/vulkansc
+// Role: Test suite for Vulkan SC device-lifetime object manager
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: IEC 62304 Software Unit Testing
+// Compliance: Vulkan SC 1.0 Conformance Testing
+// LLM: Read include/mdux/vulkansc/DeviceObjectManager.cppm. These only cover reservation-config validation with no
+//      device; do not add real object creation here without a headless device and skip path.
+//
+// @note Object creation tests require real Vulkan device and are skipped
+//       These tests focus on configuration validation without Vulkan API calls
 
 #include <stdint.h>
 #include <vulkan/vulkan.h>

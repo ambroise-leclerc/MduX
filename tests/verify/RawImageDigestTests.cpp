@@ -1,32 +1,36 @@
-/**
- * @file RawImageDigestTests.cpp
- * @brief BDD scenarios for `rawImageDigest()` and the `RawImageExpectation` that feeds it.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
- * @compliance ADR-014 What rendered-truth verification checks, and what it cannot
- * @compliance ADR-015 Versioned sibling observations (decision 2)
- * @compliance ADR-016 Locally versioned observation profiles for rendered checks
- *
- * `rawImageDigest()` is the observation TrustSC's `ColorHash` actually performs - a SHA-256 over a
- * rectangle's tightly packed row-major RGBA8 - named separately here so the two implementations'
- * `ColorHash` results are never compared as though they measured the same thing (ADR-015 D2).
- *
- * Three things these scenarios establish.
- *
- * **Every production call reports `NoBaseline`, and that is not a pass.** ADR-016 keeps a committed
- * baseline out of the byte-compared bundle, so `create()` (no baseline) resolves to `NoBaseline`,
- * which `held()` is false for - the way TrustSC's own `NoBaseline` behaves.
- *
- * **With a baseline the digest is exact.** A hand-computed SHA-256 over the ROI holds; a single
- * flipped channel is `DigestMismatch` - the smallest wrong answer, the one a tolerance would wave
- * through, which is the same discipline `tests/render/PixelTests.cpp` applies to a whole frame.
- *
- * **The digest is over tightly packed row-major RGBA8, scoped to the ROI.** It does not depend on
- * the framebuffer's row stride, and a pixel changed outside the ROI does not change the result.
- *
- * The frames are painted by hand with `SyntheticFrame.hpp`'s `Canvas`; no GPU is involved, which is
- * ADR-014 decision 1's first consequence made mechanical.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-07
+//
+// MduX — tests/verify
+// Role: BDD scenarios for `rawImageDigest()` and the `RawImageExpectation` that feeds it.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
+// Compliance: ADR-014 What rendered-truth verification checks, and what it cannot
+// Compliance: ADR-015 Versioned sibling observations (decision 2)
+// Compliance: ADR-016 Locally versioned observation profiles for rendered checks
+// LLM: Read ADR-015 D2 and ADR-016. rawImageDigest() is not ColorHash, and NoBaseline must report held() false;
+//      treating NoBaseline as a pass would turn every production check green.
+//
+// `rawImageDigest()` is the observation TrustSC's `ColorHash` actually performs - a SHA-256 over a
+// rectangle's tightly packed row-major RGBA8 - named separately here so the two implementations'
+// `ColorHash` results are never compared as though they measured the same thing (ADR-015 D2).
+//
+// Three things these scenarios establish.
+//
+// **Every production call reports `NoBaseline`, and that is not a pass.** ADR-016 keeps a committed
+// baseline out of the byte-compared bundle, so `create()` (no baseline) resolves to `NoBaseline`,
+// which `held()` is false for - the way TrustSC's own `NoBaseline` behaves.
+//
+// **With a baseline the digest is exact.** A hand-computed SHA-256 over the ROI holds; a single
+// flipped channel is `DigestMismatch` - the smallest wrong answer, the one a tolerance would wave
+// through, which is the same discipline `tests/render/PixelTests.cpp` applies to a whole frame.
+//
+// **The digest is over tightly packed row-major RGBA8, scoped to the ROI.** It does not depend on
+// the framebuffer's row stride, and a pixel changed outside the ROI does not change the result.
+//
+// The frames are painted by hand with `SyntheticFrame.hpp`'s `Canvas`; no GPU is involved, which is
+// ADR-014 decision 1's first consequence made mechanical.
 
 import std;
 import speclab;

@@ -1,7 +1,13 @@
-/**
- * @file DriverTests.cpp
- * @brief Direct-library tests for complete obligation planning and CLI policy.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-02
+//
+// MduX — tests/verify_ui
+// Role: Direct-library tests for complete obligation planning and CLI policy.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Read tools/verify/Driver.cppm and docs/tools/manifest.json for the mdux-verify-ui CLI. Obligation planning must
+//      stay complete: an obligation dropped from the plan silently becomes an unchecked pass.
+
 import std;
 import speclab;
 import mdux.draw;

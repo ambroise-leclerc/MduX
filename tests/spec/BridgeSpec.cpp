@@ -1,17 +1,23 @@
-/**
- * @file BridgeSpec.cpp
- * @brief Proves the SpecLab integration itself, before any suite is written against it.
- *
- * This file exists because the bridge has more moving parts than the tests it will carry: a
- * dependency resolved by CPM, a named module imported into a test target, namespace-scope
- * registration running before `main`, and a discovery contract implemented by hand. A failure in
- * any of those would otherwise surface as a converted suite that mysteriously does not run - and
- * "no tests were discovered" is a green CTest run unless something asserts otherwise.
- *
- * So the first scenario is deliberately trivial, and the second one deliberately fails when the
- * bridge reports a failing scenario as passing. Together they check the two directions that
- * matter: a passing scenario is reported as passing, and SpecLab's assertions actually throw.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — tests/spec
+// Role: Proves the SpecLab integration itself, before any suite is written against it.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Self-test of tests/framework/SpecLabBridge.hpp; read it first. Keep the deliberately failing scenario, otherwise
+//      a bridge reporting failures as passes goes unnoticed. make_shared state is intentional.
+//
+// This file exists because the bridge has more moving parts than the tests it will carry: a
+// dependency resolved by CPM, a named module imported into a test target, namespace-scope
+// registration running before `main`, and a discovery contract implemented by hand. A failure in
+// any of those would otherwise surface as a converted suite that mysteriously does not run - and
+// "no tests were discovered" is a green CTest run unless something asserts otherwise.
+//
+// So the first scenario is deliberately trivial, and the second one deliberately fails when the
+// bridge reports a failing scenario as passing. Together they check the two directions that
+// matter: a passing scenario is reported as passing, and SpecLab's assertions actually throw.
+
 import std;
 import speclab;
 import mdux.core.units;

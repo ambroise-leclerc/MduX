@@ -1,28 +1,32 @@
-/**
- * @file InputContractTests.cpp
- * @brief BDD scenarios for `mdux.medui.input`: the bounded input vocabulary and its pure pieces (#315).
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-010 No on-device text shaping
- * @compliance ADR-018 Bounded input, application update order and action policy
- *
- * [ADR-018](../../docs/adr/ADR-018-bounded-input-and-update-order.md) defines the contract; the
- * clause numbers below are its. This suite covers the pieces #315 implements — the wire spellings
- * (clause 1), `normalizeSurfacePoint()` (clause 3), `PressLatch` (clause 4) and
- * `editWouldBeAccepted()` (clause 5). The `EventQueue` body and `applyEdit()` are #316's and are
- * tested there.
- *
- * The scenarios this issue is judged on:
- *
- * - `medui-input-normalize-floors-toward-negative-infinity` — the coordinate rule is floor, not a
- *   truncating cast. A truncating implementation passes every non-negative case and activates the
- *   wrong control the moment an out-of-flow `position:` puts one at a negative authored coordinate.
- * - `medui-input-press-latch-release-activates-only-the-armed-target` — a release on a different
- *   control does not activate the armed one, and cancellation disarms.
- * - `medui-input-edit-refuses-without-mutating` — a rejected edit returns its reason and the
- *   caller's value is untouched, because the predicate mutates nothing.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-08
+//
+// MduX — tests/medui
+// Role: BDD scenarios for `mdux.medui.input`: the bounded input vocabulary and its pure pieces (#315).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-010 No on-device text shaping
+// Compliance: ADR-018 Bounded input, application update order and action policy
+// LLM: Pure pieces of mdux.medui.input (#315); read ADR-018 clauses 1, 3-5. normalizeSurfacePoint() must floor toward
+//      negative infinity, not truncate, or a negative authored coordinate activates the wrong control.
+//
+// [ADR-018](../../docs/adr/ADR-018-bounded-input-and-update-order.md) defines the contract; the
+// clause numbers below are its. This suite covers the pieces #315 implements — the wire spellings
+// (clause 1), `normalizeSurfacePoint()` (clause 3), `PressLatch` (clause 4) and
+// `editWouldBeAccepted()` (clause 5). The `EventQueue` body and `applyEdit()` are #316's and are
+// tested there.
+//
+// The scenarios this issue is judged on:
+//
+// - `medui-input-normalize-floors-toward-negative-infinity` — the coordinate rule is floor, not a
+//   truncating cast. A truncating implementation passes every non-negative case and activates the
+//   wrong control the moment an out-of-flow `position:` puts one at a negative authored coordinate.
+// - `medui-input-press-latch-release-activates-only-the-armed-target` — a release on a different
+//   control does not activate the armed one, and cancellation disarms.
+// - `medui-input-edit-refuses-without-mutating` — a rejected edit returns its reason and the
+//   caller's value is untouched, because the predicate mutates nothing.
 
 import std;
 import speclab;

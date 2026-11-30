@@ -1,20 +1,25 @@
-/**
- * @file SyntheticFrame.hpp
- * @brief A framebuffer a scenario paints by hand, so a check can be exercised with no GPU.
- *
- * @compliance ADR-004 Trust zones in C++ (test-only; the library allocates, this may)
- * @compliance ADR-014 What rendered-truth verification checks, and what it cannot
- *
- * ADR-014 decision 1 says a framebuffer is an array, so a unit test paints a rectangle into one and
- * asserts that `GoldenBounds` passes, then moves it by a pixel and asserts that it fails. This is
- * that array. It is deliberately the only fixture machinery in this suite: everything else a
- * scenario needs is a compiled screen, a golden entry or a run of records, all of which are plain
- * data a scenario writes out where a reader can see it.
- *
- * A `std::vector` rather than the caller-owned storage the governed zone insists on. The rule
- * ADR-004 states is about the library, and inverting it here would only mean sizing an array from
- * numbers a scenario would then have to repeat.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-01
+//
+// MduX — tests/verify
+// Role: A framebuffer a scenario paints by hand, so a check can be exercised with no GPU.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (test-only; the library allocates, this may)
+// Compliance: ADR-014 What rendered-truth verification checks, and what it cannot
+// LLM: A hand-painted RGBA framebuffer so checks run without a GPU (ADR-014 decision 1). It uses std::vector on
+//      purpose; keep its row stride and extent consistent with what the framebuffer view expects.
+//
+// ADR-014 decision 1 says a framebuffer is an array, so a unit test paints a rectangle into one and
+// asserts that `GoldenBounds` passes, then moves it by a pixel and asserts that it fails. This is
+// that array. It is deliberately the only fixture machinery in this suite: everything else a
+// scenario needs is a compiled screen, a golden entry or a run of records, all of which are plain
+// data a scenario writes out where a reader can see it.
+//
+// A `std::vector` rather than the caller-owned storage the governed zone insists on. The rule
+// ADR-004 states is about the library, and inverting it here would only mean sizing an array from
+// numbers a scenario would then have to repeat.
+
 #ifndef MDUX_TESTS_VERIFY_SYNTHETICFRAME_HPP
 #define MDUX_TESTS_VERIFY_SYNTHETICFRAME_HPP
 

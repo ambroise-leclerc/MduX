@@ -1,18 +1,22 @@
-/**
- * @file RuntimeTests.cpp
- * @brief BDD scenarios for mdux.ml.runtime (issue #62).
- *
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * The refusals are what matters here. `create()` succeeding is the easy half; the scenarios that
- * earn the "fails closed" claim are the ones that corrupt exactly one thing - a weight byte, a
- * golden bit, the scratch size - and assert the classifier is never constructed.
- *
- * The fixture generates its golden vectors by running the model through the runtime itself, which
- * is not a shortcut: it is the arrangement ADR-008 decision 1 describes, where the authoring path
- * and the device path are the same object code. The baker (issue #61) does the same thing for real
- * packages.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — tests/ml
+// Role: BDD scenarios for mdux.ml.runtime (issue #62).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read include/mdux/ml/Runtime.cppm and ADR-008 decision 1. Each refusal corrupts exactly one input (weight byte,
+//      golden bit, scratch size); corrupting two hides which check actually fails closed.
+//
+// The refusals are what matters here. `create()` succeeding is the easy half; the scenarios that
+// earn the "fails closed" claim are the ones that corrupt exactly one thing - a weight byte, a
+// golden bit, the scratch size - and assert the classifier is never constructed.
+//
+// The fixture generates its golden vectors by running the model through the runtime itself, which
+// is not a shortcut: it is the arrangement ADR-008 decision 1 describes, where the authoring path
+// and the device path are the same object code. The baker (issue #61) does the same thing for real
+// packages.
 
 import std;
 import speclab;

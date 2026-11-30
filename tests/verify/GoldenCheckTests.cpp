@@ -1,26 +1,30 @@
-/**
- * @file GoldenCheckTests.cpp
- * @brief BDD scenarios for `GoldenBounds`, `ColorHash`, and the golden expectation that feeds them.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- * @compliance ADR-014 What rendered-truth verification checks, and what it cannot
- *
- * Two halves, and the split is #252's acceptance rather than a filing convention.
- *
- * The first half is the checks themselves, on images a scenario paints: a rectangle in the right
- * place passes, the same rectangle one pixel to the right fails, an empty region fails, and a region
- * painted in a colour no coverage of the tint could produce fails differently from one painted in a
- * blend that never reaches it. No GPU is involved anywhere, which is ADR-014 decision 1's first
- * consequence made mechanical.
- *
- * The second half is `GoldenExpectation::create()`, which is where ADR-014 decision 2 lives: a
- * golden naming a node the screen does not have, and *every* field the sidecar duplicates
- * disagreeing with the node it names. Those are the failures the ownership table assigns to the
- * verifier rather than to the baker's re-derivation, so they are the ones this file has to cover
- * exhaustively rather than representatively.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-01
+//
+// MduX — tests/verify
+// Role: BDD scenarios for `GoldenBounds`, `ColorHash`, and the golden expectation that feeds them.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// Compliance: ADR-014 What rendered-truth verification checks, and what it cannot
+// LLM: Read ADR-014 decisions 1-2 and include/mdux/verify/Verify.cppm. Keep the one-pixel-shift and foreign-colour
+//      cases separate from GoldenExpectation::create(); they fail for different reasons.
+//
+// Two halves, and the split is #252's acceptance rather than a filing convention.
+//
+// The first half is the checks themselves, on images a scenario paints: a rectangle in the right
+// place passes, the same rectangle one pixel to the right fails, an empty region fails, and a region
+// painted in a colour no coverage of the tint could produce fails differently from one painted in a
+// blend that never reaches it. No GPU is involved anywhere, which is ADR-014 decision 1's first
+// consequence made mechanical.
+//
+// The second half is `GoldenExpectation::create()`, which is where ADR-014 decision 2 lives: a
+// golden naming a node the screen does not have, and *every* field the sidecar duplicates
+// disagreeing with the node it names. Those are the failures the ownership table assigns to the
+// verifier rather than to the baker's re-derivation, so they are the ones this file has to cover
+// exhaustively rather than representatively.
 
 import std;
 import speclab;

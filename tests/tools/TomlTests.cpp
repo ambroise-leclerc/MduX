@@ -1,13 +1,17 @@
-/**
- * @file TomlTests.cpp
- * @brief Tests for the host-tools mdux.tools.toml recipe reader.
- *
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * The rejection tests carry as much weight as the acceptance tests. A parser that quietly
- * accepted a feature outside the subset would let a recipe be written that only some future
- * version of the tool understands, which is exactly the drift the narrow scope prevents.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — tests/tools
+// Role: Tests for the host-tools mdux.tools.toml recipe reader.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read tools/common/Toml.cppm. Rejection tests matter as much as acceptance: a feature outside the TOML subset
+//      must be refused, or recipes drift into syntax only a future tool parses.
+//
+// The rejection tests carry as much weight as the acceptance tests. A parser that quietly
+// accepted a feature outside the subset would let a recipe be written that only some future
+// version of the tool understands, which is exactly the drift the narrow scope prevents.
 
 import std;
 import mdux.tools.toml;

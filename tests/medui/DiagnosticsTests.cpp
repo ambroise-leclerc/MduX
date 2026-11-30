@@ -1,15 +1,19 @@
-/**
- * @file DiagnosticsTests.cpp
- * @brief BDD scenarios for the `.medui` diagnostic code registry (issue #191).
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- *
- * The registry's whole value is that questions about the *set* of codes are answerable
- * mechanically. These are the questions, as tests. A registry nobody enumerates is a table of
- * string literals with extra steps, so if these scenarios were deleted the module below would be
- * worth deleting with them.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-12
+//
+// MduX — tests/medui
+// Role: BDD scenarios for the `.medui` diagnostic code registry (issue #191).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Enumerates the MEDUI-EXXX registry (#191); codes are the compiler's public contract, messages are rewordable.
+//      Never reuse or renumber a code: docs/medui/grammar.json and --explain publish them.
+//
+// The registry's whole value is that questions about the *set* of codes are answerable
+// mechanically. These are the questions, as tests. A registry nobody enumerates is a table of
+// string literals with extra steps, so if these scenarios were deleted the module below would be
+// worth deleting with them.
 
 import std;
 import speclab;

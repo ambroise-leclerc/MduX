@@ -1,20 +1,24 @@
-/**
- * @file CompileTests.cpp
- * @brief BDD scenarios for the `.medui` compiler driver (issue #198).
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- *
- * The stages have their own suites; what is under test here is the driver's own contract - the order
- * they run in, the recipe being complete for the screen it names, and the three artifacts a compile
- * produces being exactly what the schema, the sidecar rule and the bake report require.
- *
- * The scenarios drive `run()`, `write()` and `verify()` as calls rather than spawning `mdux-meduic`,
- * which is why the tool is split library-and-executable: an assertion on an exit status could only
- * report that something was wrong, never what.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-21
+//
+// MduX — tests/medui
+// Role: BDD scenarios for the `.medui` compiler driver (issue #198).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// LLM: Driver contract of the .medui compiler (#198): stage order, recipe completeness and three artifacts. Drive
+//      run()/write()/verify() as calls, not via mdux-meduic exit codes, so failures say what broke.
+//
+// The stages have their own suites; what is under test here is the driver's own contract - the order
+// they run in, the recipe being complete for the screen it names, and the three artifacts a compile
+// produces being exactly what the schema, the sidecar rule and the bake report require.
+//
+// The scenarios drive `run()`, `write()` and `verify()` as calls rather than spawning `mdux-meduic`,
+// which is why the tool is split library-and-executable: an assertion on an exit status could only
+// report that something was wrong, never what.
 
 import std;
 import speclab;

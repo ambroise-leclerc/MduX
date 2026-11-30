@@ -1,35 +1,40 @@
-/**
- * @file PrimitivePixelTests.cpp
- * @brief The primitives #397 added to mdux.draw, rendered under lavapipe and compared pixel by pixel.
- *
- * @compliance ADR-029 Draw primitives by tessellation
- *
- * ## What the expectation is, for a shape that is not a rectangle
- *
- * `PixelExpectation.hpp` describes a frame as rectangles, which is exact for axis-aligned geometry
- * and cannot describe a curve. A golden image is no answer - `PixelExpectation.hpp` says why - so a
- * curved primitive's expectation here is still code: the **ideal** shape's signed distance,
- * evaluated at every pixel centre, which a reviewer can read as a sentence ("a 40x30 rectangle at
- * (6, 6) with corners of radius 8").
- *
- * Each pixel is then classified, and every class is asserted:
- *
- * - centre at least half a pixel inside the ideal shape: the fill colour, exactly;
- * - centre at least half a pixel outside it: the background, exactly;
- * - centre within half a pixel of the ideal edge: the fill **or** the background, and nothing else.
- *
- * The middle band is the only freedom, and it is the freedom tessellation needs: a chord lies up to
- * `r * (1 - cos(pi / 32))` inside its arc (0.12 px at the radii used here), and lavapipe snaps
- * vertices to 1/256 px. Neither can move a pixel centre that is half a pixel from the ideal edge
- * across the drawn one. Along an integer straight edge every centre is exactly half a pixel away,
- * so the band is empty there and those edges are compared exactly - which is the property that
- * makes a rounded rectangle's sides indistinguishable from `addSolidRect()`'s.
- *
- * The third rule is the one that catches stray geometry: a pixel of any other colour anywhere fails,
- * including in the band. Under a translucent fill it also catches a double blend - two triangles of
- * one primitive covering the same pixel would leave it darker or lighter than the single blend
- * expected, and the fill, the background and nothing else is what the classification allows.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-11-30
+//
+// MduX — tests/render
+// Role: The primitives #397 added to mdux.draw, rendered under lavapipe and compared pixel by pixel.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-029 Draw primitives by tessellation
+// LLM: Read ADR-029 and the primitive section of include/mdux/draw/Draw.cppm. Only the half-pixel edge band may be
+//      fill-or-background; widening that band would hide tessellation errors.
+//
+// ## What the expectation is, for a shape that is not a rectangle
+//
+// `PixelExpectation.hpp` describes a frame as rectangles, which is exact for axis-aligned geometry
+// and cannot describe a curve. A golden image is no answer - `PixelExpectation.hpp` says why - so a
+// curved primitive's expectation here is still code: the **ideal** shape's signed distance,
+// evaluated at every pixel centre, which a reviewer can read as a sentence ("a 40x30 rectangle at
+// (6, 6) with corners of radius 8").
+//
+// Each pixel is then classified, and every class is asserted:
+//
+// - centre at least half a pixel inside the ideal shape: the fill colour, exactly;
+// - centre at least half a pixel outside it: the background, exactly;
+// - centre within half a pixel of the ideal edge: the fill **or** the background, and nothing else.
+//
+// The middle band is the only freedom, and it is the freedom tessellation needs: a chord lies up to
+// `r * (1 - cos(pi / 32))` inside its arc (0.12 px at the radii used here), and lavapipe snaps
+// vertices to 1/256 px. Neither can move a pixel centre that is half a pixel from the ideal edge
+// across the drawn one. Along an integer straight edge every centre is exactly half a pixel away,
+// so the band is empty there and those edges are compared exactly - which is the property that
+// makes a rounded rectangle's sides indistinguishable from `addSolidRect()`'s.
+//
+// The third rule is the one that catches stray geometry: a pixel of any other colour anywhere fails,
+// including in the band. Under a translucent fill it also catches a double blend - two triangles of
+// one primitive covering the same pixel would leave it darker or lighter than the single blend
+// expected, and the fill, the background and nothing else is what the classification allows.
+
 #include <cstddef>
 #include <cstdint>
 

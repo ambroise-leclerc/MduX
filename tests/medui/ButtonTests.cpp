@@ -1,37 +1,41 @@
-/**
- * @file ButtonTests.cpp
- * @brief BDD scenarios for `Button` and `CriticalButton`: the face, the word, and the press (#261).
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- *
- * Two things a button is, and one thing it is traced to.
- *
- * **A face.** Until #261 both buttons were visited, counted in `FrameStats::deferred` and left
- * undrawn, on the ground that a button's appearance has a part nothing in this project had decided.
- * What decided it is in `Screen.cppm` under "Why a button's rectangle is its face", and these
- * scenarios are that decision made checkable: the whole rectangle, in the one token the node
- * carries, with the label's word over it at full tint when a locale is bound.
- *
- * **A hit target.** `resolvePress()` resolves a surface coordinate against that same rectangle. Four
- * of the scenarios below carry this issue's acceptance rather than ordinary coverage:
- *
- * - `medui-press-carries-the-requirement` - a resolved critical press hands the caller the
- *   requirement id the node is traced to, in the same value as the action. That is what makes a
- *   safety-critical action traceable from the screen rather than by a convention nobody can check.
- * - `medui-press-refuses-an-unimplemented-event` - a `CriticalButton` naming no member of the closed
- *   `SystemEvent` set refuses the press. #17 names the failure this closes: a screen that can name
- *   any system event can name one nothing implements, *worst discovered on the press of a critical
- *   button*. Returning `NoOp` would be that discovery deferred forever.
- * - `medui-press-refuses-an-untraced-critical-control` - the same, for a critical control with no
- *   requirement. Both are compile errors already; a screen assembled by hand at run time met no
- *   `static_assert`, and a press is the wrong place to find out.
- * - `medui-screen-requirements-reach-the-traceability-matrix` - the requirement a button declares,
- *   read off the compiled screen with `requirementOf()` and exported by #35's
- *   `traceabilityMatrix()`, gap row included.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-06
+//
+// MduX — tests/medui
+// Role: BDD scenarios for `Button` and `CriticalButton`: the face, the word, and the press (#261).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// LLM: Button face, label and resolvePress() (#261); read Screen.cppm 'Why a button's rectangle is its face'. A
+//      critical press must carry its traced requirement id and refuse an event outside the closed #219 set.
+//
+// Two things a button is, and one thing it is traced to.
+//
+// **A face.** Until #261 both buttons were visited, counted in `FrameStats::deferred` and left
+// undrawn, on the ground that a button's appearance has a part nothing in this project had decided.
+// What decided it is in `Screen.cppm` under "Why a button's rectangle is its face", and these
+// scenarios are that decision made checkable: the whole rectangle, in the one token the node
+// carries, with the label's word over it at full tint when a locale is bound.
+//
+// **A hit target.** `resolvePress()` resolves a surface coordinate against that same rectangle. Four
+// of the scenarios below carry this issue's acceptance rather than ordinary coverage:
+//
+// - `medui-press-carries-the-requirement` - a resolved critical press hands the caller the
+//   requirement id the node is traced to, in the same value as the action. That is what makes a
+//   safety-critical action traceable from the screen rather than by a convention nobody can check.
+// - `medui-press-refuses-an-unimplemented-event` - a `CriticalButton` naming no member of the closed
+//   `SystemEvent` set refuses the press. #17 names the failure this closes: a screen that can name
+//   any system event can name one nothing implements, *worst discovered on the press of a critical
+//   button*. Returning `NoOp` would be that discovery deferred forever.
+// - `medui-press-refuses-an-untraced-critical-control` - the same, for a critical control with no
+//   requirement. Both are compile errors already; a screen assembled by hand at run time met no
+//   `static_assert`, and a press is the wrong place to find out.
+// - `medui-screen-requirements-reach-the-traceability-matrix` - the requirement a button declares,
+//   read off the compiled screen with `requirementOf()` and exported by #35's
+//   `traceabilityMatrix()`, gap row included.
 
 import std;
 import speclab;

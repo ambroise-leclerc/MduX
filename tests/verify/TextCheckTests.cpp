@@ -1,35 +1,39 @@
-/**
- * @file TextCheckTests.cpp
- * @brief BDD scenarios for the two mandatory text checks and the expectation that feeds them.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
- * @compliance ADR-010 No on-device text shaping
- * @compliance ADR-014 What rendered-truth verification checks, and what it cannot
- *
- * Three claims these scenarios exist to establish.
- *
- * **A compiled text node receives both mandatory checks whether or not it has a golden entry, and
- * whether or not it was positioned.** The screen below carries no golden sidecar at all, and its
- * label declares no `position:` - the layout gave it its box. Both obligations are still raised and
- * both are discharged, because ADR-014 decision 3 makes them a property of the `textKey`.
- *
- * **`LocalizedTextPresence` is a claim about the approved run's shape, not about ink in the right
- * boxes.** Two adversarial scenarios hold it to that: a frame painting one pixel inside each glyph
- * rectangle, and a frame painting a *different* glyph's shape at the right placement and bounds.
- * Both satisfy every check that knows only glyph metrics; both must fail this one.
- *
- * **A production expectation is authorised by artifacts, not by its arguments.** The provenance
- * scenario builds a real `TextBinding` from a self-consistent font package, text package, canonical
- * package bytes and sidecar, then shows that a screen whose manifest does not carry this package's
- * digest, a node from another screen, and a scope naming a locale the binding does not carry are
- * each refused.
- *
- * The font, atlas and run are synthetic. Two four-by-six glyphs with a space between them exercise
- * every branch and let a scenario state the ink box it expects in numbers a reader can check by
- * hand, which a real 12-pixel DejaVu run does not. `mdux.text.draw`'s record layout is the real one:
- * the fixture writes little-endian bytes rather than a struct, so a byte-order defect could not hide
- * behind a helper that shared the bug.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-01
+//
+// MduX — tests/verify
+// Role: BDD scenarios for the two mandatory text checks and the expectation that feeds them.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
+// Compliance: ADR-010 No on-device text shaping
+// Compliance: ADR-014 What rendered-truth verification checks, and what it cannot
+// LLM: Read ADR-014 decision 3. Both mandatory text checks must be raised per textKey with or without a golden; keep
+//      the adversarial ink-in-every-glyph cases that prove LocalizedTextPresence checks run shape.
+//
+// Three claims these scenarios exist to establish.
+//
+// **A compiled text node receives both mandatory checks whether or not it has a golden entry, and
+// whether or not it was positioned.** The screen below carries no golden sidecar at all, and its
+// label declares no `position:` - the layout gave it its box. Both obligations are still raised and
+// both are discharged, because ADR-014 decision 3 makes them a property of the `textKey`.
+//
+// **`LocalizedTextPresence` is a claim about the approved run's shape, not about ink in the right
+// boxes.** Two adversarial scenarios hold it to that: a frame painting one pixel inside each glyph
+// rectangle, and a frame painting a *different* glyph's shape at the right placement and bounds.
+// Both satisfy every check that knows only glyph metrics; both must fail this one.
+//
+// **A production expectation is authorised by artifacts, not by its arguments.** The provenance
+// scenario builds a real `TextBinding` from a self-consistent font package, text package, canonical
+// package bytes and sidecar, then shows that a screen whose manifest does not carry this package's
+// digest, a node from another screen, and a scope naming a locale the binding does not carry are
+// each refused.
+//
+// The font, atlas and run are synthetic. Two four-by-six glyphs with a space between them exercise
+// every branch and let a scenario state the ink box it expects in numbers a reader can check by
+// hand, which a real 12-pixel DejaVu run does not. `mdux.text.draw`'s record layout is the real one:
+// the fixture writes little-endian bytes rather than a struct, so a byte-order defect could not hide
+// behind a helper that shared the bug.
 
 import std;
 import speclab;

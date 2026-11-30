@@ -1,18 +1,22 @@
-/**
- * @file PackageTests.cpp
- * @brief BDD scenarios for the compiled-screen document and its canonical JSON (issue #197).
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine (canonical form, byte-identity)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- *
- * Two properties carry most of these scenarios. The first is that the writer and the reader agree:
- * they are separate code with a member name written on each side, so the round trip runs over a
- * fixture carrying all eleven payloads and executes both directions rather than asserting one.
- * The second is that the bytes are exactly determined - one scenario spells a whole small package
- * out, because a byte-compared artifact's format is worth stating in a form a reviewer can read.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-21
+//
+// MduX — tests/medui
+// Role: BDD scenarios for the compiled-screen document and its canonical JSON (issue #197).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine (canonical form, byte-identity)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// LLM: Compiled-screen canonical JSON (#197): writer/reader round trip over all eleven payloads plus one fully
+//      spelled-out package. Update that literal deliberately; byte changes break every committed screen artifact.
+//
+// Two properties carry most of these scenarios. The first is that the writer and the reader agree:
+// they are separate code with a member name written on each side, so the round trip runs over a
+// fixture carrying all eleven payloads and executes both directions rather than asserting one.
+// The second is that the bytes are exactly determined - one scenario spells a whole small package
+// out, because a byte-compared artifact's format is worth stating in a form a reviewer can read.
 
 import std;
 import speclab;

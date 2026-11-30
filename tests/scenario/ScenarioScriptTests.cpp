@@ -1,15 +1,19 @@
-/**
- * @file ScenarioScriptTests.cpp
- * @brief BDD scenarios for the `.scenario` line parser, the baker and the emitter (#319, ADR-020).
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-020 Bounded interaction scenarios and their replay
- *
- * The parser is driven as a call so a failing assertion names the `SCN0NN` code that failed rather
- * than an exit status. Every rejection scenario asserts the specific code, because #191's rule -
- * codes are the contract, messages are rewordable - applies to this tool too. The bake and the
- * emit are exercised over both a fixture screen and the committed one.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — tests/scenario
+// Role: BDD scenarios for the `.scenario` line parser, the baker and the emitter (#319, ADR-020).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-020 Bounded interaction scenarios and their replay
+// LLM: Read tools/scenario/ScenarioScript.cppm and ADR-020. Every rejection asserts its SCN0NN code, since codes are
+//      the contract and messages are rewordable; never assert on message text.
+//
+// The parser is driven as a call so a failing assertion names the `SCN0NN` code that failed rather
+// than an exit status. Every rejection scenario asserts the specific code, because #191's rule -
+// codes are the contract, messages are rewordable - applies to this tool too. The bake and the
+// emit are exercised over both a fixture screen and the committed one.
 
 import std;
 import speclab;

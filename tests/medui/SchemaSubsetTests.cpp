@@ -1,17 +1,21 @@
-/**
- * @file SchemaSubsetTests.cpp
- * @brief BDD scenarios for `mdux.tools.schema`, the JSON Schema subset validator (#314).
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine (canonical JSON)
- *
- * A port of `Compliatory/MedUI`'s `tools/schema_check.py`. These scenarios pin the two properties
- * that port must keep: it enforces the keywords the contract schemas use (`required`,
- * `additionalProperties`, `pattern`, `enum`, `const`, `$ref`/`$defs`, `anyOf`, array bounds), and
- * it **fails closed** on a keyword it does not implement rather than passing a document that
- * keyword would have rejected. The pinned `consumer-manifest`/`evidence` schema documents are run
- * against it by `conformance_spec`; this file exercises the engine directly.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-07
+//
+// MduX — tests/medui
+// Role: BDD scenarios for `mdux.tools.schema`, the JSON Schema subset validator (#314).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine (canonical JSON)
+// LLM: Engine tests for mdux.tools.schema, the port of MedUI's schema_check.py (#314). An unimplemented keyword must
+//      fail closed; silently ignoring it would pass documents the contract schema rejects.
+//
+// A port of `Compliatory/MedUI`'s `tools/schema_check.py`. These scenarios pin the two properties
+// that port must keep: it enforces the keywords the contract schemas use (`required`,
+// `additionalProperties`, `pattern`, `enum`, `const`, `$ref`/`$defs`, `anyOf`, array bounds), and
+// it **fails closed** on a keyword it does not implement rather than passing a document that
+// keyword would have rejected. The pinned `consumer-manifest`/`evidence` schema documents are run
+// against it by `conformance_spec`; this file exercises the engine directly.
 
 import std;
 import speclab;

@@ -1,15 +1,19 @@
-/**
- * @file EvidenceContractTests.cpp
- * @brief The pinned `conformance/contracts` `evidence`-schema documents (#314).
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- *
- * `schemas/evidence.schema.json` is the E01 identity envelope: 15 fields per obligation and per
- * report row, with hex patterns, closed enums for `profile`/`check`, and `$ref`/`$defs` for the
- * shared identity shape. Each `conformance/contracts` case whose `schema` is `evidence` carries a
- * `document` and a `valid` flag; `mdux.tools.schema` run against the pinned schema file must accept
- * exactly the documents the contract marks valid.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-07
+//
+// MduX — tests/conformance
+// Role: The pinned `conformance/contracts` `evidence`-schema documents (#314).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// LLM: Runs pinned conformance/contracts evidence cases through mdux.tools.schema. Read CorpusFixture.hpp first; never
+//      copy a case into this file, since the pinned case.json valid flag is the only source of truth.
+//
+// `schemas/evidence.schema.json` is the E01 identity envelope: 15 fields per obligation and per
+// report row, with hex patterns, closed enums for `profile`/`check`, and `$ref`/`$defs` for the
+// shared identity shape. Each `conformance/contracts` case whose `schema` is `evidence` carries a
+// `document` and a `valid` flag; `mdux.tools.schema` run against the pinned schema file must accept
+// exactly the documents the contract marks valid.
 
 import std;
 import speclab;

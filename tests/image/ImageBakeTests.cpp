@@ -1,7 +1,13 @@
-/**
- * @file ImageBakeTests.cpp
- * @brief Committed image baker integration scenario.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-05
+//
+// MduX — tests/image
+// Role: Committed image baker integration scenario.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Rebuilds the committed brand-mark image package via mdux.tools.imagebake and compares bytes (label
+//      evidence-unit). Fix the baker or rerun mdux-bake-update; never hand-edit generated/ to make it pass.
+
 import std;
 import speclab;
 import mdux.image.schema;

@@ -1,19 +1,22 @@
-/**
- * @file ReplayTests.cpp
- * @brief Replay a compiled scenario through the monitor's real `updateMonitor()` loop, with no GPU
- *        (#320, ADR-020 §3).
- *
- * @compliance ADR-004 Trust zones in C++ (governed replay + examples-zone glue, MduX::Core only)
- * @compliance ADR-018 Bounded input, application update order and action policy (clause 6)
- * @compliance ADR-020 Bounded interaction scenarios and their replay
- *
- * The committed `endoscope-monitor-basics` scenario replays here with every expectation held and
- * every capture invoked, and hand-built scenarios exercise ordering, multi-event frames, an
- * initial-state assertion, controlled time, sample-ring advancement, a failed expectation, a queue
- * that is too small, and a capture the replay never reaches. `updateMonitor()`, the demonstration
- * state and `ScenarioRunner` are all `std` + `mdux.medui.*`, so nothing here needs a device; the
- * capture callback is a counter.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — tests/scenario
+// Role: Replay a compiled scenario through the monitor's real `updateMonitor()` loop, with no GPU (#320, ADR-020 §3).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed replay + examples-zone glue, MduX::Core only)
+// Compliance: ADR-018 Bounded input, application update order and action policy (clause 6)
+// Compliance: ADR-020 Bounded interaction scenarios and their replay
+// LLM: Read examples/support/ScenarioReplay.hpp and MonitorApp.hpp, plus ADR-020 section 3. Replay must drive the real
+//      updateMonitor(); a test-only state machine here would void the evidence.
+//
+// The committed `endoscope-monitor-basics` scenario replays here with every expectation held and
+// every capture invoked, and hand-built scenarios exercise ordering, multi-event frames, an
+// initial-state assertion, controlled time, sample-ring advancement, a failed expectation, a queue
+// that is too small, and a capture the replay never reaches. `updateMonitor()`, the demonstration
+// state and `ScenarioRunner` are all `std` + `mdux.medui.*`, so nothing here needs a device; the
+// capture callback is a counter.
 
 import std;
 import speclab;

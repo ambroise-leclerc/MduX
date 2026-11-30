@@ -1,20 +1,26 @@
-/**
- * @file PixelTests.cpp
- * @brief The project's first pixel test: a rendered frame compared against an expectation,
- *        every pixel, with actionable output when it differs.
- *
- * #125 proved a rectangle lands where it was asked to by sampling a handful of points. This goes
- * further in the way that matters: it compares **every** pixel, so stray geometry in a corner
- * nobody thought to sample fails here rather than surviving to a device.
- *
- * ## The comparator is tested too
- *
- * Half of this file exercises `compare()` itself, against frames that were never rendered. That
- * is not padding. A pixel test whose comparator cannot detect a one-pixel change is a test that
- * passes whatever the renderer does, and the only way to know it can is to hand it a frame that
- * is wrong by exactly one pixel and watch it say so - with the coordinate and both values, which
- * is the difference between a diagnostic and a notification.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — tests/render
+// Role: The project's first pixel test: a rendered frame compared against an expectation, every pixel, with actionable
+//       output when it differs.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Half of this file tests compare() in PixelExpectation.hpp on synthetic frames. Keep the off-by-one-pixel cases;
+//      a comparator that misses one pixel makes every pixel test pass vacuously.
+//
+// #125 proved a rectangle lands where it was asked to by sampling a handful of points. This goes
+// further in the way that matters: it compares **every** pixel, so stray geometry in a corner
+// nobody thought to sample fails here rather than surviving to a device.
+//
+// ## The comparator is tested too
+//
+// Half of this file exercises `compare()` itself, against frames that were never rendered. That
+// is not padding. A pixel test whose comparator cannot detect a one-pixel change is a test that
+// passes whatever the renderer does, and the only way to know it can is to hand it a frame that
+// is wrong by exactly one pixel and watch it say so - with the coordinate and both values, which
+// is the difference between a diagnostic and a notification.
+
 #include <cstddef>
 #include <cstdint>
 

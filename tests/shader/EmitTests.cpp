@@ -1,18 +1,21 @@
-/**
- * @file EmitTests.cpp
- * @brief BDD scenarios for the shader package C++ emitter, converted from the Wave 3 MduXTest
- *        suite (issue #141).
- *
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * GeneratedTests covers what the emitter produces for the real package, by compiling it. This
- * file covers what it does with input it should refuse, and the rendering decisions that are
- * invisible from a single well-formed example - an empty contract, a package id that is not a
- * C++ identifier, and the digest check that stops unreviewed bytes reaching a binary.
- *
- * Conversion rule from the issue: a REQUIRE stays a hard failure (thrown AssertionFailure) and a
- * CHECK becomes a collected expectation (`mdux::spec::Checks`).
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — tests/shader
+// Role: BDD scenarios for the shader package C++ emitter, converted from the Wave 3 MduXTest suite (issue #141).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read tools/shader/Emit.cppm and cmake/MduXShaderEmit.cmake. Covers refused inputs (empty contract,
+//      non-identifier id, digest mismatch); the digest check is what keeps unreviewed bytes out of a binary.
+//
+// GeneratedTests covers what the emitter produces for the real package, by compiling it. This
+// file covers what it does with input it should refuse, and the rendering decisions that are
+// invisible from a single well-formed example - an empty contract, a package id that is not a
+// C++ identifier, and the digest check that stops unreviewed bytes reaching a binary.
+//
+// Conversion rule from the issue: a REQUIRE stays a hard failure (thrown AssertionFailure) and a
+// CHECK becomes a collected expectation (`mdux::spec::Checks`).
 
 import std;
 import speclab;

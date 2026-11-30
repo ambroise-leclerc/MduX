@@ -1,16 +1,20 @@
-/**
- * @file FramebufferTests.cpp
- * @brief BDD scenarios for the read-only framebuffer view every check is given.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
- * @compliance ADR-014 What rendered-truth verification checks, and what it cannot
- *
- * The view is the whole of the GPU's contribution to verification, so its refusals are what stand
- * between a check and somebody else's memory. Two of them are worth their own scenarios rather than
- * being implied by the checks that use them: a row stride that does not hold a row, and a span
- * shorter than the extent it claims. Both describe an image that does not exist, and a view that
- * accepted either would hand every check a plausible wrong answer instead of a failure.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-01
+//
+// MduX — tests/verify
+// Role: BDD scenarios for the read-only framebuffer view every check is given.
+// Zone: test | Alloc: none | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
+// Compliance: ADR-014 What rendered-truth verification checks, and what it cannot
+// LLM: Read the framebuffer view in include/mdux/verify/Verify.cppm. Its refusals (stride shorter than a row, span
+//      shorter than the extent) must stay failures, or every check reads a plausible wrong image.
+//
+// The view is the whole of the GPU's contribution to verification, so its refusals are what stand
+// between a check and somebody else's memory. Two of them are worth their own scenarios rather than
+// being implied by the checks that use them: a row stride that does not hold a row, and a span
+// shorter than the extent it claims. Both describe an image that does not exist, and a view that
+// accepted either would hand every check a plausible wrong answer instead of a failure.
 
 import std;
 import speclab;

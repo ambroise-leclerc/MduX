@@ -1,21 +1,25 @@
-/**
- * @file InputNoHeapTests.cpp
- * @brief Layer 1 of the no-heap property for `mdux.medui.input` (#316): the event queue and the
- *        field editor make no `operator new` call, proved by interposition.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no allocation)
- * @compliance ADR-018 Bounded input, application update order and action policy
- *
- * ADR-018's storage is caller-owned: the queue is a ring over the caller's span, and every edit
- * shifts scalars inside the caller's own buffer. "It allocates nothing" is easy to claim and easy
- * to break silently - a `std::vector` scratch in a helper, a `std::string` on an error path. This
- * binary replaces the global `operator new` family with counting versions and measures instead,
- * on the accepted *and* the refused paths.
- *
- * `tests/framework/CountingAllocations.hpp` says what the interposition catches and what it does
- * not; the object-file symbol scan (`screen.noheap.symbolScan`, which already covers
- * `Input.cppm`'s object because it filters MduXCore on `/medui/`) is layer 2.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — tests/medui
+// Role: Layer 1 of the no-heap property for `mdux.medui.input` (#316): the event queue and the field editor make no
+//       `operator new` call, proved by interposition.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no allocation)
+// Compliance: ADR-018 Bounded input, application update order and action policy
+// LLM: Layer 1 no-heap proof for the EventQueue ring and field editor (#316, ADR-018). Cover refused paths too: a
+//      std::string built on an error path is the easiest allocation to add without any other test noticing.
+//
+// ADR-018's storage is caller-owned: the queue is a ring over the caller's span, and every edit
+// shifts scalars inside the caller's own buffer. "It allocates nothing" is easy to claim and easy
+// to break silently - a `std::vector` scratch in a helper, a `std::string` on an error path. This
+// binary replaces the global `operator new` family with counting versions and measures instead,
+// on the accepted *and* the refused paths.
+//
+// `tests/framework/CountingAllocations.hpp` says what the interposition catches and what it does
+// not; the object-file symbol scan (`screen.noheap.symbolScan`, which already covers
+// `Input.cppm`'s object because it filters MduXCore on `/medui/`) is layer 2.
 
 import std;
 import speclab;

@@ -1,26 +1,32 @@
-/**
- * @file MduXTest.hpp
- * @brief TEST_CASE/CHECK/REQUIRE macros for the MduXTest framework.
- *
- * A C++23 module cannot export a preprocessor macro, so the macros that need
- * __FILE__/__LINE__/stringification live here as a plain header. Pair with
- * `import mdux.test;` for the runtime types these macros expand into.
- *
- * Usage:
- *   import std;
- *   import mdux.test;
- *   import mdux.vulkansc.memory;
- *   #include "MduXTest.hpp"
- *
- *   TEST_CASE("MemoryPoolConfiguration Validity") {
- *       mdux::vulkansc::MemoryPoolConfiguration config;
- *       config.maxTotalMemory = 128 * 1024 * 1024;
- *       config.maxTotalAllocations = 100;
- *       REQUIRE(config.isValid());
- *   }
- *
- *   MDUX_TEST_MAIN("MemoryPoolManager Tests")
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — tests/framework
+// Role: TEST_CASE/CHECK/REQUIRE macros for the MduXTest framework.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: TEST_CASE/CHECK/REQUIRE macros that a module cannot export; pair with import mdux.test. Macros must capture
+//      __FILE__/__LINE__ at the call site, or failure reports point into this header instead of the test.
+//
+// A C++23 module cannot export a preprocessor macro, so the macros that need
+// __FILE__/__LINE__/stringification live here as a plain header. Pair with
+// `import mdux.test;` for the runtime types these macros expand into.
+//
+// Usage:
+//   import std;
+//   import mdux.test;
+//   import mdux.vulkansc.memory;
+//   #include "MduXTest.hpp"
+//
+//   TEST_CASE("MemoryPoolConfiguration Validity") {
+//       mdux::vulkansc::MemoryPoolConfiguration config;
+//       config.maxTotalMemory = 128 * 1024 * 1024;
+//       config.maxTotalAllocations = 100;
+//       REQUIRE(config.isValid());
+//   }
+//
+//   MDUX_TEST_MAIN("MemoryPoolManager Tests")
+
 #pragma once
 
 #define MDUX_TEST_CONCAT_INNER(a, b) a##b

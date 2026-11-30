@@ -1,19 +1,23 @@
-/**
- * @file CommittedPackageTests.cpp
- * @brief Contract scenarios that apply to every committed shader package, not to one of them.
- *
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-013 Verified Apple Silicon macOS toolchain
- *
- * UiPackageTests covers the `mdux-ui` package in depth. The properties asserted here are the ones
- * that must hold for *all* of them, and they live in their own file because the alternative -
- * copying an assertion into a per-package file - is how `triangle` ended up with no SPIR-V version
- * guard while `mdux-ui` had one, even though the two were re-baked in the same commit for the same
- * reason.
- *
- * The package set is discovered rather than listed, so adding a package under generated/shader/
- * puts it under these checks without anyone remembering to.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-24
+//
+// MduX — tests/shader
+// Role: Contract scenarios that apply to every committed shader package, not to one of them.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-013 Verified Apple Silicon macOS toolchain
+// LLM: Properties every package under generated/shader/ must hold; the set is discovered, not listed. Put cross-package
+//      assertions here rather than copying them into UiPackageTests.cpp.
+//
+// UiPackageTests covers the `mdux-ui` package in depth. The properties asserted here are the ones
+// that must hold for *all* of them, and they live in their own file because the alternative -
+// copying an assertion into a per-package file - is how `triangle` ended up with no SPIR-V version
+// guard while `mdux-ui` had one, even though the two were re-baked in the same commit for the same
+// reason.
+//
+// The package set is discovered rather than listed, so adding a package under generated/shader/
+// puts it under these checks without anyone remembering to.
 
 import std;
 import speclab;

@@ -1,18 +1,24 @@
-/**
- * @file VulkanRendererTests.cpp
- * @brief Tests for mdux.render.vulkan that need no Vulkan device.
- *
- * ## What this file can and cannot cover, stated plainly
- *
- * `UiRenderer::create()` validates its context, its budget and its shader package *before* it
- * makes a single Vulkan call, so every one of those rejections is testable on a machine with no
- * GPU, no ICD and no loader - which is what CI currently is on both Linux legs.
- *
- * Everything past that first gate is not covered here. Pipeline creation, buffer allocation,
- * mapping and `record()` all need a real device, and a `UiRenderer` cannot be constructed without
- * one because `create()` is the only way to make one. Those land with #125, which adds the
- * headless harness and the lavapipe ICD to CI; this file deliberately does not pretend otherwise.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — tests/render
+// Role: Tests for mdux.render.vulkan that need no Vulkan device.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Covers only UiRenderer::create() rejections that precede any Vulkan call (src/render/VulkanRenderer.cpp).
+//      Anything needing a device belongs in OffscreenTests.cpp, not here.
+//
+// ## What this file can and cannot cover, stated plainly
+//
+// `UiRenderer::create()` validates its context, its budget and its shader package *before* it
+// makes a single Vulkan call, so every one of those rejections is testable on a machine with no
+// GPU, no ICD and no loader - which is what CI currently is on both Linux legs.
+//
+// Everything past that first gate is not covered here. Pipeline creation, buffer allocation,
+// mapping and `record()` all need a real device, and a `UiRenderer` cannot be constructed without
+// one because `create()` is the only way to make one. Those land with #125, which adds the
+// headless harness and the lavapipe ICD to CI; this file deliberately does not pretend otherwise.
+
 // Headers before imports, as the Vulkan SC tests already do: `import std;` exports no macros, so
 // offsetof needs <cstddef>, and included after the imports it redefines std::byte against the
 // module. <vulkan/vulkan.h> follows the same rule for the same reason.

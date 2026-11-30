@@ -1,36 +1,40 @@
-/**
- * @file TextPixelTests.cpp
- * @brief Rendered-truth tests for the coverage draw path (issue #162).
- *
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-010 No on-device text shaping
- *
- * The last link in the text pipeline, checked the only way that means anything: render it and look
- * at the pixels.
- *
- * ## Why a synthetic atlas rather than the committed font
- *
- * The expectations here are *derived*, not recorded. The atlas is two 4x4 blocks - one at coverage
- * 255, one at 128 - so every output pixel follows from the blend equation and can be written down
- * by hand:
- *
- *   background is opaque black, text is opaque white, blending is src-alpha over one-minus-src-alpha
- *   result = white * (1.0 * coverage) + black * (1 - coverage)
- *          = 255 * (coverage / 255)
- *
- * so coverage 255 renders 255, coverage 128 renders 128, coverage 0 renders the background. The
- * sampler is `VK_FILTER_NEAREST` and the quad is placed 1:1, so a pixel centre lands on a texel
- * centre and no filtering blurs the step.
- *
- * Rendering DejaVu instead would be more end-to-end and much weaker as a test: the expectation
- * would be a golden nobody can check by reading it, and #162 asks specifically that no golden be
- * silently rewritten. A test whose expected values are derivable cannot be "fixed" by re-recording
- * it, because the derivation would have to change too.
- *
- * The committed font is still exercised end to end - by `evidence.font.dejavu-ui`, which compares
- * its bytes, and by `font_spec`, which parses it. What is missing from neither is a check that the
- * *renderer* draws what the package describes, and that is what this file adds.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-09
+//
+// MduX — tests/render
+// Role: Rendered-truth tests for the coverage draw path (issue #162).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-010 No on-device text shaping
+// LLM: Read ADR-010 and include/mdux/text/Draw.cppm. Expectations derive from a synthetic 255/128 atlas and the blend
+//      equation; switching to the committed font or a linear sampler breaks the hand derivation.
+//
+// The last link in the text pipeline, checked the only way that means anything: render it and look
+// at the pixels.
+//
+// ## Why a synthetic atlas rather than the committed font
+//
+// The expectations here are *derived*, not recorded. The atlas is two 4x4 blocks - one at coverage
+// 255, one at 128 - so every output pixel follows from the blend equation and can be written down
+// by hand:
+//
+//   background is opaque black, text is opaque white, blending is src-alpha over one-minus-src-alpha
+//   result = white * (1.0 * coverage) + black * (1 - coverage)
+//          = 255 * (coverage / 255)
+//
+// so coverage 255 renders 255, coverage 128 renders 128, coverage 0 renders the background. The
+// sampler is `VK_FILTER_NEAREST` and the quad is placed 1:1, so a pixel centre lands on a texel
+// centre and no filtering blurs the step.
+//
+// Rendering DejaVu instead would be more end-to-end and much weaker as a test: the expectation
+// would be a golden nobody can check by reading it, and #162 asks specifically that no golden be
+// silently rewritten. A test whose expected values are derivable cannot be "fixed" by re-recording
+// it, because the derivation would have to change too.
+//
+// The committed font is still exercised end to end - by `evidence.font.dejavu-ui`, which compares
+// its bytes, and by `font_spec`, which parses it. What is missing from neither is a check that the
+// *renderer* draws what the package describes, and that is what this file adds.
 
 #include <vulkan/vulkan.h>
 

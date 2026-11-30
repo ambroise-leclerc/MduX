@@ -1,27 +1,31 @@
-/**
- * @file NoHeapTests.cpp
- * @brief Layer 1 of issue #63: predict() makes no `operator new` call, proved by interposition.
- *
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * "No allocation in predict()" is easy to claim and easy to break silently - a `std::vector` in a
- * helper, a `std::function`, a `std::string` in an error path. Review discipline does not catch
- * that reliably, so this binary replaces the global `operator new` family with counting versions
- * and measures.
- *
- * It catches any allocation that goes through the global `operator new` family - including one
- * hidden inside a `std` call nobody expected to allocate, which is the case review never finds.
- * It does **not** see a direct `std::malloc`, a pool allocator, or anything else that bypasses
- * `operator new`; layer 2's symbol scan is what covers those, which is why the three layers are
- * not redundant. It is also the one that could
- * silently become worthless: if the interposition stopped taking effect - a linker change, an
- * inlined allocation, a static runtime - the counter would simply never move and every scenario
- * would pass. So the first scenario below deliberately allocates and asserts the counter *does*
- * move. Without it, this file would be a test that cannot fail.
- *
- * Its own binary rather than a case inside ml_spec, so that a failure names the property that
- * broke instead of appearing as one line among two dozen unrelated scenarios.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — tests/ml
+// Role: Layer 1 of issue #63: predict() makes no `operator new` call, proved by interposition.
+// Zone: test | Alloc: init-only | Throws: allowed
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Fixtures allocate in setup; only predict() is measured. Read tests/framework/CountingAllocations.hpp and keep
+//      the canary scenario that allocates on purpose, or a dead interposer passes silently.
+//
+// "No allocation in predict()" is easy to claim and easy to break silently - a `std::vector` in a
+// helper, a `std::function`, a `std::string` in an error path. Review discipline does not catch
+// that reliably, so this binary replaces the global `operator new` family with counting versions
+// and measures.
+//
+// It catches any allocation that goes through the global `operator new` family - including one
+// hidden inside a `std` call nobody expected to allocate, which is the case review never finds.
+// It does **not** see a direct `std::malloc`, a pool allocator, or anything else that bypasses
+// `operator new`; layer 2's symbol scan is what covers those, which is why the three layers are
+// not redundant. It is also the one that could
+// silently become worthless: if the interposition stopped taking effect - a linker change, an
+// inlined allocation, a static runtime - the counter would simply never move and every scenario
+// would pass. So the first scenario below deliberately allocates and asserts the counter *does*
+// move. Without it, this file would be a test that cannot fail.
+//
+// Its own binary rather than a case inside ml_spec, so that a failure names the property that
+// broke instead of appearing as one line among two dozen unrelated scenarios.
 
 import std;
 import speclab;
