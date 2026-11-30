@@ -461,16 +461,24 @@ ResultVoid<DrawError> DrawList::addRoundedRect(const mdux::core::Rect& rect, mdu
     if (radius < 0 || 2 * static_cast<std::int64_t>(radius) > std::min(rect.width, rect.height)) {
         return err(DrawError::DegenerateShape);
     }
-    if (radius == 0) {
-        // A fan of zero-length corners would draw the same pixels at nine times the cost.
-        return addSolidRect(rect, color);
-    }
-
     const double left = rect.x;
     const double top = rect.y;
     const double right = static_cast<double>(rect.x) + rect.width;
     const double bottom = static_cast<double>(rect.y) + rect.height;
     const std::uint32_t packed = packColor(applyOpacity(color, opacity_));
+
+    if (radius == 0) {
+        // A fan of zero-length corners would draw the same pixels at nine times the cost, so this is
+        // the quad addSolidRect() records - built here rather than delegated, because its edges are
+        // widened to double before they are added (a rectangle ending past INT32_MAX cannot overflow)
+        // and its float vertices are checked for area like every other primitive's.
+        const std::array<UiVertex, 4> corners{solidVertex(left, top, packed), solidVertex(right, top, packed),
+                                              solidVertex(right, bottom, packed), solidVertex(left, bottom, packed)};
+        if (!coversArea(corners, quadIndices)) {
+            return err(DrawError::DegenerateShape);
+        }
+        return appendQuad(corners);
+    }
 
     // A fan from the centre: the outline is convex, so every triangle lies inside it and no two
     // overlap - which matters under a translucent colour, where an overlap would blend twice.

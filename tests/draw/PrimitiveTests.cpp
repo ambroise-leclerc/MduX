@@ -368,7 +368,20 @@ const mdux::spec::Register roundedRectRefusals{
                       checks.expect(refused(list.addRoundedRect({.x = 0, .y = 0, .width = 20, .height = 10}, -1, white),
                                             "negative radius") == DrawError::DegenerateShape,
                                     "a negative radius is DegenerateShape");
+                      checks.expect(refused(list.addRoundedRect({.x = 100000000, .y = 0, .width = 1, .height = 10}, 0,
+                                                                white),
+                                            "a 1 px rectangle where float's spacing is 8 px") == DrawError::DegenerateShape,
+                                    "a rectangle whose float vertices collapse is refused, at radius zero too");
                       checks.expect(untouched(list), "nothing recorded by a refusal");
+                      // Its right edge is INT32_MAX: computed in Px it would be one addition from
+                      // overflow (and the sanitizer legs would say so); in double it is exact, and
+                      // float's 256 px spacing there then collapses the 8 px width to none.
+                      checks.expect(refused(list.addRoundedRect({.x = std::numeric_limits<core::Px>::max() - 8, .y = 0,
+                                                                 .width = 8, .height = 8},
+                                                                0, white),
+                                            "ending at INT32_MAX") == DrawError::DegenerateShape,
+                                    "a rectangle ending at INT32_MAX is measured without overflow, then refused");
+                      checks.expect(untouched(list), "still nothing recorded");
                       requireAdded(list.addRoundedRect({.x = 0, .y = 0, .width = 20, .height = 10}, 5, white), "a pill");
                       requireAdded(list.addRoundedRect({.x = 0, .y = 0, .width = 11, .height = 11}, 5, white),
                                    "an odd side holds the radius that is its half rounded down");
