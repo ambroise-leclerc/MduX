@@ -1,10 +1,16 @@
-/**
- * @file ScenarioArtifact.cpp
- * @brief Implementation of `scenario-verification.json` and the report members it adds.
- *
- * Not a module - see `ScenarioDriver.cpp`. An ordinary translation unit that `import`s what it needs
- * and `#include`s the driver's plain header.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-10
+//
+// MduX — tools/verify-scenario
+// Role: Implementation of `scenario-verification.json` and the report members it adds.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read ScenarioArtifact.hpp and tools/verify/Artifact.cpp (screen analogue) first. Only serialize the RunResult
+//      handed in; recomputing any predicate here creates a second implementation of ADR-014's verdict.
+//
+// Not a module - see `ScenarioDriver.cpp`. An ordinary translation unit that `import`s what it needs
+// and `#include`s the driver's plain header.
+
 import std;
 import mdux.core.result;
 import mdux.core.units;

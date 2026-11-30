@@ -1,6 +1,13 @@
-/** @file Preview.cpp
- * @brief Request-owned compilation, explicit fixtures and production offscreen previews.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-14
+//
+// MduX — tools/preview
+// Role: Request-owned compilation, explicit fixtures and production offscreen previews.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read Preview.hpp, ADR-024 and tests/preview/PreviewTests.py first. Each request must compile and render from its
+//      own inputs with explicit fixtures; caching across requests makes previews depend on request order.
+
 #include <vulkan/vulkan.h>
 import std;
 import mdux.core.units;

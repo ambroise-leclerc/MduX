@@ -1,7 +1,12 @@
-/**
- * @file Serialize.cpp
- * @brief Implementation of the canonical `.medui` source serializer.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-13
+//
+// MduX — mdux.tools.medui.serialize
+// Role: Implementation of the canonical `.medui` source serializer.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read tests/medui/SerializeTests.cpp and parseValue() in Parser.cpp. separatorAfter() must keep a space after an
+//      Npx value, or two sizes reparse as one point.
 
 module;
 

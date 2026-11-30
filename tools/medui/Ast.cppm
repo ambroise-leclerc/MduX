@@ -1,29 +1,34 @@
-/**
- * @file Ast.cppm
- * @brief The `.medui` abstract syntax tree.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- *
- * Host-only, and deliberately *unresolved*. Component names, field names and theme tokens are all
- * carried as the strings the author wrote, with their positions. Nothing here is checked against
- * the component dictionary or the theme table.
- *
- * That is the boundary between this stage (#192) and the next (#193), and it is worth stating
- * because the opposite arrangement is the tempting one. A parser that knew the dictionary could
- * reject an unknown component at the point it reads the name, which reads like an improvement -
- * until adding a component means touching the parser, and until a field's meaning depends on which
- * component encloses it, at which point the parser is doing semantic analysis with a worse error
- * vocabulary. Keeping names as names means #193 can be replaced without this file changing.
- *
- * What the parser *does* enforce is structure that no dictionary can express: nesting depth, the
- * absence of control flow, and id uniqueness. Those are properties of the grammar rather than of
- * any particular component, so they belong here (ADR-011 decision 5).
- *
- * Every node carries the line and column of the token that introduced it, so a diagnostic raised
- * three stages later can still point at the source. Positions are cheap here and impossible to
- * reconstruct later.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-13
+//
+// MduX — mdux.tools.medui.ast
+// Role: The `.medui` abstract syntax tree.
+// Zone: host-tool | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Read ADR-011 decision 5 and Semantic.cppm first. Names stay unresolved strings here; teaching the AST the
+//      component dictionary would force a parser change for every new component.
+//
+// Host-only, and deliberately *unresolved*. Component names, field names and theme tokens are all
+// carried as the strings the author wrote, with their positions. Nothing here is checked against
+// the component dictionary or the theme table.
+//
+// That is the boundary between this stage (#192) and the next (#193), and it is worth stating
+// because the opposite arrangement is the tempting one. A parser that knew the dictionary could
+// reject an unknown component at the point it reads the name, which reads like an improvement -
+// until adding a component means touching the parser, and until a field's meaning depends on which
+// component encloses it, at which point the parser is doing semantic analysis with a worse error
+// vocabulary. Keeping names as names means #193 can be replaced without this file changing.
+//
+// What the parser *does* enforce is structure that no dictionary can express: nesting depth, the
+// absence of control flow, and id uniqueness. Those are properties of the grammar rather than of
+// any particular component, so they belong here (ADR-011 decision 5).
+//
+// Every node carries the line and column of the token that introduced it, so a diagnostic raised
+// three stages later can still point at the source. Positions are cheap here and impossible to
+// reconstruct later.
+
 module;
 
 export module mdux.tools.medui.ast;

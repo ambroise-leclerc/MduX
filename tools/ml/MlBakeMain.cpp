@@ -1,21 +1,26 @@
-/**
- * @file MlBakeMain.cpp
- * @brief `mdux-mlbake` entry point.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-005 Error handling and exceptions policy (host tools may throw)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * Everything interesting is in mdux.tools.ml.mlbake; this file is the boundary where a command
- * line becomes a call and a diagnostic list becomes an exit status. Deliberately the same shape as
- * ShaderBakeMain.cpp - two bakers that differ only in their asset kind should differ only in their
- * asset kind.
- *
- * Paths resolve against the current working directory, which `mdux_bake_artifact()` sets to
- * `CMAKE_SOURCE_DIR`, so every path recorded in `report.json` is repository-relative rather than a
- * description of the machine that ran the bake.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — tools/ml
+// Role: `mdux-mlbake` entry point.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-005 Error handling and exceptions policy (host tools may throw)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read tools/shader/ShaderBakeMain.cpp first; the two mains are meant to differ only in asset kind. Keep this a
+//      thin CLI-to-exit-status boundary, since tests drive mdux.tools.ml.mlbake directly.
+//
+// Everything interesting is in mdux.tools.ml.mlbake; this file is the boundary where a command
+// line becomes a call and a diagnostic list becomes an exit status. Deliberately the same shape as
+// ShaderBakeMain.cpp - two bakers that differ only in their asset kind should differ only in their
+// asset kind.
+//
+// Paths resolve against the current working directory, which `mdux_bake_artifact()` sets to
+// `CMAKE_SOURCE_DIR`, so every path recorded in `report.json` is repository-relative rather than a
+// description of the machine that ran the bake.
+
 import std;
 import mdux.tools.cli;
 import mdux.tools.ml.mlbake;

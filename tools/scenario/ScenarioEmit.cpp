@@ -1,11 +1,16 @@
-/**
- * @file ScenarioEmit.cpp
- * @brief Implementation of the scenario C++ emitter.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-012 What a compiled artifact emits
- * @compliance ADR-020 Bounded interaction scenarios and their replay
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — mdux.tools.scenarioemit
+// Role: Implementation of the scenario C++ emitter.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-012 What a compiled artifact emits
+// Compliance: ADR-020 Bounded interaction scenarios and their replay
+// LLM: Read ADR-012 and tests/scenario/GeneratedScenarioTests.cpp first. The emitted source must keep its static_assert
+//      on validate(), which is what makes an invalid scenario a build failure in the consumer.
+
 module;
 
 module mdux.tools.scenarioemit;

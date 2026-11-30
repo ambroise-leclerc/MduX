@@ -1,8 +1,15 @@
-/** @file Process.hpp
- * @brief Bounded, shell-free child process execution for mdux-preview's proposal workflow.
- * Requires std::chrono, std::pair, std::string and std::vector declarations from import std
- * (backend) or their standard headers (C++17 implementation).
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-14
+//
+// MduX — tools/preview
+// Role: Bounded, shell-free child process execution for mdux-preview's proposal workflow. Requires std::chrono,
+//       std::pair, std::string and std::vector declarations from import std (backend) or their standard headers (C++17
+//       implementation).
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read ADR-025 and Proposal.cpp (its only caller) first. Keep ProcessRequest shell-free and bounded; adding a
+//      command-string field would reintroduce shell interpretation of user-influenced arguments.
+
 #pragma once
 namespace mdux::tools::preview {
 /// One program invocation. Arguments are passed as a vector and never interpreted by a shell.

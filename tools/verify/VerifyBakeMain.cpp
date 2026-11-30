@@ -1,29 +1,35 @@
-/**
- * @file VerifyBakeMain.cpp
- * @brief The second command in the screen bundle's production sequence: render, then serialize.
- *
- * `mdux-meduic bake <recipe> <dir>` compiles the screen and writes `package.json`, `goldens.json`
- * and the report naming those two. This runs next, over the bundle that command just produced, and
- * adds the fourth file plus the report members that name it. The argument shape is deliberately the
- * baker's own - `bake <recipe> <output-dir>` - so `mdux_bake_artifact()` invokes both tools the same
- * way and the sequence stays one registration rather than two.
- *
- * ## Why this is a separate process rather than a stage inside the compiler
- *
- * The compiler is what every screen goes through, and a screen compile that required a Vulkan
- * device would make a GPU a prerequisite of reading a `.medui` file. Verification needs one; the
- * compile does not, and fusing them would spread that requirement over `mdux-medui-check`, the
- * emit path and every test that drives a compile as a call.
- *
- * ## Why a failed check is not a failed bake
- *
- * A node in the wrong place and a missing Vulkan loader are different facts, and #254 requires the
- * artifact to distinguish them. An inability to run - no device, an unreadable input, a digest that
- * drifted - exits non-zero and writes nothing, so no committed file can claim a verification that
- * did not happen. A check that ran and did not hold is recorded as the finding it produced and the
- * bundle is written: that is evidence, and suppressing it would leave the tree with no record that
- * the screen fails. The gate that turns such an artifact red belongs to #255.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-02
+//
+// MduX — tools/verify
+// Role: The second command in the screen bundle's production sequence: render, then serialize.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read this file's note on why verification is a separate process, then Artifact.cppm. Keep the bake <recipe>
+//      <dir> argument shape so mdux_bake_artifact() runs meduic and this tool as one registration.
+//
+// `mdux-meduic bake <recipe> <dir>` compiles the screen and writes `package.json`, `goldens.json`
+// and the report naming those two. This runs next, over the bundle that command just produced, and
+// adds the fourth file plus the report members that name it. The argument shape is deliberately the
+// baker's own - `bake <recipe> <output-dir>` - so `mdux_bake_artifact()` invokes both tools the same
+// way and the sequence stays one registration rather than two.
+//
+// ## Why this is a separate process rather than a stage inside the compiler
+//
+// The compiler is what every screen goes through, and a screen compile that required a Vulkan
+// device would make a GPU a prerequisite of reading a `.medui` file. Verification needs one; the
+// compile does not, and fusing them would spread that requirement over `mdux-medui-check`, the
+// emit path and every test that drives a compile as a call.
+//
+// ## Why a failed check is not a failed bake
+//
+// A node in the wrong place and a missing Vulkan loader are different facts, and #254 requires the
+// artifact to distinguish them. An inability to run - no device, an unreadable input, a digest that
+// drifted - exits non-zero and writes nothing, so no committed file can claim a verification that
+// did not happen. A check that ran and did not hold is recorded as the finding it produced and the
+// bundle is written: that is evidence, and suppressing it would leave the tree with no record that
+// the screen fails. The gate that turns such an artifact red belongs to #255.
+
 import std;
 import mdux.evidence.json;
 import mdux.tools.cli;

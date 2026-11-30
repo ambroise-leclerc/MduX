@@ -1,6 +1,12 @@
-/** @file Main.cpp
- * @brief Authenticated loopback HTTP transport for mdux-preview and its embedded Studio.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-14
+//
+// MduX — tools/preview
+// Role: Authenticated loopback HTTP transport for mdux-preview and its embedded Studio.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read docs/tools/preview.md and ADR-024 first. Every route must keep requiring the --token-file token and
+//      loopback binding; a route added without the check exposes repository reads to any local process.
 
 // clang-format off
 #include <algorithm>

@@ -1,11 +1,16 @@
-/**
- * @file ShaderBake.cpp
- * @brief Implementation of the shader baker's recipe model and bake/verify core.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-007 Evidence pipeline doctrine
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — mdux.tools.shaderbake
+// Role: Implementation of the shader baker's recipe model and bake/verify core.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read ShaderBake.cppm and tests/shader/ShaderBakeTests.cpp first. Report and package bytes are byte-compared in
+//      CI; any change to their content must be followed by mdux-bake-update and a committed generated/shader diff.
+
 module;
 
 module mdux.tools.shaderbake;

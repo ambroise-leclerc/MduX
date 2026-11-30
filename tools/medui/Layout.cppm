@@ -1,14 +1,19 @@
-/**
- * @file Layout.cppm
- * @brief Integer-only build-time layout resolution for `.medui` screens.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- *
- * This host-only stage turns the parser's unresolved Vertical/Row tree into a flat sequence of
- * absolute rectangles. It owns no device behavior: later compiler stages consume this result,
- * while the governed runtime receives only emitted, already-resolved layout.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-16
+//
+// MduX — mdux.tools.medui.layout
+// Role: Integer-only build-time layout resolution for `.medui` screens.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Read ADR-011 on the Vertical/Row solver first. Output is one absolute rectangle per node in source order;
+//      reordering entries shifts every downstream golden and package node index.
+//
+// This host-only stage turns the parser's unresolved Vertical/Row tree into a flat sequence of
+// absolute rectangles. It owns no device behavior: later compiler stages consume this result,
+// while the governed runtime receives only emitted, already-resolved layout.
+
 module;
 
 export module mdux.tools.medui.layout;

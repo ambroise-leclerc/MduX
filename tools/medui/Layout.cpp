@@ -1,10 +1,15 @@
-/**
- * @file Layout.cpp
- * @brief Integer-only Vertical/Row layout resolution.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-16
+//
+// MduX — mdux.tools.medui.layout
+// Role: Integer-only Vertical/Row layout resolution.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Read tests/medui/LayoutTests.cpp first. Arithmetic stays integer-only and bounded; a float or unchecked add
+//      makes the same screen resolve to different rectangles on different hosts.
+
 module;
 
 module mdux.tools.medui.layout;

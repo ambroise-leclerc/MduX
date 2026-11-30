@@ -1,21 +1,27 @@
-/**
- * @file ScenarioDriver.cpp
- * @brief Replay, capture rendering, obligation enumeration and reconciliation for mdux-verify-scenario.
- *
- * **Not a module.** It links the examples-zone replay glue, which is global-module; a module
- * implementation unit would attach a declaration of it to the module and Clang would reject the
- * linkage mismatch. So this is an ordinary translation unit that `import`s the modules it needs and
- * `#include`s the rest in ordinary code. See `ScenarioDriver.hpp`.
- *
- * ## Everything is read from `generated/` on disk
- *
- * The verifier records the digest of each artifact it read as evidence, so it must render and replay
- * against **those** bytes, not a `constexpr` copy compiled into the tool: it reconstructs the
- * `CompiledScenario` from `scenario.json` with the shared `mdux.tools.scenario` reader, and loads
- * the screen, goldens and the shader / font / text / image packages with `mdux-verify-ui`'s own
- * loaders (`mdux.tools.verify.artifacts`). The executable embeds nothing screen- or
- * scenario-specific.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-10
+//
+// MduX — tools/verify-scenario
+// Role: Replay, capture rendering, obligation enumeration and reconciliation for mdux-verify-scenario.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read ScenarioDriver.hpp and ADR-021 first. Replay must use bytes read from generated/ on disk, whose digests are
+//      recorded; swapping in a compiled-in constexpr copy makes the evidence name files it never rendered.
+//
+// **Not a module.** It links the examples-zone replay glue, which is global-module; a module
+// implementation unit would attach a declaration of it to the module and Clang would reject the
+// linkage mismatch. So this is an ordinary translation unit that `import`s the modules it needs and
+// `#include`s the rest in ordinary code. See `ScenarioDriver.hpp`.
+//
+// ## Everything is read from `generated/` on disk
+//
+// The verifier records the digest of each artifact it read as evidence, so it must render and replay
+// against **those** bytes, not a `constexpr` copy compiled into the tool: it reconstructs the
+// `CompiledScenario` from `scenario.json` with the shared `mdux.tools.scenario` reader, and loads
+// the screen, goldens and the shader / font / text / image packages with `mdux-verify-ui`'s own
+// loaders (`mdux.tools.verify.artifacts`). The executable embeds nothing screen- or
+// scenario-specific.
+
 import std;
 import mdux.core.result;
 import mdux.core.units;

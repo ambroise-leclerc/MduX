@@ -1,8 +1,15 @@
-/** @file Proposal.hpp
- * @brief Git side of mdux-preview's reviewable change proposals, isolated from the served checkout.
- * Requires std::chrono, std::filesystem::path and std::string declarations from import std
- * (backend) or their standard headers (C++17 transport).
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-14
+//
+// MduX — tools/preview
+// Role: Git side of mdux-preview's reviewable change proposals, isolated from the served checkout. Requires
+//       std::chrono, std::filesystem::path and std::string declarations from import std (backend) or their standard
+//       headers (C++17 transport).
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read ADR-025 first. ProposalSettings is absent unless --proposal-git-dir was given, and gitDirectory must never
+//      be the served root; the service proposes branches and never merges.
+
 #pragma once
 namespace mdux::tools::preview {
 /// Write configuration. Absent unless the service was started with a proposal git directory.

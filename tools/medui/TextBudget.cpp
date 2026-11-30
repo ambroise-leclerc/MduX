@@ -1,11 +1,16 @@
-/**
- * @file TextBudget.cpp
- * @brief Widest-approved-translation measurement and dynamic-text charset validation.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-010 No on-device text shaping
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-17
+//
+// MduX — mdux.tools.medui.textbudget
+// Role: Widest-approved-translation measurement and dynamic-text charset validation.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-010 No on-device text shaping
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Read tests/medui/TextBudgetTests.cpp and ADR-010 first. Measure against the widest approved translation, not the
+//      authoring locale, or a clipped word ships in a language nobody reviewed.
+
 module;
 
 module mdux.tools.medui.textbudget;

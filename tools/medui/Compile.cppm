@@ -1,51 +1,56 @@
-/**
- * @file Compile.cppm
- * @brief The `.medui` compiler driver: a recipe in, three committed artifacts out.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-005 Error handling and exceptions policy (host tools may throw)
- * @compliance ADR-007 Evidence pipeline doctrine (canonical form, byte-identity, bake reports)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- *
- * Every stage this epic built exists as a call. This is the file that says in what order they run,
- * and it is the only place that answer is written down - a driver that let each caller choose would
- * make the order a convention rather than a contract.
- *
- * ## The order, and why it is this one
- *
- * 1. **parse** - structure the grammar fixes, nothing the dictionary does (#192).
- * 2. **analyze** - components, field domains, theme tokens, and keys against *every* approved
- *    locale (#193).
- * 3. **validate annotations** - `@safety_critical` needs a requirement, and a `cv_check` must name a
- *    verification that exists (#196). Before layout, deliberately: the shared conformance suite pins
- *    `MEDUI-E070` on a screen with no `surface:`, which the solver cannot resolve at all, so a
- *    design that could only report it after layout could not satisfy the contract it implements.
- * 4. **resolve layout** - integer-only, bounded, one absolute rectangle per node (#194).
- * 5. **check text budgets** - every resolved box against the widest approved translation (#195).
- * 6. **collect goldens** - where safety-critical content must appear (#196).
- * 7. **build and write** - the compiled screen, its sidecar and the bake report (#197).
- *
- * A stage that reports anything stops the compile. Diagnostics are not accumulated across stages,
- * because a later stage reading a screen an earlier one rejected reports consequences rather than
- * causes - the layout solver on an unresolvable surface being the clearest case.
- *
- * ## The budget stage runs when there is anything to measure
- *
- * `checkTextBudgets()` requires a font package and *exactly* the locales that font approves, so a
- * recipe that declares neither cannot run it. That is not a hole: a screen carrying any `t("KEY")`
- * with no approved locale to check it against is already refused by stage 2, which validates every
- * key against every declared locale and finds none. So the stage is skipped only for a screen that
- * draws no text at all, and a screen that draws text cannot reach stage 5 without the inputs.
- *
- * ## What the recipe carries, and why nothing defaults
- *
- * Every knob is required. `MEDUI-E002` says why in the registry: a defaulted knob does not appear in
- * `report.json`, so a silently changed default would leave every report looking unchanged - which
- * ADR-007 forbids. The surface is declared by the recipe rather than taken from the source, and the
- * solver checks the source's own `surface:` against it, so the panel a product ships and the screen
- * an author drew for it disagree loudly rather than silently.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-21
+//
+// MduX — mdux.tools.medui.compile
+// Role: The `.medui` compiler driver: a recipe in, three committed artifacts out.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-005 Error handling and exceptions policy (host tools may throw)
+// Compliance: ADR-007 Evidence pipeline doctrine (canonical form, byte-identity, bake reports)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// LLM: Read ADR-011 and the seven-stage list in this header first. The stage order is the contract; moving annotation
+//      validation after layout makes MEDUI-E070 unreachable on a screen with no surface.
+//
+// Every stage this epic built exists as a call. This is the file that says in what order they run,
+// and it is the only place that answer is written down - a driver that let each caller choose would
+// make the order a convention rather than a contract.
+//
+// ## The order, and why it is this one
+//
+// 1. **parse** - structure the grammar fixes, nothing the dictionary does (#192).
+// 2. **analyze** - components, field domains, theme tokens, and keys against *every* approved
+//    locale (#193).
+// 3. **validate annotations** - `@safety_critical` needs a requirement, and a `cv_check` must name a
+//    verification that exists (#196). Before layout, deliberately: the shared conformance suite pins
+//    `MEDUI-E070` on a screen with no `surface:`, which the solver cannot resolve at all, so a
+//    design that could only report it after layout could not satisfy the contract it implements.
+// 4. **resolve layout** - integer-only, bounded, one absolute rectangle per node (#194).
+// 5. **check text budgets** - every resolved box against the widest approved translation (#195).
+// 6. **collect goldens** - where safety-critical content must appear (#196).
+// 7. **build and write** - the compiled screen, its sidecar and the bake report (#197).
+//
+// A stage that reports anything stops the compile. Diagnostics are not accumulated across stages,
+// because a later stage reading a screen an earlier one rejected reports consequences rather than
+// causes - the layout solver on an unresolvable surface being the clearest case.
+//
+// ## The budget stage runs when there is anything to measure
+//
+// `checkTextBudgets()` requires a font package and *exactly* the locales that font approves, so a
+// recipe that declares neither cannot run it. That is not a hole: a screen carrying any `t("KEY")`
+// with no approved locale to check it against is already refused by stage 2, which validates every
+// key against every declared locale and finds none. So the stage is skipped only for a screen that
+// draws no text at all, and a screen that draws text cannot reach stage 5 without the inputs.
+//
+// ## What the recipe carries, and why nothing defaults
+//
+// Every knob is required. `MEDUI-E002` says why in the registry: a defaulted knob does not appear in
+// `report.json`, so a silently changed default would leave every report looking unchanged - which
+// ADR-007 forbids. The surface is declared by the recipe rather than taken from the source, and the
+// solver checks the source's own `surface:` against it, so the panel a product ships and the screen
+// an author drew for it disagree loudly rather than silently.
+
 module;
 
 export module mdux.tools.medui.compile;

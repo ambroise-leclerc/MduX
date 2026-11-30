@@ -1,50 +1,55 @@
-/**
- * @file Diagnostics.cppm
- * @brief The `.medui` compiler's diagnostic code registry: one table, enumerated by tests.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- *
- * Host-only. The compiler never reaches a device, so this module may allocate and throw freely -
- * and the codes it publishes are the compiler's contract with an agent, which is the reason the
- * registry exists at all.
- *
- * ## Why a registry rather than string literals
- *
- * Every other tool in this repository spells its codes as string literals at the call site:
- * `constexpr std::string_view recipeUnparsed = "TXT001";` in `tools/text/TextBake.cpp`, and in
- * `mdux-docs-lint` not even that - its nineteen `MDX-D###` call sites spell the code inline, with
- * no table anywhere. That works until someone needs to answer a question about the *set*: is this
- * code already taken, is this code still emitted, does every code have a fix hint. None of those
- * is answerable by grep with any confidence, and all three are answerable by construction here.
- *
- * The shape is a `constexpr` table keyed by an enum. Call sites name `Code::UnknownColorToken`,
- * never `"MEDUI-E030"`, so:
- *
- * - **An unregistered code cannot be emitted.** There is no overload taking a string.
- * - **A registered-but-unused code is detectable**, because the enum is exhaustive and a test can
- *   walk it. `DiagnosticsTests.cpp` does.
- * - **A typo is a compile error** rather than a diagnostic nobody can grep for.
- *
- * ## The shared `MEDUI-E` prefix
- *
- * MedUI diagnostics are owned by the pinned `Compliatory/MedUI` contract rather than by either
- * implementation. MduX's previously published `MDX-E###` identifiers map one-to-one to the same
- * numbered `MEDUI-E###` identifiers for one release; the upstream alias manifest records that
- * transition. Non-MedUI tools retain their existing local code families.
- *
- * **`E` is for the language, not for "error".** Severity is a separate field, and a `MEDUI-E` code
- * may be a warning. Reading the letter as a severity would make `MEDUI-E###` at severity `warning`
- * look like a mistake, so it is worth saying which reading is intended.
- *
- * ## Stability
- *
- * A code's meaning is fixed once published. Rewording `message` or `fixHint` is always allowed and
- * never a breaking change; changing what a code *means* is not, and the replacement takes a new
- * number rather than reusing a retired one. Numbers are therefore not reused even when a check is
- * deleted - `retired` records that, so the gap is visible rather than looking like an oversight.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-12
+//
+// MduX — mdux.tools.medui.diagnostics
+// Role: The `.medui` compiler's diagnostic code registry: one table, enumerated by tests.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// LLM: Read `mdux-meduic --explain` output and docs/medui/grammar.json first. Call sites must name Code:: enumerators,
+//      never string literals, or the registry stops proving each code is emitted.
+//
+// Host-only. The compiler never reaches a device, so this module may allocate and throw freely -
+// and the codes it publishes are the compiler's contract with an agent, which is the reason the
+// registry exists at all.
+//
+// ## Why a registry rather than string literals
+//
+// Every other tool in this repository spells its codes as string literals at the call site:
+// `constexpr std::string_view recipeUnparsed = "TXT001";` in `tools/text/TextBake.cpp`, and in
+// `mdux-docs-lint` not even that - its nineteen `MDX-D###` call sites spell the code inline, with
+// no table anywhere. That works until someone needs to answer a question about the *set*: is this
+// code already taken, is this code still emitted, does every code have a fix hint. None of those
+// is answerable by grep with any confidence, and all three are answerable by construction here.
+//
+// The shape is a `constexpr` table keyed by an enum. Call sites name `Code::UnknownColorToken`,
+// never `"MEDUI-E030"`, so:
+//
+// - **An unregistered code cannot be emitted.** There is no overload taking a string.
+// - **A registered-but-unused code is detectable**, because the enum is exhaustive and a test can
+//   walk it. `DiagnosticsTests.cpp` does.
+// - **A typo is a compile error** rather than a diagnostic nobody can grep for.
+//
+// ## The shared `MEDUI-E` prefix
+//
+// MedUI diagnostics are owned by the pinned `Compliatory/MedUI` contract rather than by either
+// implementation. MduX's previously published `MDX-E###` identifiers map one-to-one to the same
+// numbered `MEDUI-E###` identifiers for one release; the upstream alias manifest records that
+// transition. Non-MedUI tools retain their existing local code families.
+//
+// **`E` is for the language, not for "error".** Severity is a separate field, and a `MEDUI-E` code
+// may be a warning. Reading the letter as a severity would make `MEDUI-E###` at severity `warning`
+// look like a mistake, so it is worth saying which reading is intended.
+//
+// ## Stability
+//
+// A code's meaning is fixed once published. Rewording `message` or `fixHint` is always allowed and
+// never a breaking change; changing what a code *means* is not, and the replacement takes a new
+// number rather than reusing a retired one. Numbers are therefore not reused even when a check is
+// deleted - `retired` records that, so the gap is visible rather than looking like an oversight.
+
 module;
 
 export module mdux.tools.medui.diagnostics;

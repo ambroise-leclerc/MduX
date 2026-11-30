@@ -1,17 +1,22 @@
-/**
- * @file ScenarioEmit.cppm
- * @brief Turns a committed `scenario.json` into C++ a device build can hold as `constexpr` data.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-012 What a compiled artifact emits, and which parts are committed
- * @compliance ADR-020 Bounded interaction scenarios and their replay
- *
- * The precedent is `mdux-screenemit` (ADR-012 decision 3): the canonical artifact is
- * `generated/scenario/<id>/{scenario.json, report.json}` - reviewed as JSON, byte-compared in CI -
- * and the C++ is a mechanical rendering of exactly those bytes, regenerated every build, never
- * committed. The generated source carries `static_assert(scenario.validate().has_value())`, so a
- * scenario that does not satisfy `mdux.medui.scenario` is a build failure in whatever links it.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — mdux.tools.scenarioemit
+// Role: Turns a committed `scenario.json` into C++ a device build can hold as `constexpr` data.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-012 What a compiled artifact emits, and which parts are committed
+// Compliance: ADR-020 Bounded interaction scenarios and their replay
+// LLM: Read ADR-012 decision 3 and tools/medui screenemit as precedent first. The emitted C++ is a rendering of
+//      committed scenario.json bytes and must never be committed or hand-edited itself.
+//
+// The precedent is `mdux-screenemit` (ADR-012 decision 3): the canonical artifact is
+// `generated/scenario/<id>/{scenario.json, report.json}` - reviewed as JSON, byte-compared in CI -
+// and the C++ is a mechanical rendering of exactly those bytes, regenerated every build, never
+// committed. The generated source carries `static_assert(scenario.validate().has_value())`, so a
+// scenario that does not satisfy `mdux.medui.scenario` is a build failure in whatever links it.
+
 module;
 
 export module mdux.tools.scenarioemit;

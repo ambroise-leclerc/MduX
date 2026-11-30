@@ -1,8 +1,14 @@
-/**
- * @file VerifyScenarioMain.cpp
- * @brief Thin command-line boundary for mdux-verify-scenario - the verdict driver over the committed
- *        scenario bundle (#321, ADR-021).
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-10
+//
+// MduX — tools/verify-scenario
+// Role: Thin command-line boundary for mdux-verify-scenario - the verdict driver over the committed scenario bundle
+//       (#321, ADR-021).
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read ScenarioDriver.hpp first. This is the verdict-only CLI over the committed scenario bundle; it must not
+//      write into generated/, which only VerifyScenarioBakeMain and mdux-bake-update do.
+
 import std;
 import mdux.core.units;
 import mdux.medui.schema;

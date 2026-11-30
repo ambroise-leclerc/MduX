@@ -1,24 +1,29 @@
-/**
- * @file Emit.cppm
- * @brief Turns a committed model package into C++ a device can hold as `constexpr` data.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-005 Error handling and exceptions policy (host tools may throw)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * The canonical artifact remains `generated/model/<id>/package.json`; the generated source lives
- * only in the build tree. Weights deliberately remain outside it and are supplied as a separate
- * blob, so emitting a package never turns a multi-megabyte sidecar into a `constexpr` array.
- *
- * Both outputs share one rendering: a module interface for importing consumers and a header for
- * translation units that cannot import a generated module. Each carries a compile-time
- * `ModelPackage::validate()` assertion, making a malformed rendering a consumer build failure.
- *
- * The tables are namespace-scope C arrays rather than `std::array`. That follows the shader and
- * screen emitters: large `std::array` initialisers in module interfaces have triggered GCC 16
- * module ICEs, while both forms convert to the `std::span` members `ModelPackage` already exposes.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-31
+//
+// MduX — mdux.tools.ml.emit
+// Role: Turns a committed model package into C++ a device can hold as `constexpr` data.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-005 Error handling and exceptions policy (host tools may throw)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read ADR-008 and tools/shader/Emit.cppm (the sibling emitter) first. Weights must stay out of the generated
+//      constexpr source; inlining them turns the blob sidecar into a huge array.
+//
+// The canonical artifact remains `generated/model/<id>/package.json`; the generated source lives
+// only in the build tree. Weights deliberately remain outside it and are supplied as a separate
+// blob, so emitting a package never turns a multi-megabyte sidecar into a `constexpr` array.
+//
+// Both outputs share one rendering: a module interface for importing consumers and a header for
+// translation units that cannot import a generated module. Each carries a compile-time
+// `ModelPackage::validate()` assertion, making a malformed rendering a consumer build failure.
+//
+// The tables are namespace-scope C arrays rather than `std::array`. That follows the shader and
+// screen emitters: large `std::array` initialisers in module interfaces have triggered GCC 16
+// module ICEs, while both forms convert to the `std::span` members `ModelPackage` already exposes.
+
 module;
 
 export module mdux.tools.ml.emit;

@@ -1,19 +1,24 @@
-/**
- * @file ShaderBakeMain.cpp
- * @brief `mdux-shaderbake` entry point.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-005 Error handling and exceptions policy (host tools may throw)
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * Everything interesting is in mdux.tools.shaderbake; this file is the boundary where a command
- * line becomes a call and a diagnostic list becomes an exit status. Keeping it that thin is what
- * lets the tests drive `run()`, `write()` and `verify()` directly rather than through a process.
- *
- * Paths are resolved against the current working directory, which `mdux_bake_artifact()` sets to
- * `CMAKE_SOURCE_DIR`. That is deliberate and is what makes every path recorded in `report.json`
- * repository-relative rather than a description of the machine that ran the bake.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — tools/shader
+// Role: `mdux-shaderbake` entry point.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-005 Error handling and exceptions policy (host tools may throw)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read ShaderBake.cppm first. Paths resolve against CMAKE_SOURCE_DIR via mdux_bake_artifact(); resolving them
+//      elsewhere changes the paths recorded in report.json and breaks byte-identity.
+//
+// Everything interesting is in mdux.tools.shaderbake; this file is the boundary where a command
+// line becomes a call and a diagnostic list becomes an exit status. Keeping it that thin is what
+// lets the tests drive `run()`, `write()` and `verify()` directly rather than through a process.
+//
+// Paths are resolved against the current working directory, which `mdux_bake_artifact()` sets to
+// `CMAKE_SOURCE_DIR`. That is deliberate and is what makes every path recorded in `report.json`
+// repository-relative rather than a description of the machine that ran the bake.
+
 import std;
 import mdux.tools.cli;
 import mdux.tools.shaderbake;

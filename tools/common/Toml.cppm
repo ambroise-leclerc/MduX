@@ -1,34 +1,39 @@
-/**
- * @file Toml.cppm
- * @brief A deliberately minimal TOML reader for baker recipe files.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone: never linked into MduXCore or MduX)
- * @compliance ADR-005 Error handling and exceptions policy (host tools may throw)
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * ## Scope, and why it is this small
- *
- * Supported: tables, bare keys, basic strings, integers, booleans, and arrays of those.
- *
- * Not supported, on purpose: dotted keys, dotted table headers, arrays of tables, inline
- * tables, multi-line strings, literal (single-quoted) strings, floats, datetimes, hex/octal/
- * binary integers, and digit separators.
- *
- * The narrow scope is the point rather than a limitation to be fixed later. Recipe files are
- * authored by this project, TOML's full grammar is large, and every line here is code a
- * manufacturer may have to qualify. If a recipe needs a feature outside this subset, the recipe
- * format is wrong, not the parser.
- *
- * **Floats are rejected outright.** A recipe cannot express a real number as decimal text,
- * because ADR-007's byte-identity guarantee depends on real numbers being bit patterns. A recipe
- * that needs one states it as an integer bit pattern, and the diagnostic says so.
- *
- * ## Errors
- *
- * Throws TomlError, which carries a line number so a tool can render it through the shared
- * diagnostic envelope in mdux.tools.cli. This is the host-tools zone, so throwing is permitted -
- * a recipe error is a fail-and-report situation, not something a baker recovers from.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — mdux.tools.toml
+// Role: A deliberately minimal TOML reader for baker recipe files.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone: never linked into MduXCore or MduX)
+// Compliance: ADR-005 Error handling and exceptions policy (host tools may throw)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read the recipe files under recipes/ and ADR-007 before adding syntax. The subset is narrow on purpose; a recipe
+//      needing dotted keys or floats means the recipe format is wrong, not this reader.
+//
+// ## Scope, and why it is this small
+//
+// Supported: tables, bare keys, basic strings, integers, booleans, and arrays of those.
+//
+// Not supported, on purpose: dotted keys, dotted table headers, arrays of tables, inline
+// tables, multi-line strings, literal (single-quoted) strings, floats, datetimes, hex/octal/
+// binary integers, and digit separators.
+//
+// The narrow scope is the point rather than a limitation to be fixed later. Recipe files are
+// authored by this project, TOML's full grammar is large, and every line here is code a
+// manufacturer may have to qualify. If a recipe needs a feature outside this subset, the recipe
+// format is wrong, not the parser.
+//
+// **Floats are rejected outright.** A recipe cannot express a real number as decimal text,
+// because ADR-007's byte-identity guarantee depends on real numbers being bit patterns. A recipe
+// that needs one states it as an integer bit pattern, and the diagnostic says so.
+//
+// ## Errors
+//
+// Throws TomlError, which carries a line number so a tool can render it through the shared
+// diagnostic envelope in mdux.tools.cli. This is the host-tools zone, so throwing is permitted -
+// a recipe error is a fail-and-report situation, not something a baker recovers from.
+
 module;
 
 export module mdux.tools.toml;

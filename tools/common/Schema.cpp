@@ -1,7 +1,13 @@
-/**
- * @file Schema.cpp
- * @brief Implementation of the JSON Schema subset validator (a port of MedUI's schema_check.py).
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-07
+//
+// MduX — mdux.tools.schema
+// Role: Implementation of the JSON Schema subset validator (a port of MedUI's schema_check.py).
+// Zone: host-tool | Alloc: unrestricted | Throws: never
+// LLM: Read tests/medui/SchemaSubsetTests.cpp and the MedUI schema_check.py it ports. Any keyword not in isSupported()
+//      must be reported, never skipped, or a contract constraint silently stops being checked.
+
 module;
 
 module mdux.tools.schema;

@@ -1,10 +1,15 @@
-/**
- * @file ImageBake.cppm
- * @brief Host-only QOI image baker and deterministic artifact writer.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-05
+//
+// MduX — mdux.tools.imagebake
+// Role: Host-only QOI image baker and deterministic artifact writer.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read mdux.image.schema (include/mdux/image/Schema.cppm) for what the device accepts. A package field added here
+//      without the governed schema change bakes an artifact the runtime refuses.
+
 module;
 
 export module mdux.tools.imagebake;

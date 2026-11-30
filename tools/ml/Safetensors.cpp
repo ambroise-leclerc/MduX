@@ -1,14 +1,19 @@
-/**
- * @file Safetensors.cpp
- * @brief Implementation of the hand-written safetensors reader.
- *
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * Every bound is checked before it is used. The arithmetic on offsets is done in `std::uint64_t`
- * with explicit overflow guards rather than by adding and hoping - a header can declare any
- * numbers at all, and `begin + length` wrapping is the classic way a range check passes and the
- * read still runs off the end.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — mdux.tools.ml.safetensors
+// Role: Implementation of the hand-written safetensors reader.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read Safetensors.cppm and tests/ml/SafetensorsTests.cpp first. Offset arithmetic must keep its explicit uint64
+//      overflow guards; a wrapped begin+length passes the range check and reads past the buffer.
+//
+// Every bound is checked before it is used. The arithmetic on offsets is done in `std::uint64_t`
+// with explicit overflow guards rather than by adding and hoping - a header can declare any
+// numbers at all, and `begin + length` wrapping is the classic way a range check passes and the
+// read still runs off the end.
+
 module;
 
 module mdux.tools.ml.safetensors;

@@ -1,21 +1,26 @@
-/**
- * @file ShaderEmitMain.cpp
- * @brief `mdux-shaderemit` entry point.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * ## Why this is its own executable rather than an `emit` mode of mdux-shaderbake
- *
- * `mdux::tools::cli::parse` implements one grammar - `bake` and `verify` - shared by every baker,
- * and widening it would put a mode there that only some tools have. Emission is also genuinely
- * kind-specific in a way baking is not: a font atlas and an ML model will each want to generate
- * different types, so a shared `emit` verb would be a shared verb with nothing shared behind it.
- *
- * The part that *is* shared is the one that matters for an agent reading the output: diagnostics
- * go through `cli::Diagnostic`, `cli::render` and `cli::exitStatus`, so this tool's `--format=json`
- * is the same envelope every other MduX tool emits.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — tools/shader
+// Role: `mdux-shaderemit` entry point.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read the header of this file on why emit is its own executable, then Emit.cppm. Do not add an emit verb to
+//      mdux::tools::cli::parse; the bake/verify grammar is shared by every baker.
+//
+// ## Why this is its own executable rather than an `emit` mode of mdux-shaderbake
+//
+// `mdux::tools::cli::parse` implements one grammar - `bake` and `verify` - shared by every baker,
+// and widening it would put a mode there that only some tools have. Emission is also genuinely
+// kind-specific in a way baking is not: a font atlas and an ML model will each want to generate
+// different types, so a shared `emit` verb would be a shared verb with nothing shared behind it.
+//
+// The part that *is* shared is the one that matters for an agent reading the output: diagnostics
+// go through `cli::Diagnostic`, `cli::render` and `cli::exitStatus`, so this tool's `--format=json`
+// is the same envelope every other MduX tool emits.
+
 import std;
 import mdux.tools.cli;
 import mdux.tools.shaderemit;

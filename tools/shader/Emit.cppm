@@ -1,40 +1,45 @@
-/**
- * @file Emit.cppm
- * @brief Turns a committed shader package into C++ the renderer can hold as `constexpr` data.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-005 Error handling and exceptions policy (host tools may throw)
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * ## Generated code lives in the build tree, never in git
- *
- * The canonical artifact is `generated/shader/<id>/{package.json, shaders.spv}` - reviewed as
- * JSON and digests, byte-compared in CI. The C++ here is a mechanical rendering of exactly those
- * bytes, regenerated on every build, and is not committed.
- *
- * Committing it would put two representations of one artifact under review, and the second one is
- * the one nobody reads: a reviewer cannot meaningfully check three thousand hex bytes, so a diff
- * in generated source is noise that hides signal. Reviewing the JSON and the digests, and deriving
- * the C++ mechanically, is the arrangement where the thing a human checks is the thing that
- * matters.
- *
- * ## C arrays, not std::array
- *
- * Generated data is emitted as namespace-scope C arrays with `std::span` accessors. `std::array`
- * would be the more idiomatic choice and is specifically ruled out: a `std::array` of a few
- * thousand elements in a module interface triggers the GCC 15/16 modules ICE this repository has
- * already hit twice (see `tests/CMakeLists.txt`'s `-O0` workaround and `Units.cppm`'s note on
- * friend-defaulted comparisons). C arrays are not a compromise here; they are the form that
- * compiles.
- *
- * ## Two outputs describing one thing
- *
- * A module interface for consumers that `import`, and a header for consumers that cannot - the
- * examples include Vulkan and GLFW headers before importing anything, precisely because mixing
- * the two orders has been a source of GCC ICEs. Both are generated from one in-memory rendering
- * of the payload, so they cannot disagree about the bytes; `emitModule()` and `emitHeader()` share
- * `renderPayload()` for that reason rather than each formatting the array themselves.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — mdux.tools.shaderemit
+// Role: Turns a committed shader package into C++ the renderer can hold as `constexpr` data.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-005 Error handling and exceptions policy (host tools may throw)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read ADR-007 and tests/shader/GeneratedTests.cpp first. Generated code lives in the build tree only; the
+//      canonical artifact stays generated/shader/<id>/ and must not be replaced by the emitted C++.
+//
+// ## Generated code lives in the build tree, never in git
+//
+// The canonical artifact is `generated/shader/<id>/{package.json, shaders.spv}` - reviewed as
+// JSON and digests, byte-compared in CI. The C++ here is a mechanical rendering of exactly those
+// bytes, regenerated on every build, and is not committed.
+//
+// Committing it would put two representations of one artifact under review, and the second one is
+// the one nobody reads: a reviewer cannot meaningfully check three thousand hex bytes, so a diff
+// in generated source is noise that hides signal. Reviewing the JSON and the digests, and deriving
+// the C++ mechanically, is the arrangement where the thing a human checks is the thing that
+// matters.
+//
+// ## C arrays, not std::array
+//
+// Generated data is emitted as namespace-scope C arrays with `std::span` accessors. `std::array`
+// would be the more idiomatic choice and is specifically ruled out: a `std::array` of a few
+// thousand elements in a module interface triggers the GCC 15/16 modules ICE this repository has
+// already hit twice (see `tests/CMakeLists.txt`'s `-O0` workaround and `Units.cppm`'s note on
+// friend-defaulted comparisons). C arrays are not a compromise here; they are the form that
+// compiles.
+//
+// ## Two outputs describing one thing
+//
+// A module interface for consumers that `import`, and a header for consumers that cannot - the
+// examples include Vulkan and GLFW headers before importing anything, precisely because mixing
+// the two orders has been a source of GCC ICEs. Both are generated from one in-memory rendering
+// of the payload, so they cannot disagree about the bytes; `emitModule()` and `emitHeader()` share
+// `renderPayload()` for that reason rather than each formatting the array themselves.
+
 module;
 
 export module mdux.tools.shaderemit;

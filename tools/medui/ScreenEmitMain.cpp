@@ -1,19 +1,24 @@
-/**
- * @file ScreenEmitMain.cpp
- * @brief `mdux-screenemit` entry point.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- *
- * Its own executable rather than a mode of the compiler, for the reason `mdux-shaderemit` is its
- * own: compiling a `.medui` source and rendering a committed package are different jobs with
- * different inputs, and the second must remain runnable on an artifact whose source is not present.
- * That is what lets a device build regenerate its screens from the reviewed JSON alone.
- *
- * Diagnostics go through `cli::Diagnostic`, `cli::render` and `cli::exitStatus`, so `--format=json`
- * here is the same envelope every other MduX tool emits.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-21
+//
+// MduX — tools/medui
+// Role: `mdux-screenemit` entry point.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// LLM: Read Emit.cppm first. This tool must run from the committed package alone; making it read .medui source breaks
+//      device builds that regenerate screens from reviewed JSON.
+//
+// Its own executable rather than a mode of the compiler, for the reason `mdux-shaderemit` is its
+// own: compiling a `.medui` source and rendering a committed package are different jobs with
+// different inputs, and the second must remain runnable on an artifact whose source is not present.
+// That is what lets a device build regenerate its screens from the reviewed JSON alone.
+//
+// Diagnostics go through `cli::Diagnostic`, `cli::render` and `cli::exitStatus`, so `--format=json`
+// here is the same envelope every other MduX tool emits.
+
 import std;
 import mdux.tools.cli;
 import mdux.tools.medui.emit;

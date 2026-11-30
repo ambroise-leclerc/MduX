@@ -1,8 +1,14 @@
-/** @file Preview.hpp
- * @brief Host-only, stateless preview request boundary.
- * Requires std::filesystem::path, std::optional, std::string and std::string_view declarations from
- * import std (backend) or their standard headers (C++17 transport).
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-14
+//
+// MduX — tools/preview
+// Role: Host-only, stateless preview request boundary. Requires std::filesystem::path, std::optional, std::string and
+//       std::string_view declarations from import std (backend) or their standard headers (C++17 transport).
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read ADR-024 on why this header includes nothing (C++17 transport vs import std backend). Adding an #include or
+//      a module-only type here breaks one of the two translation-unit worlds that share it.
+
 #pragma once
 #include "Proposal.hpp"
 namespace mdux::tools::preview {

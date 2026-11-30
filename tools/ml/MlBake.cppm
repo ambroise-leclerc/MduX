@@ -1,39 +1,43 @@
-/**
- * @file MlBake.cppm
- * @brief `mdux-mlbake`'s library half: recipe to committed model package.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * Follows ADR-007's baker contract exactly, and the same `run()` / `write()` / `verify()` shape as
- * `mdux-shaderbake`, so the two are one pattern rather than two:
- *
- * ```sh
- * mdux-mlbake bake   recipes/model/ecg-demo.toml generated/model/ecg-demo/
- * mdux-mlbake verify recipes/model/ecg-demo.toml generated/model/ecg-demo/package.json \
- *                                                generated/model/ecg-demo/report.json
- * ```
- *
- * `run()` produces every output byte in memory; `write()` and `verify()` then either write them or
- * compare them. Nothing here writes into the source tree - `cmake --build . --target
- * mdux-bake-update` is the only path that stages an artifact into `generated/`.
- *
- * ## Outputs
- *
- * - `package.json` - layers, golden vectors as `u32` bit patterns, `weightsDigest`,
- *   `maxScratchFloats`
- * - `weights.bin` - the packed f32 blob, the sidecar the package's digest covers
- * - `report.json` - the shared `BakeReport`: semantic `toolVersion`, resolved options,
- *   repository-relative paths, and no commit SHA (ADR-007, decision 5)
- *
- * ## The blob is repacked, not copied
- *
- * `weights.bin` is not the safetensors file with its header removed. Tensors are repacked in layer
- * order by `resolveArchitecture()`, so the blob's layout is determined by the recipe rather than by
- * whichever order the exporter happened to write. Two exporters emitting the same tensors in
- * different orders therefore produce the same `weights.bin`.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — mdux.tools.ml.mlbake
+// Role: `mdux-mlbake`'s library half: recipe to committed model package.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read ADR-007 and recipes/model/ecg-demo.toml first. Keep run() producing all bytes in memory before write() or
+//      verify(); a separate verify path would let CI compare a baker against a different baker.
+//
+// Follows ADR-007's baker contract exactly, and the same `run()` / `write()` / `verify()` shape as
+// `mdux-shaderbake`, so the two are one pattern rather than two:
+//
+// ```sh
+// mdux-mlbake bake   recipes/model/ecg-demo.toml generated/model/ecg-demo/
+// mdux-mlbake verify recipes/model/ecg-demo.toml generated/model/ecg-demo/package.json generated/model/ecg-demo/report.json
+// ```
+//
+// `run()` produces every output byte in memory; `write()` and `verify()` then either write them or
+// compare them. Nothing here writes into the source tree - `cmake --build . --target
+// mdux-bake-update` is the only path that stages an artifact into `generated/`.
+//
+// ## Outputs
+//
+// - `package.json` - layers, golden vectors as `u32` bit patterns, `weightsDigest`,
+//   `maxScratchFloats`
+// - `weights.bin` - the packed f32 blob, the sidecar the package's digest covers
+// - `report.json` - the shared `BakeReport`: semantic `toolVersion`, resolved options,
+//   repository-relative paths, and no commit SHA (ADR-007, decision 5)
+//
+// ## The blob is repacked, not copied
+//
+// `weights.bin` is not the safetensors file with its header removed. Tensors are repacked in layer
+// order by `resolveArchitecture()`, so the blob's layout is determined by the recipe rather than by
+// whichever order the exporter happened to write. Two exporters emitting the same tensors in
+// different orders therefore produce the same `weights.bin`.
+
 module;
 
 export module mdux.tools.ml.mlbake;

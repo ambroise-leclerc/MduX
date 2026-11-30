@@ -1,10 +1,15 @@
-/**
- * @file Semantic.cpp
- * @brief Component-dictionary, value-domain, theme-token, and locale-key semantic checks.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-16
+//
+// MduX — mdux.tools.medui.semantic
+// Role: Component-dictionary, value-domain, theme-token, and locale-key semantic checks.
+// Zone: host-tool | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Read tests/medui/SemanticTests.cpp and docs/medui/component-inventory.json first. A dictionary edit changes
+//      grammar.json and the ADR-027 extension labels, which check_component_inventory.py cross-checks.
+
 module;
 
 module mdux.tools.medui.semantic;

@@ -1,31 +1,36 @@
-/**
- * @file MeduicMain.cpp
- * @brief `mdux-meduic` entry point: the `.medui` compiler as a baker.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- *
- * Split library-and-executable like every other baker, so tests drive `run()`, `write()` and
- * `verify()` as calls. Spawning this process per case would make a failing assertion report that an
- * exit status was wrong, which is the least useful thing it could say about a compiler.
- *
- * It speaks the shared `bake`/`verify` grammar, so `mdux_bake_artifact()` registers a screen the
- * same way it registers a font or a shader, and `--format=json` produces the same envelope every
- * other MduX tool produces.
- *
- * ## Two informational modes that produce no artifact
- *
- * `--grammar` and `--explain` (#263) and `--dump-ir` (#265) are handled here, *before*
- * `cli::parse()`, rather than by widening the shared grammar. That placement is the decision worth recording: `cli::Mode` is
- * `Bake` or `Verify` for six other bakers, and neither of these is either - they read no recipe,
- * write no file and produce no diagnostic. Adding them upstream would have put two modes that mean
- * nothing for a font or a shader into every one of those tools' usage text.
- *
- * The first two answer from `mdux.tools.medui.grammar`, which reads the compiler's own tables.
- * `--dump-ir` runs the real compile and prints what it resolved, writing nothing. This file holds
- * only the argument shapes and the exit statuses.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-21
+//
+// MduX — tools/medui
+// Role: `mdux-meduic` entry point: the `.medui` compiler as a baker.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// LLM: Read docs/tools/manifest.json and tests/medui/CompileTests.cpp. --grammar, --explain and --dump-ir are parsed
+//      before cli::parse() on purpose; moving them into the shared grammar leaks them into six bakers.
+//
+// Split library-and-executable like every other baker, so tests drive `run()`, `write()` and
+// `verify()` as calls. Spawning this process per case would make a failing assertion report that an
+// exit status was wrong, which is the least useful thing it could say about a compiler.
+//
+// It speaks the shared `bake`/`verify` grammar, so `mdux_bake_artifact()` registers a screen the
+// same way it registers a font or a shader, and `--format=json` produces the same envelope every
+// other MduX tool produces.
+//
+// ## Two informational modes that produce no artifact
+//
+// `--grammar` and `--explain` (#263) and `--dump-ir` (#265) are handled here, *before*
+// `cli::parse()`, rather than by widening the shared grammar. That placement is the decision worth recording: `cli::Mode` is
+// `Bake` or `Verify` for six other bakers, and neither of these is either - they read no recipe,
+// write no file and produce no diagnostic. Adding them upstream would have put two modes that mean
+// nothing for a font or a shader into every one of those tools' usage text.
+//
+// The first two answer from `mdux.tools.medui.grammar`, which reads the compiler's own tables.
+// `--dump-ir` runs the real compile and prints what it resolved, writing nothing. This file holds
+// only the argument shapes and the exit statuses.
+
 import std;
 import mdux.tools.cli;
 import mdux.tools.medui.compile;

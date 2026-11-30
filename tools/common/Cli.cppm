@@ -1,39 +1,44 @@
-/**
- * @file Cli.cppm
- * @brief Shared argument parsing and the diagnostic envelope every baker presents.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone: never linked into MduXCore or MduX)
- * @compliance ADR-005 Error handling and exceptions policy (host tools may throw)
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * ## One interface for six bakers
- *
- * ```
- * mdux-<kind>bake bake   <recipe> <output-dir>
- * mdux-<kind>bake verify <recipe> <package.json> <report.json>
- *                        [--format=json|text]
- * ```
- *
- * `bake` and `verify` must run the *same* code path with different output handling. If verify
- * were a separate reimplementation it could drift from bake, and a CI check that compares a
- * baker against a different baker proves nothing. Baker authors: produce the artifact in memory
- * once, then either write it (bake) or compare it (verify).
- *
- * ## The diagnostic envelope
- *
- * `--format=json` emits `{file, line, column, code, severity, message, fixHint}` per finding -
- * the stable envelope issue #19 (S3) extends to every tool, published as
- * `docs/governance/schemas/diagnostic.schema.json`. It is deliberately the same shape
- * `mdux-docs-lint` and `mdux-evidence-lint` emit, so an agent parses one schema for the whole
- * repository rather than one per tool.
- *
- * Defining it here, once, is the point: a baker gets the envelope by using this module and
- * cannot accidentally invent its own.
- *
- * The envelope is fixed before the bakers multiply, deliberately. Adding `column` once the
- * shader, `.medui` and ML tools already emit diagnostics would mean changing every one of them
- * and every consumer keyed to them; adding it here costs one edit.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — mdux.tools.cli
+// Role: Shared argument parsing and the diagnostic envelope every baker presents.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone: never linked into MduXCore or MduX)
+// Compliance: ADR-005 Error handling and exceptions policy (host tools may throw)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read ADR-007 and a baker main such as tools/image/ImageBakeMain.cpp first. bake and verify must share one code
+//      path; a verify-only branch makes the CI byte-identity check compare a baker against itself.
+//
+// ## One interface for six bakers
+//
+// ```
+// mdux-<kind>bake bake   <recipe> <output-dir>
+// mdux-<kind>bake verify <recipe> <package.json> <report.json>
+//                        [--format=json|text]
+// ```
+//
+// `bake` and `verify` must run the *same* code path with different output handling. If verify
+// were a separate reimplementation it could drift from bake, and a CI check that compares a
+// baker against a different baker proves nothing. Baker authors: produce the artifact in memory
+// once, then either write it (bake) or compare it (verify).
+//
+// ## The diagnostic envelope
+//
+// `--format=json` emits `{file, line, column, code, severity, message, fixHint}` per finding -
+// the stable envelope issue #19 (S3) extends to every tool, published as
+// `docs/governance/schemas/diagnostic.schema.json`. It is deliberately the same shape
+// `mdux-docs-lint` and `mdux-evidence-lint` emit, so an agent parses one schema for the whole
+// repository rather than one per tool.
+//
+// Defining it here, once, is the point: a baker gets the envelope by using this module and
+// cannot accidentally invent its own.
+//
+// The envelope is fixed before the bakers multiply, deliberately. Adding `column` once the
+// shader, `.medui` and ML tools already emit diagnostics would mean changing every one of them
+// and every consumer keyed to them; adding it here costs one edit.
+
 module;
 
 export module mdux.tools.cli;

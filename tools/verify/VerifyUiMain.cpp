@@ -1,7 +1,13 @@
-/**
- * @file VerifyUiMain.cpp
- * @brief Thin command-line boundary for mdux-verify-ui.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-02
+//
+// MduX — tools/verify
+// Role: Thin command-line boundary for mdux-verify-ui.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read tools/verify/Driver.cppm and the verify CTest label in tests/CMakeLists.txt first. --medui-evidence-out
+//      writes a derived envelope only; this CLI must never rewrite the committed screen bundle.
+
 import std;
 import mdux.evidence.json;
 import mdux.tools.cli;

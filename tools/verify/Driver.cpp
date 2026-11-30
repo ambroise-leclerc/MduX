@@ -1,7 +1,13 @@
-/**
- * @file Driver.cpp
- * @brief Artifact loading, obligation planning and offscreen execution for mdux-verify-ui.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-02
+//
+// MduX — mdux.tools.verify.driver
+// Role: Artifact loading, obligation planning and offscreen execution for mdux-verify-ui.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read Driver.cppm, HeadlessDevice.hpp and tests/verify_ui/DriverTests.cpp first. Obligation enumeration must stay
+//      complete; a skipped obligation is not reported as failed, it simply vanishes from verification.json.
+
 module;
 
 #include <vulkan/vulkan.h>

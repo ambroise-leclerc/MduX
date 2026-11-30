@@ -1,38 +1,43 @@
-/**
- * @file Artifact.cppm
- * @brief `verification.json`, and the two members it adds to the screen bundle's existing report.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-014 What rendered-truth verification checks, and what it cannot
- *
- * This is #254's half of the screen bundle: #253's driver renders and evaluates, and this turns the
- * `RunResult` it returns into the fourth committed file. It enumerates nothing, resolves nothing and
- * re-applies no predicate - it serializes outcomes it was handed. ADR-014 decision 2's rule about
- * expectations is a rule about implementations, and a writer that recomputed any part of a run
- * would be the second implementation that rule exists to prevent.
- *
- * ## What the artifact says, and the sentence it must survive
- *
- * Each outcome names exactly one obligation and makes only that obligation's claim. A node carrying
- * only `Bounds` appears once, as a `Bounds` outcome, and nothing in the file can be read as saying
- * its tint was checked. The file names the screen package, the goldens sidecar, the shader package
- * and the per-locale font and text packages it used, by digest.
- *
- * What it does not say is that the screen is correct. The expectation and the frame come from one
- * source, so what holds is that the render agrees with the compiled screen - internal consistency,
- * not truth. ADR-014 decision 4 states this as a constraint on wording rather than a caveat, which
- * is why nothing here is named `passed`, `valid` or `correct`.
- *
- * ## Why there is no measurement in it
- *
- * `Outcome` carries `found` rectangles and `foundColor` samples so a driver can print a sentence a
- * reader can act on. None of that reaches this file. A measured pixel makes a byte-compared
- * artifact a property of the driver tuple that produced the frame rather than of its declared
- * inputs, so a rendering change would fail an evidence comparison while every check still held -
- * the same structural argument ADR-007 decision 5 makes about commit SHAs. The failure diff #255
- * attaches is a measurement for a human, and it lives outside this file.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-02
+//
+// MduX — mdux.tools.verify.artifact
+// Role: `verification.json`, and the two members it adds to the screen bundle's existing report.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-014 What rendered-truth verification checks, and what it cannot
+// LLM: Read ADR-014 decisions 2 and 4 first. Measured pixels and host-dependent values must stay out of
+//      verification.json; adding one makes the committed artifact depend on the GPU driver that produced it.
+//
+// This is #254's half of the screen bundle: #253's driver renders and evaluates, and this turns the
+// `RunResult` it returns into the fourth committed file. It enumerates nothing, resolves nothing and
+// re-applies no predicate - it serializes outcomes it was handed. ADR-014 decision 2's rule about
+// expectations is a rule about implementations, and a writer that recomputed any part of a run
+// would be the second implementation that rule exists to prevent.
+//
+// ## What the artifact says, and the sentence it must survive
+//
+// Each outcome names exactly one obligation and makes only that obligation's claim. A node carrying
+// only `Bounds` appears once, as a `Bounds` outcome, and nothing in the file can be read as saying
+// its tint was checked. The file names the screen package, the goldens sidecar, the shader package
+// and the per-locale font and text packages it used, by digest.
+//
+// What it does not say is that the screen is correct. The expectation and the frame come from one
+// source, so what holds is that the render agrees with the compiled screen - internal consistency,
+// not truth. ADR-014 decision 4 states this as a constraint on wording rather than a caveat, which
+// is why nothing here is named `passed`, `valid` or `correct`.
+//
+// ## Why there is no measurement in it
+//
+// `Outcome` carries `found` rectangles and `foundColor` samples so a driver can print a sentence a
+// reader can act on. None of that reaches this file. A measured pixel makes a byte-compared
+// artifact a property of the driver tuple that produced the frame rather than of its declared
+// inputs, so a rendering change would fail an evidence comparison while every check still held -
+// the same structural argument ADR-007 decision 5 makes about commit SHAs. The failure diff #255
+// attaches is a measurement for a human, and it lives outside this file.
+
 module;
 
 export module mdux.tools.verify.artifact;

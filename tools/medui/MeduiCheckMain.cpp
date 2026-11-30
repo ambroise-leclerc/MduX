@@ -1,19 +1,24 @@
-/**
- * @file MeduiCheckMain.cpp
- * @brief `mdux-medui-check` entry point: validate one `.medui` file, print diagnostics, exit.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- *
- * Its own grammar rather than the shared `bake`/`verify` one, because this is neither: it takes a
- * file and produces no artifact. What it does share is the envelope - `cli::render` and
- * `cli::exitStatus` - so an agent parsing `--format=json` here parses what every other MduX tool
- * emits, which is the whole point of #118.
- *
- * Exit status is `cli::exitStatus`'s: non-zero when anything of error severity was reported, zero
- * otherwise. The notes about what a single file cannot cover do not fail a check; they are
- * statements about the run, and a run that could not check locales still checked everything else.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-22
+//
+// MduX — tools/medui
+// Role: `mdux-medui-check` entry point: validate one `.medui` file, print diagnostics, exit.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Read Check.cppm first. Notes about unchecked stages must not change the exit status; making them errors fails
+//      every file checked without a recipe.
+//
+// Its own grammar rather than the shared `bake`/`verify` one, because this is neither: it takes a
+// file and produces no artifact. What it does share is the envelope - `cli::render` and
+// `cli::exitStatus` - so an agent parsing `--format=json` here parses what every other MduX tool
+// emits, which is the whole point of #118.
+//
+// Exit status is `cli::exitStatus`'s: non-zero when anything of error severity was reported, zero
+// otherwise. The notes about what a single file cannot cover do not fail a check; they are
+// statements about the run, and a run that could not check locales still checked everything else.
+
 import std;
 import mdux.tools.cli;
 import mdux.tools.medui.check;

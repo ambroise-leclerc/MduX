@@ -1,20 +1,26 @@
-/**
- * @file VerifyScenarioBakeMain.cpp
- * @brief The `THEN_TOOLS` stage of the scenario bundle: replay, verify captures, serialize (#321).
- *
- * `mdux-scenariobake bake <recipe> <dir>` compiles the scenario and writes `scenario.json` and the
- * report naming it. This runs next, over that bundle, and adds `scenario-verification.json` plus the
- * report members that name it. The argument shape is the baker's own so `mdux_bake_artifact()`
- * invokes both the same way and the sequence stays one registration.
- *
- * ## Why a failed check is not a failed bake
- *
- * An obligation that ran and did not hold is recorded and the bundle written - that is evidence,
- * and suppressing it would leave the tree with no record that the scenario regressed. A run that
- * could not be *made* - no device, an unreadable input, a digest drift - exits non-zero and writes
- * nothing, so no committed file can claim a verification that did not happen. The gate that turns a
- * recorded failure red is `verify.scenario.<id>` and `evidence.scenario.<id>`.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-10
+//
+// MduX — tools/verify-scenario
+// Role: The `THEN_TOOLS` stage of the scenario bundle: replay, verify captures, serialize (#321).
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read this file's note on failed checks vs failed bakes and ADR-021 first. A failed obligation must still write
+//      the bundle; only an unmakeable run (no device, digest drift) may exit non-zero.
+//
+// `mdux-scenariobake bake <recipe> <dir>` compiles the scenario and writes `scenario.json` and the
+// report naming it. This runs next, over that bundle, and adds `scenario-verification.json` plus the
+// report members that name it. The argument shape is the baker's own so `mdux_bake_artifact()`
+// invokes both the same way and the sequence stays one registration.
+//
+// ## Why a failed check is not a failed bake
+//
+// An obligation that ran and did not hold is recorded and the bundle written - that is evidence,
+// and suppressing it would leave the tree with no record that the scenario regressed. A run that
+// could not be *made* - no device, an unreadable input, a digest drift - exits non-zero and writes
+// nothing, so no committed file can claim a verification that did not happen. The gate that turns a
+// recorded failure red is `verify.scenario.<id>` and `evidence.scenario.<id>`.
+
 import std;
 import mdux.core.result;
 import mdux.core.units;

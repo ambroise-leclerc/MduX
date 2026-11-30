@@ -1,31 +1,36 @@
-/**
- * @file HeadlessDevice.hpp
- * @brief A Vulkan 1.3 device with no surface and no swapchain, for an offscreen verification render.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- *
- * Shared, as a plain header rather than a module, by `mdux.tools.verify.driver` (the screen driver,
- * #253) and `mdux.tools.verify.scenario.driver` (the scenario-capture driver, #321). It stays a
- * header because a module interface exporting it would have to expose `<vulkan/vulkan.h>` types, and
- * neither driver's module interface names a Vulkan type today - the device is a private
- * implementation detail of `run()`. Both including translation units put `#include
- * <vulkan/vulkan.h>` in their global module fragment before this header.
- *
- * `available()` is false with no loader, no ICD or no graphics queue; the driver maps that to
- * `RunState::NoRenderDevice` and exit 3 - an impossible run, never a skip. `backendName()` is the
- * verbatim `VkPhysicalDeviceProperties.deviceName`, host-dependent and never committed (ADR-007
- * decision 5), used only for a diagnostic line and the derived evidence envelope's `backend` token.
- *
- * ## Where to include it
- *
- * The class must land in the **global module** in every translation unit that uses it, so its one
- * inline definition ODR-merges rather than clashing. `Driver.cpp` (a module) includes it in the
- * global module fragment, after `<vulkan/vulkan.h>` and the `<vector>` / `<string>` / `<algorithm>`
- * headers it needs; `ScenarioRun.cpp` (not a module) includes it in ordinary code, after
- * `import std;` and `#include <vulkan/vulkan.h>`. This header itself names no standard-library
- * header - the includer supplies `std::vector`, `std::string`, `std::ranges`, `std::string_view`
- * either way, the same arrangement the `mdux_embed_blob` headers use.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-10
+//
+// MduX — tools/verify
+// Role: A Vulkan 1.3 device with no surface and no swapchain, for an offscreen verification render.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// LLM: Read the note on why this is a header, then tools/verify/Driver.cpp. Includers must put <vulkan/vulkan.h> in
+//      their global module fragment first, and available() false must map to unavailable, not to a failed check.
+//
+// Shared, as a plain header rather than a module, by `mdux.tools.verify.driver` (the screen driver,
+// #253) and `mdux.tools.verify.scenario.driver` (the scenario-capture driver, #321). It stays a
+// header because a module interface exporting it would have to expose `<vulkan/vulkan.h>` types, and
+// neither driver's module interface names a Vulkan type today - the device is a private
+// implementation detail of `run()`. Both including translation units put `#include
+// <vulkan/vulkan.h>` in their global module fragment before this header.
+//
+// `available()` is false with no loader, no ICD or no graphics queue; the driver maps that to
+// `RunState::NoRenderDevice` and exit 3 - an impossible run, never a skip. `backendName()` is the
+// verbatim `VkPhysicalDeviceProperties.deviceName`, host-dependent and never committed (ADR-007
+// decision 5), used only for a diagnostic line and the derived evidence envelope's `backend` token.
+//
+// ## Where to include it
+//
+// The class must land in the **global module** in every translation unit that uses it, so its one
+// inline definition ODR-merges rather than clashing. `Driver.cpp` (a module) includes it in the
+// global module fragment, after `<vulkan/vulkan.h>` and the `<vector>` / `<string>` / `<algorithm>`
+// headers it needs; `ScenarioRun.cpp` (not a module) includes it in ordinary code, after
+// `import std;` and `#include <vulkan/vulkan.h>`. This header itself names no standard-library
+// header - the includer supplies `std::vector`, `std::string`, `std::ranges`, `std::string_view`
+// either way, the same arrangement the `mdux_embed_blob` headers use.
+
 #pragma once
 
 namespace mdux::tools::verify {

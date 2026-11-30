@@ -1,9 +1,14 @@
-/**
- * @file GoldenGen.cpp
- * @brief Implementation of golden-vector generation.
- *
- * @compliance ADR-008 Zero-SOUP ML inference
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — mdux.tools.ml.goldengen
+// Role: Implementation of golden-vector generation.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read GoldenGen.cppm and ADR-008 first. Goldens must be computed by calling mdux.ml.kernels, never a host
+//      reimplementation, or a device golden mismatch stops pointing unambiguously at the FPU/toolchain.
+
 module;
 
 module mdux.tools.ml.goldengen;

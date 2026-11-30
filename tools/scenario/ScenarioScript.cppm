@@ -1,48 +1,53 @@
-/**
- * @file ScenarioScript.cppm
- * @brief The `.scenario` line-oriented DSL: parse one to an AST and validate it against a screen.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone: parses untrusted input, may throw)
- * @compliance ADR-005 Error handling and exceptions policy (host tools may throw)
- * @compliance ADR-020 Bounded interaction scenarios and their replay
- *
- * One directive per line, `#` to end of line is a comment, blank lines are ignored. The grammar is
- * closed and deliberately small - it matches TrustSC's scenario shape and the `.medui`
- * component-body parser's "one property per line" convention, so a scenario is a portable
- * statement about a shared model rather than about one implementation.
- *
- * ```
- * scenario <id>
- * screen <screen-id>
- * version <N>
- * clock <YYYY-MM-DD> <HH:MM:SS>
- * sample <beatPeriod> [<warmupFrames>]        # optional
- * requirement <REQ-ID> [<REQ-ID> ...]         # optional, repeatable
- *
- * pointer <down|up|move|cancel> <node>        # <node> resolved to its rectangle's centre pixel
- * key <KeyCode>                               # a KeyCode wire spelling, e.g. Commit, Cancel
- * text <scalar-or-"run">                      # one Unicode scalar, or a quoted ASCII run
- * focus <enter|leave> <node>
- * advance [<N>]                               # consume the queued batch; run N updates (default 1)
- * expect <kind> <args...>                     # check one fact about the state the advance settled
- * capture <name>                              # the replay must hand this frame to its capture fn
- * ```
- *
- * `expect` kinds and their arguments:
- *
- * ```
- * expect clock <HH:MM:SS>
- * expect field "<value>" [caret <N>]
- * expect refused <N>
- * expect action <node> <NoOp|TriggerHalt> <REQ-ID>
- * expect button <node> <source>
- * expect reading <node> <int>                 # in the NumericDisplay template's fixed-point units
- * expect state <node> <index>
- * expect latch <node|->                       # '-' means disarmed
- * expect frame <nodes|rects|deferred|traces|readings|states|fields> <N>
- * expect overflow <true|false>
- * ```
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — mdux.tools.scenario.script
+// Role: The `.scenario` line-oriented DSL: parse one to an AST and validate it against a screen.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone: parses untrusted input, may throw)
+// Compliance: ADR-005 Error handling and exceptions policy (host tools may throw)
+// Compliance: ADR-020 Bounded interaction scenarios and their replay
+// LLM: Read ADR-020 and include/mdux/medui/Scenario.cppm (the AST target) first. Validation against the screen must
+//      reject unknown controls/fields here, or the governed ScenarioRunner receives obligations it cannot evaluate.
+//
+// One directive per line, `#` to end of line is a comment, blank lines are ignored. The grammar is
+// closed and deliberately small - it matches TrustSC's scenario shape and the `.medui`
+// component-body parser's "one property per line" convention, so a scenario is a portable
+// statement about a shared model rather than about one implementation.
+//
+// ```
+// scenario <id>
+// screen <screen-id>
+// version <N>
+// clock <YYYY-MM-DD> <HH:MM:SS>
+// sample <beatPeriod> [<warmupFrames>]        # optional
+// requirement <REQ-ID> [<REQ-ID> ...]         # optional, repeatable
+//
+// pointer <down|up|move|cancel> <node>        # <node> resolved to its rectangle's centre pixel
+// key <KeyCode>                               # a KeyCode wire spelling, e.g. Commit, Cancel
+// text <scalar-or-"run">                      # one Unicode scalar, or a quoted ASCII run
+// focus <enter|leave> <node>
+// advance [<N>]                               # consume the queued batch; run N updates (default 1)
+// expect <kind> <args...>                     # check one fact about the state the advance settled
+// capture <name>                              # the replay must hand this frame to its capture fn
+// ```
+//
+// `expect` kinds and their arguments:
+//
+// ```
+// expect clock <HH:MM:SS>
+// expect field "<value>" [caret <N>]
+// expect refused <N>
+// expect action <node> <NoOp|TriggerHalt> <REQ-ID>
+// expect button <node> <source>
+// expect reading <node> <int>                 # in the NumericDisplay template's fixed-point units
+// expect state <node> <index>
+// expect latch <node|->                       # '-' means disarmed
+// expect frame <nodes|rects|deferred|traces|readings|states|fields> <N>
+// expect overflow <true|false>
+// ```
+
 module;
 
 export module mdux.tools.scenario.script;

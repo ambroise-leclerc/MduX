@@ -1,14 +1,19 @@
-/**
- * @file ScenarioEmitMain.cpp
- * @brief `mdux-scenarioemit` entry point: a committed `scenario.json` becomes `constexpr` C++.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-012 What a compiled artifact emits
- *
- * Its own executable for `mdux-screenemit`'s reason: rendering a committed artifact into C++ is a
- * different job from compiling a source, with different inputs. Usage:
- *   mdux-scenarioemit <scenario.json> <output-dir>
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — tools/scenario
+// Role: `mdux-scenarioemit` entry point: a committed `scenario.json` becomes `constexpr` C++.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-012 What a compiled artifact emits
+// LLM: Read ScenarioEmit.cppm first. Keep this a two-argument entry point (scenario.json, output dir) writing into the
+//      build tree; folding it into the baker would widen the shared bake/verify CLI grammar.
+//
+// Its own executable for `mdux-screenemit`'s reason: rendering a committed artifact into C++ is a
+// different job from compiling a source, with different inputs. Usage:
+//   mdux-scenarioemit <scenario.json> <output-dir>
+
 import std;
 import mdux.tools.cli;
 import mdux.tools.scenarioemit;

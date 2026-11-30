@@ -1,13 +1,18 @@
-/**
- * @file Lexer.cpp
- * @brief The `.medui` lexer.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- *
- * One pass, one character of lookahead, no backtracking. The grammar does not need more, and a
- * lexer a reviewer can hold in their head is worth more here than one that is clever.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-13
+//
+// MduX — mdux.tools.medui.lexer
+// Role: The `.medui` lexer.
+// Zone: host-tool | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Read tests/medui/ParserTests.cpp lexer cases first. Columns count UTF-8 bytes, matching mdux-docs-lint;
+//      switching to code points shifts every diagnostic column an agent parses.
+//
+// One pass, one character of lookahead, no backtracking. The grammar does not need more, and a
+// lexer a reviewer can hold in their head is worth more here than one that is clever.
+
 module;
 
 module mdux.tools.medui.lexer;

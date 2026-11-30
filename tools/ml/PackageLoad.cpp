@@ -1,9 +1,14 @@
-/**
- * @file PackageLoad.cpp
- * @brief Implementation of the host-side package reader.
- *
- * @compliance ADR-008 Zero-SOUP ML inference
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — mdux.tools.ml.packageload
+// Role: Implementation of the host-side package reader.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read PackageLoad.cppm and tests/ml/WeightSwapTests.cpp first. Digest checks on package.json and the weight blob
+//      must precede building spans; loosening them lets a swapped weight file load unnoticed.
+
 module;
 
 module mdux.tools.ml.packageload;

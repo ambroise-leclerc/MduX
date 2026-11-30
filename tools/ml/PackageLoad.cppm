@@ -1,26 +1,31 @@
-/**
- * @file PackageLoad.cppm
- * @brief Host-tools-zone reader turning `package.json` back into a `ModelPackage`.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * `mdux.ml.runtime` deliberately does not parse anything: it takes a `ModelPackage` whose spans
- * point at data the caller already has. On a real device that data is generated source. This
- * module is the other way of getting one - parse the committed `package.json` - and it lives in
- * the host-tools zone precisely so that the governed runtime keeps having no parser in it.
- *
- * The weight-swap test deliberately keeps using this path because it loads two committed packages
- * dynamically. Device targets instead use `mdux-mlemit`'s generated `constexpr` package and link
- * no host-tools module (issue #153).
- *
- * ## Why the result is a `unique_ptr`
- *
- * `ModelPackage` is a view: its `layers` and `goldens` spans point into the loaded object's own
- * vectors. Moving that object would leave the spans pointing at the moved-from storage. Returning
- * a `unique_ptr` gives the storage a stable address for its whole lifetime, which is the property
- * the view type needs and the one a value return cannot provide.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — mdux.tools.ml.packageload
+// Role: Host-tools-zone reader turning `package.json` back into a `ModelPackage`.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read ADR-008 and include/mdux/ml/Runtime.cppm first. This parser exists so mdux.ml.runtime has none; never move
+//      parsing into the governed runtime, and keep LoadedPackage owning what its spans view.
+//
+// `mdux.ml.runtime` deliberately does not parse anything: it takes a `ModelPackage` whose spans
+// point at data the caller already has. On a real device that data is generated source. This
+// module is the other way of getting one - parse the committed `package.json` - and it lives in
+// the host-tools zone precisely so that the governed runtime keeps having no parser in it.
+//
+// The weight-swap test deliberately keeps using this path because it loads two committed packages
+// dynamically. Device targets instead use `mdux-mlemit`'s generated `constexpr` package and link
+// no host-tools module (issue #153).
+//
+// ## Why the result is a `unique_ptr`
+//
+// `ModelPackage` is a view: its `layers` and `goldens` spans point into the loaded object's own
+// vectors. Moving that object would leave the spans pointing at the moved-from storage. Returning
+// a `unique_ptr` gives the storage a stable address for its whole lifetime, which is the property
+// the view type needs and the one a value return cannot provide.
+
 module;
 
 export module mdux.tools.ml.packageload;

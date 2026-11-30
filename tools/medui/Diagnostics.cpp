@@ -1,15 +1,20 @@
-/**
- * @file Diagnostics.cpp
- * @brief The `.medui` diagnostic registry table.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- *
- * The table is the interesting part of this file; everything else is lookup. Each row's `summary`
- * says what the code means rather than what one call site happened to print, because the summary is
- * what a reader consults when deciding whether an existing code already covers a new situation -
- * and reusing a code whose meaning nearly fits is how a stable identifier stops being stable.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-12
+//
+// MduX — mdux.tools.medui.diagnostics
+// Role: The `.medui` diagnostic registry table.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Read tests/medui/DiagnosticsTests.cpp and the block layout on the enum in Diagnostics.cppm. Never renumber or
+//      reuse a code: summaries define meaning, and agents key off the stable identifier.
+//
+// The table is the interesting part of this file; everything else is lookup. Each row's `summary`
+// says what the code means rather than what one call site happened to print, because the summary is
+// what a reader consults when deciding whether an existing code already covers a new situation -
+// and reusing a code whose meaning nearly fits is how a stable identifier stops being stable.
+
 module;
 
 module mdux.tools.medui.diagnostics;

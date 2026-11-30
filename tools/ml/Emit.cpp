@@ -1,7 +1,13 @@
-/**
- * @file Emit.cpp
- * @brief Implementation of the model package's two C++ renderings.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-31
+//
+// MduX — mdux.tools.ml.emit
+// Role: Implementation of the model package's two C++ renderings.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read tests/ml/EmitTests.cpp and GeneratedModelConsumers.hpp first. The module and header renderings must stay
+//      byte-equivalent views of package.json; diverging one breaks a consumer only on its build path.
+
 module;
 
 module mdux.tools.ml.emit;

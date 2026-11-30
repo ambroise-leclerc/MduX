@@ -1,31 +1,36 @@
-/**
- * @file ScenarioDriver.hpp
- * @brief Host-only dynamic-evidence driver: replays a committed `.scenario` and verifies the frames
- *        its `capture` markers settle, in every approved locale (#321, ADR-021).
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-014 What rendered-truth verification checks, and what it cannot
- * @compliance ADR-020 Bounded interaction scenarios and their replay
- * @compliance ADR-021 Dynamic scenario-capture evidence and its CI gate
- *
- * `mdux-verify-ui` renders a screen's **static** bindings. This renders the frame a scenario's
- * interaction produced: it drives the committed `.scenario` through the assembled `updateMonitor()`
- * loop (the same `ScenarioRunner` / `EventQueue` / `FieldEditor` path #320 delivered), and for each
- * `capture` marker records the settled `DemoState` through the production offscreen adapter, once per
- * approved locale. It then discharges two obligation kinds:
- *
- *  - **binding** - the state each `advance` settled equals the scenario's pinned `Expect` values,
- *    per locale (`ScenarioRunner`'s own per-step outcome);
- *  - **rendered** - each capture frame satisfies the screen's own golden and mandatory-text
- *    obligations, via `mdux::tools::verify::evaluateFrame()` - the identical `mdux.verify`
- *    predicates and artifact-derived expectations the screen gate runs, on a different frame.
- *
- * plus a **capture** obligation per declared marker: the replay reached it and the readback formed.
- *
- * The governed predicates and the atomic bundle publish are not here; they are `mdux.verify`'s and
- * `mdux.tools.verify.artifact`'s. This tool owns artifact I/O, the replay wiring, a headless device
- * and the complete obligation enumeration. It is neither installed nor linked into a device target.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-10
+//
+// MduX — tools/verify-scenario
+// Role: Host-only dynamic-evidence driver: replays a committed `.scenario` and verifies the frames its `capture`
+//       markers settle, in every approved locale (#321, ADR-021).
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-014 What rendered-truth verification checks, and what it cannot
+// Compliance: ADR-020 Bounded interaction scenarios and their replay
+// Compliance: ADR-021 Dynamic scenario-capture evidence and its CI gate
+// LLM: Read ADR-021 and ADR-020 first. This stays a plain header, not a module, because it links global-module examples
+//      replay glue; converting it to a module causes a Clang linkage mismatch.
+//
+// `mdux-verify-ui` renders a screen's **static** bindings. This renders the frame a scenario's
+// interaction produced: it drives the committed `.scenario` through the assembled `updateMonitor()`
+// loop (the same `ScenarioRunner` / `EventQueue` / `FieldEditor` path #320 delivered), and for each
+// `capture` marker records the settled `DemoState` through the production offscreen adapter, once per
+// approved locale. It then discharges two obligation kinds:
+//
+//  - **binding** - the state each `advance` settled equals the scenario's pinned `Expect` values,
+//    per locale (`ScenarioRunner`'s own per-step outcome);
+//  - **rendered** - each capture frame satisfies the screen's own golden and mandatory-text
+//    obligations, via `mdux::tools::verify::evaluateFrame()` - the identical `mdux.verify`
+//    predicates and artifact-derived expectations the screen gate runs, on a different frame.
+//
+// plus a **capture** obligation per declared marker: the replay reached it and the readback formed.
+//
+// The governed predicates and the atomic bundle publish are not here; they are `mdux.verify`'s and
+// `mdux.tools.verify.artifact`'s. This tool owns artifact I/O, the replay wiring, a headless device
+// and the complete obligation enumeration. It is neither installed nor linked into a device target.
+
 #pragma once
 
 /**

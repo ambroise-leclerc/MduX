@@ -1,6 +1,13 @@
-/** @file Input.cppm
- * @brief Host input reader seam for request-owned, confined source snapshots.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-14
+//
+// MduX — mdux.tools.input
+// Role: Host input reader seam for request-owned, confined source snapshots.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read readInput() in tools/medui/Compile.cpp, its only consumer. An empty optional means refused or unreadable;
+//      returning partial bytes instead would let mdux-preview compile a source outside its confined snapshot.
+
 module;
 
 export module mdux.tools.input;

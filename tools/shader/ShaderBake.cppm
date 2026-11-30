@@ -1,40 +1,45 @@
-/**
- * @file ShaderBake.cppm
- * @brief The shader baker's recipe model and bake/verify core, separated from `main()`.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-005 Error handling and exceptions policy (host tools may throw)
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * ## One code path for bake and verify
- *
- * `run()` produces the whole artifact set in memory - `package.json`, `report.json` and the binary
- * sidecar - and only then does the caller either write those bytes or compare them. ADR-007 asks
- * for this explicitly, and the reason is worth restating: if verify were a second implementation,
- * a CI check comparing a baker against a different baker would prove nothing about either. Here
- * the two modes differ in what they do with `BakeOutputs`, and in nothing else.
- *
- * ## A recipe
- *
- * ```toml
- * [package]
- * id      = "mdux-ui"
- * sidecar = "shaders.spv"
- *
- * [modules]
- * ids     = ["ui.vert", "ui.frag"]
- * sources = ["generated/shader/mdux-ui/ui.vert.spv", "generated/shader/mdux-ui/ui.frag.spv"]
- * ```
- *
- * Two parallel arrays rather than the `[[module]]` array-of-tables TOML would normally use:
- * `mdux.tools.toml` implements a deliberate subset with no arrays of tables, and widening the
- * shared parser to suit one baker would be the wrong trade. `parseRecipe()` requires the arrays to
- * be the same length and says so by name when they are not.
- *
- * Modules are recorded in recipe order and the sidecar concatenates them in that order, so the
- * committed artifact is a function of the recipe rather than of directory iteration order - which
- * differs between filesystems and would break byte-identity between two developers.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — mdux.tools.shaderbake
+// Role: The shader baker's recipe model and bake/verify core, separated from `main()`.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-005 Error handling and exceptions policy (host tools may throw)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read ADR-007 and recipes/shader/mdux-ui.toml first. run() must build package.json, report.json and the sidecar
+//      before any write or compare, so verify remains the same code path as bake.
+//
+// ## One code path for bake and verify
+//
+// `run()` produces the whole artifact set in memory - `package.json`, `report.json` and the binary
+// sidecar - and only then does the caller either write those bytes or compare them. ADR-007 asks
+// for this explicitly, and the reason is worth restating: if verify were a second implementation,
+// a CI check comparing a baker against a different baker would prove nothing about either. Here
+// the two modes differ in what they do with `BakeOutputs`, and in nothing else.
+//
+// ## A recipe
+//
+// ```toml
+// [package]
+// id      = "mdux-ui"
+// sidecar = "shaders.spv"
+//
+// [modules]
+// ids     = ["ui.vert", "ui.frag"]
+// sources = ["generated/shader/mdux-ui/ui.vert.spv", "generated/shader/mdux-ui/ui.frag.spv"]
+// ```
+//
+// Two parallel arrays rather than the `[[module]]` array-of-tables TOML would normally use:
+// `mdux.tools.toml` implements a deliberate subset with no arrays of tables, and widening the
+// shared parser to suit one baker would be the wrong trade. `parseRecipe()` requires the arrays to
+// be the same length and says so by name when they are not.
+//
+// Modules are recorded in recipe order and the sidecar concatenates them in that order, so the
+// committed artifact is a function of the recipe rather than of directory iteration order - which
+// differs between filesystems and would break byte-identity between two developers.
+
 module;
 
 export module mdux.tools.shaderbake;

@@ -1,13 +1,18 @@
-/**
- * @file AtlasPacker.cpp
- * @brief Implementation of the host-only shelf atlas packer.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * See AtlasPacker.cppm for why shelf placement rather than skyline, and why the sheet is retried
- * from scratch at each candidate size rather than grown incrementally.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-08
+//
+// MduX — mdux.tools.atlaspacker
+// Role: Implementation of the host-only shelf atlas packer.
+// Zone: host-tool | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read AtlasPacker.cppm and tests/text/AtlasPackerTests.cpp first. pack() is noexcept, so the catch around vector
+//      growth must stay; placement order is committed in the atlas, so any heuristic change rebakes fonts.
+//
+// See AtlasPacker.cppm for why shelf placement rather than skyline, and why the sheet is retried
+// from scratch at each candidate size rather than grown incrementally.
+
 module;
 
 module mdux.tools.atlaspacker;
