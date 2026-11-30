@@ -35,7 +35,7 @@ because the history is unavailable.
   `DegenerateRect` for a rectangle with no area); `setOpacity()` cannot fail.
 - **Each primitive's worst-case cost is a `constexpr PrimitiveCost`** in the governed module, where
   epic #388's H2 cost model will read it; every one is proved exact by a unit test.
-- **[ADR-029](docs/adr/ADR-029-draw-primitives-by-tessellation.md) (Proposed)** argues tessellation
+- **[ADR-029](docs/adr/ADR-029-draw-primitives-by-tessellation.md) (Accepted)** argues tessellation
   over analytic shader coverage (pixel stability under exact comparison), records toolchain-independent
   trigonometry (pinned by a `determinism` scenario), leaves gradients and shadows out, and registers
   `HAZ-DRAW-001`-`005`. The baked UI shader and every committed artifact are unchanged.

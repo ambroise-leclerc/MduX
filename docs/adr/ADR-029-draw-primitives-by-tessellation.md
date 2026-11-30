@@ -1,7 +1,7 @@
 # ADR-029: Draw primitives by tessellation, with gradients and shadows left out
 
 ## Status
-Proposed (maintainer acceptance). Epic #388 child A3, issue #397.
+**Accepted**, 2026-11-30, by maintainer approval of PR #405. Epic #388 child A3, issue #397.
 
 ## Context
 
@@ -222,5 +222,6 @@ acceptability; a manufacturer integrating MduX assesses them in its own device c
 
 ## Approval
 - **Decision Date**: 2026-11-30
-- **Approved By**: pending maintainer acceptance
+- **Approved By**: Ambroise Leclerc, maintainer, by approving PR #405, which carries this ADR and
+  the implementation of #397
 - **Review Date**: when a component first needs antialiasing, a gradient or a shadow
