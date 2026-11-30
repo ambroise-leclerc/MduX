@@ -121,6 +121,37 @@ struct UnitVector {
 }
 
 /**
+ * @brief Whether a tessellated mesh still covers any area once its vertices are floats.
+ *
+ * A primitive's parameters can describe an area that its float vertices no longer do: a 1 px line
+ * at y = 1e8, where float's spacing is 8, has two distinct edges in double and one in float. The
+ * parameter checks cannot see that - it is a property of the conversion - so it is measured on the
+ * converted vertices, as the sum of every triangle's doubled area, and a mesh whose sum is zero is
+ * refused instead of being recorded as a primitive that draws nothing.
+ *
+ * Relative to the first vertex and accumulated in double, for `addSolidQuad()`'s reason: over
+ * absolute coordinates the products cancel and a small area far from the origin reads as none.
+ */
+[[nodiscard]] bool coversArea(std::span<const UiVertex> vertices, std::span<const Index> indices) noexcept {
+    const double originX = vertices[0].x;
+    const double originY = vertices[0].y;
+    double doubledArea = 0.0;
+    for (std::size_t t = 0; t + 2 < indices.size(); t += 3) {
+        const UiVertex& a = vertices[indices[t]];
+        const UiVertex& b = vertices[indices[t + 1]];
+        const UiVertex& c = vertices[indices[t + 2]];
+        const double ax = static_cast<double>(a.x) - originX;
+        const double ay = static_cast<double>(a.y) - originY;
+        const double bx = static_cast<double>(b.x) - originX;
+        const double by = static_cast<double>(b.y) - originY;
+        const double cx = static_cast<double>(c.x) - originX;
+        const double cy = static_cast<double>(c.y) - originY;
+        doubledArea += std::fabs(((bx - ax) * (cy - ay)) - ((cx - ax) * (by - ay)));
+    }
+    return doubledArea > 0.0;
+}
+
+/**
  * @brief Writes the outline of a rounded rectangle into `out`, clockwise from the top-left corner.
  *
  * Each corner is `cornerSegments + 1` points on a quarter circle, first point and last included,
@@ -184,7 +215,7 @@ std::string_view describe(DrawError error) noexcept {
     case DrawError::DegenerateQuad:
         return "a quad's corners enclose no area, or one of them is not finite";
     case DrawError::DegenerateShape:
-        return "a line, rounded rectangle, border, arc or ring has parameters that describe no area";
+        return "a line, rounded rectangle, border, arc or ring describes no area, in its parameters or its float vertices";
     case DrawError::EmptyClip:
         return "a clip leaves nothing visible";
     }
@@ -414,6 +445,9 @@ ResultVoid<DrawError> DrawList::addLine(Point2F from, Point2F to, float width,
     for (std::size_t i = 0; i < corners.size(); ++i) {
         vertices[i] = solidVertex(corners[i][0], corners[i][1], packed);
     }
+    if (!coversArea(vertices, quadIndices)) {
+        return err(DrawError::DegenerateShape);
+    }
     return appendQuad(vertices);
 }
 
@@ -450,6 +484,9 @@ ResultVoid<DrawError> DrawList::addRoundedRect(const mdux::core::Rect& rect, mdu
         indices[(3 * i) + 0] = 0;
         indices[(3 * i) + 1] = static_cast<Index>(1 + i);
         indices[(3 * i) + 2] = static_cast<Index>(1 + ((i + 1) % outlinePoints));
+    }
+    if (!coversArea(vertices, indices)) {
+        return err(DrawError::DegenerateShape);
     }
     return appendMesh(vertices, indices);
 }
@@ -495,6 +532,9 @@ ResultVoid<DrawError> DrawList::addBorder(const mdux::core::Rect& rect, mdux::co
             indices[(6 * i) + k] = quad[k];
         }
     }
+    if (!coversArea(vertices, indices)) {
+        return err(DrawError::DegenerateShape);
+    }
     return appendMesh(vertices, indices);
 }
 
@@ -523,7 +563,10 @@ ResultVoid<DrawError> DrawList::addArc(Point2F center, float outerRadius, float 
     const double cy = center.y;
     const double outer = outerRadius;
     const double inner = static_cast<double>(outerRadius) - static_cast<double>(thickness);
-    const double start = startDegrees;
+    // Reduced before the per-segment offsets are added, not after: at a start of 1e20 a double's
+    // spacing is far above 360, so `start + offset` would be `start` for every segment and the band
+    // would collapse onto one angle. fmod is exact, so a start already within a turn is unchanged.
+    const double start = std::fmod(static_cast<double>(startDegrees), 360.0);
     const double sweep = sweepDegrees;
     const std::uint32_t packed = packColor(applyOpacity(color, opacity_));
 
@@ -556,8 +599,12 @@ ResultVoid<DrawError> DrawList::addArc(Point2F center, float outerRadius, float 
             indices[(6 * i) + k] = quad[k];
         }
     }
-    return appendMesh(std::span<const UiVertex>{vertices.data(), 2 * pairs},
-                      std::span<const Index>{indices.data(), 6 * segments});
+    const std::span<const UiVertex> usedVertices{vertices.data(), 2 * pairs};
+    const std::span<const Index> usedIndices{indices.data(), 6 * segments};
+    if (!coversArea(usedVertices, usedIndices)) {
+        return err(DrawError::DegenerateShape);
+    }
+    return appendMesh(usedVertices, usedIndices);
 }
 
 ResultVoid<DrawError> DrawList::addRing(Point2F center, float outerRadius, float thickness,
@@ -567,6 +614,14 @@ ResultVoid<DrawError> DrawList::addRing(Point2F center, float outerRadius, float
 
 ResultVoid<DrawError> DrawList::clipTo(const mdux::core::Rect& clip) noexcept {
     if (clip.width <= 0 || clip.height <= 0 || clip.x < 0 || clip.y < 0) {
+        return err(DrawError::EmptyClip);
+    }
+    // A scissor's offset plus its extent must not exceed INT32_MAX, so a clip whose far edge does
+    // would be accepted here and become an invalid vkCmdSetScissor in the renderer. Measured in 64
+    // bits, where the sum cannot itself overflow.
+    constexpr std::int64_t scissorLimit = std::numeric_limits<std::int32_t>::max();
+    if (static_cast<std::int64_t>(clip.x) + clip.width > scissorLimit ||
+        static_cast<std::int64_t>(clip.y) + clip.height > scissorLimit) {
         return err(DrawError::EmptyClip);
     }
     if (noClip(clip_)) {

@@ -107,7 +107,8 @@ The chord error is `r × (1 − cos(π/32))`: under 0.12 px for a corner of radi
 more smoothly at the price of a cost that depends on a field's value; the fixed count keeps the cost
 a function of the primitive's kind alone, which is what AC-03 asks.
 
-An arc's ends lie exactly on the requested angles — its sweep is divided evenly, not rounded to a
+The start angle is reduced modulo 360° before the sweep is divided, so a start of `1e20` still
+draws a band rather than collapsing every segment onto one angle. An arc's ends lie exactly on the requested angles — its sweep is divided evenly, not rounded to a
 table — so an arc gauge's value is drawn where the value is. A ring closes on its own first pair of
 vertices rather than recomputing them at 360°, so its seam shares bit-identical vertices and no
 pixel is covered twice or missed.
@@ -115,15 +116,17 @@ pixel is covered twice or missed.
 ### D4 — Refuse rather than clamp; clip by intersection; opacity per primitive
 
 - A primitive whose parameters describe no area — a zero-length line, a radius above half the
-  shorter side, a band thicker than its radius, a sweep beyond a full turn, a non-finite value, or a
-  coordinate a float cannot hold — is refused (`DegenerateShape`, or `DegenerateRect` for a rectangle
+  shorter side, a band thicker than its radius, a sweep beyond a full turn, a non-finite value, a
+  coordinate a float cannot hold, or vertices that collapse to no area once converted to float (a
+  1 px line at y = 1e8, where float's spacing is 8 px) — is refused (`DegenerateShape`, or `DegenerateRect` for a rectangle
   with no area) and records nothing. A clamped radius would be a different shape from the one the
   caller declared ([ADR-026](ADR-026-component-admission-criteria.md) AC-04).
 - `clipTo()` narrows the clip in force to its intersection with a child's, so nested content can
   never draw outside its parent. An intersection that is empty is refused as `EmptyClip`, leaving the
   clip in force: the empty `Rect` already means "no clip", and recording it would draw the content
   everywhere instead of nowhere. A clip with a negative origin is refused for the same reason the
-  scissor it becomes cannot have one. `setClip()` is unchanged and still replaces the clip.
+  scissor it becomes cannot have one, and so is a clip whose far edge passes `INT32_MAX`. `setClip()`
+  is unchanged and still replaces the clip.
 - `setOpacity()` scales the alpha of every subsequent primitive's colour by `applyOpacity()`, in
   integers on the CPU — exact at 255 and at 0, so the byte in the vertex is the byte a test predicts.
   It is constant per primitive, not a group opacity: overlapping translucent primitives blend with

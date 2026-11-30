@@ -160,7 +160,7 @@ enum class DrawError : std::uint8_t {
     DegenerateRect,          ///< zero or negative width or height
     WrongList,               ///< a rollback marker names a position in a different list, or none
     DegenerateQuad,          ///< a quad's corners enclose no area, or one of them is not finite
-    DegenerateShape,         ///< a line, rounded rectangle, border, arc or ring whose parameters describe no area (#397)
+    DegenerateShape,         ///< a line, rounded rectangle, border, arc or ring whose parameters, or whose float vertices, describe no area (#397)
     EmptyClip,               ///< a clip that leaves nothing visible: empty, off the surface's origin, or disjoint from the clip in force (#397)
 };
 
@@ -204,6 +204,10 @@ enum class DrawError : std::uint8_t {
  * primitive's own unit test proves is met exactly on its worst case. A component states its cost as
  * a sum of these, which is why the constants are `constexpr` in the governed module rather than a
  * table in a document - the compiler and the runtime then read one number, not two copies of it.
+ *
+ * Every tessellated primitive is refused as `DegenerateShape` when its vertices, once converted to
+ * float, cover no area at all - a 1 px line at y = 1e8, where float's spacing is 8 px, is a valid
+ * request that no float vertex can draw. A primitive is recorded only if it draws something.
  *
  * `commands` is at most one for every primitive, and it is charged only when the primitive is the
  * first in the list or the first after a clip change. `setClip()`, `clipTo()` and `setOpacity()`
@@ -401,7 +405,8 @@ public:
      * With no clip in force it sets `clip`; otherwise the new clip is the overlap of the two, so a
      * child can never draw outside a parent that clipped it. Refused as `EmptyClip`, with the clip
      * in force unchanged, when `clip` has no area, starts left of or above the surface's origin (a
-     * scissor offset cannot be negative), or does not overlap the clip in force.
+     * scissor offset cannot be negative), ends beyond `INT32_MAX` (nor can a scissor's far edge), or
+     * does not overlap the clip in force.
      *
      * The refusal is the point of returning a result: an empty intersection cannot be recorded as a
      * clip, because the empty `Rect` already means "no clip" - recording it would draw the content

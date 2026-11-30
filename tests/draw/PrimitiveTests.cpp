@@ -265,6 +265,8 @@ const mdux::spec::Register lineRefusals{
                       expectRefused(list.addLine({.x = 0, .y = 0}, {.x = 5, .y = 5}, nan, white), "NaN width");
                       expectRefused(list.addLine({.x = nan, .y = 0}, {.x = 5, .y = 5}, 1.0F, white), "NaN point");
                       expectRefused(list.addLine({.x = 0, .y = 0}, {.x = inf, .y = 5}, 1.0F, white), "infinite point");
+                      expectRefused(list.addLine({.x = 0, .y = 1e8F}, {.x = 50, .y = 1e8F}, 1.0F, white),
+                                    "a 1 px line where float's spacing is 8 px: distinct in double, one edge in float");
                       expectRefused(list.addLine({.x = -3e38F, .y = 3e38F}, {.x = 3e38F, .y = 3e38F}, 3e38F, white),
                                     "corners that overflow to infinity");
                       checks.expect(untouched(list), "nothing recorded");
@@ -529,6 +531,32 @@ const mdux::spec::Register arcArbitraryEnd{
             .Execute();
     }};
 
+const mdux::spec::Register hugeStartAngle{
+    "An arc whose start is many turns away is drawn as the same arc a reduced start draws", "evidence-unit", [] {
+        return speclab::Test("draw-arc-huge-start")
+            .Given("an arc starting at 1e20 degrees, and the same arc starting at 1e20 mod 360", [] {})
+            .When("both are recorded", [] {})
+            .Then("they record the same vertices, and the band is not collapsed onto one angle",
+                  [] {
+                      // 1e20 is exactly representable as a float's value, and fmod is exact, so the
+                      // reduced start below is the one the module must compute internally.
+                      const auto reduced = static_cast<float>(std::fmod(static_cast<double>(1e20F), 360.0));
+                      Roomy a;
+                      Roomy b;
+                      DrawList far = created(a);
+                      DrawList near = created(b);
+                      requireAdded(far.addArc({.x = 50, .y = 50}, 20.0F, 5.0F, 1e20F, 90.0F, white), "far start");
+                      requireAdded(near.addArc({.x = 50, .y = 50}, 20.0F, 5.0F, reduced, 90.0F, white), "reduced start");
+                      mdux::spec::Checks checks;
+                      checks.expect(std::ranges::equal(far.vertices(), near.vertices()), "the same vertices");
+                      const auto v = far.vertices();
+                      checks.expect(v.size() == 34 && (v[0].x != v[32].x || v[0].y != v[32].y),
+                                    "the band's two ends are different points");
+                      checks.raise();
+                  })
+            .Execute();
+    }};
+
 const mdux::spec::Register ringCloses{
     "A ring closes on its own first vertices, and a full-thickness ring is a disc", "evidence-unit", [] {
         return speclab::Test("draw-ring-closes")
@@ -615,6 +643,8 @@ const mdux::spec::Register arcRefusals{
                       expectRefused(list.addArc(c, 10.0F, 2.0F, nan, 90.0F, white), "NaN start");
                       expectRefused(list.addArc({.x = nan, .y = 0}, 10.0F, 2.0F, 0.0F, 90.0F, white), "NaN centre");
                       expectRefused(list.addRing(c, -4.0F, 2.0F, white), "negative ring radius");
+                      expectRefused(list.addRing({.x = 1e8F, .y = 1e8F}, 1.0F, 1.0F, white),
+                                    "a disc smaller than float's spacing at its centre collapses to a point");
                       checks.expect(untouched(list), "nothing recorded");
                       checks.raise();
                   })
@@ -671,6 +701,10 @@ const mdux::spec::Register clipToEmptyRefused{
                       checks.expect(refused(list.clipTo({.x = 12, .y = 12, .width = 0, .height = 5}), "empty") ==
                                         DrawError::EmptyClip,
                                     "an empty clip");
+                      checks.expect(refused(list.clipTo({.x = std::numeric_limits<core::Px>::max(), .y = 12, .width = 1,
+                                                         .height = 5}),
+                                            "far edge past INT32_MAX") == DrawError::EmptyClip,
+                                    "a clip whose far edge no scissor can express");
                       checks.expect(refused(list.clipTo({.x = -1, .y = 12, .width = 50, .height = 5}), "negative") ==
                                         DrawError::EmptyClip,
                                     "a clip left of the surface");
