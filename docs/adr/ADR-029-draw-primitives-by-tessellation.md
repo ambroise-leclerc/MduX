@@ -60,10 +60,10 @@ No certification claim follows from this decision or from the tests that impleme
 Every new primitive is triangles recorded in `DrawMode::Solid`. The vertex layout, the fragment
 modes and the baked shader package under `generated/shader/mdux-ui/` are unchanged, so the
 committed artifact keeps its digest and stays byte-verified by the `evidence` label on every leg
-exactly as before: each evidence leg bakes `mdux-ui` in the build tree and byte-compares the result
-with the committed artifact, and it still matches because nothing it bakes changed. The committed
-artifact is therefore not regenerated. That is a deviation from #397's re-bake acceptance criterion,
-stated in PR #405 and accepted by the maintainer with this ADR.
+exactly as before: each evidence leg bakes the UI shader package in the build tree and
+byte-compares the result with the committed artifact, and it still matches because nothing it bakes
+changed. The committed artifact is therefore not regenerated. That is a deviation from #397's
+re-bake acceptance criterion, stated in PR #405 and accepted by the maintainer with this ADR.
 
 Curves are **aliased**: a pixel is the primitive's colour when its centre is inside the
 tessellated polygon, and untouched otherwise. That is the pixel-stability argument: the drawn set
