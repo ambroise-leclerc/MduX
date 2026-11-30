@@ -55,12 +55,14 @@ jobs:
     - name: Set up the verified toolchain
       uses: ./.github/actions/setup-macos-toolchain
 
-    # The compiler cache (#392): cppmcache, installed from a digest pinned in the action, with the
-    # cache develop saved restored and bounded. Saved below, after the build, on develop pushes only.
+    # The compiler cache (#392, #408): cppmcache, installed from a digest pinned in the action, which
+    # restores the newest cache develop saved, keeps it within 1 GiB, and saves it at the end of a
+    # successful develop job. Its key names the compiler; `key` tells apart jobs that share one.
     - name: Set up the compiler cache
       uses: ./.github/actions/setup-compiler-cache
       with:
-        key: cppmcache-macos-clang23-release
+        compiler: ${{ env.MDUX_LLVM_ROOT }}/bin/clang++
+        key: ninja-macos-clang
 
     - name: Configure
       run: cmake --preset ninja-macos-clang -DMDUX_BUILD_PREVIEW=ON -DCACHE_OPTION=cppmcache
@@ -71,14 +73,6 @@ jobs:
     - name: Report compiler cache statistics
       if: ${{ !cancelled() }}
       run: cppmcache -s
-
-    # Saved straight after the build, so a test failure later in the job does not lose it.
-    - name: Save the compiler cache
-      if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
-      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ${{ runner.temp }}/cppmcache-cache
-        key: cppmcache-macos-clang23-release-${{ github.sha }}
 
     # Everything except the labels a named step below asserts, so each test runs exactly once (#386).
     # -L and -LE are regex matches against the same label strings, so this exclusion and the named
@@ -218,12 +212,14 @@ jobs:
     - name: Set up the verified toolchain
       uses: ./.github/actions/setup-macos-toolchain
 
-    # The compiler cache (#392): cppmcache, installed from a digest pinned in the action, with the
-    # cache develop saved restored and bounded. Saved below, after the build, on develop pushes only.
+    # The compiler cache (#392, #408): cppmcache, installed from a digest pinned in the action, which
+    # restores the newest cache develop saved, keeps it within 1 GiB, and saves it at the end of a
+    # successful develop job. Its key names the compiler; `key` tells apart jobs that share one.
     - name: Set up the compiler cache
       uses: ./.github/actions/setup-compiler-cache
       with:
-        key: cppmcache-macos-clang23-asan
+        compiler: ${{ env.MDUX_LLVM_ROOT }}/bin/clang++
+        key: ninja-macos-clang-debug-asan-ubsan
 
     - name: Configure ASan and UBSan
       run: |
@@ -239,14 +235,6 @@ jobs:
     - name: Report compiler cache statistics
       if: ${{ !cancelled() }}
       run: cppmcache -s
-
-    # Saved straight after the build, so a test failure later in the job does not lose it.
-    - name: Save the compiler cache
-      if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
-      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ${{ runner.temp }}/cppmcache-cache
-        key: cppmcache-macos-clang23-asan-${{ github.sha }}
 
     - name: Run non-render tests under ASan and UBSan
       env:

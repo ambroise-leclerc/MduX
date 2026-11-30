@@ -1,17 +1,31 @@
 name: Set up the compiler cache
 description: >
   Installs cppmcache with its project's setup action, which checks the archive against digests
-  pinned here before running anything from it, restores the cache develop saved, and bounds its
-  size (#392).
-  Saving stays with the calling job, after its build: a composite action has no post step, and the
-  save policy (develop pushes only) belongs to the workflow.
+  pinned here before running anything from it, restores the newest cache develop saved, brings it
+  within its size limit, and saves it at the end of the job on develop only (#392, #408).
 
 inputs:
+  compiler:
+    description: >
+      The compiler the job builds with (g++, cl, or a path to clang++). Its name and a digest of
+      its version line are part of the cache key, so two compilers never share a cache. Empty to
+      use the CXX environment variable, which no MduX job sets today.
+    required: false
+    default: ""
   key:
     description: >
-      Prefix of the actions/cache key, unique per job: jobs that build differently (compiler,
-      sanitizers) must not restore each other's caches.
+      What tells this job's cache apart from another job's with the same compiler on the same
+      runner, such as the configure preset: the Release and the ASan/UBSan jobs on macOS build with
+      one clang++ and must not restore each other's caches.
     required: true
+
+outputs:
+  cache-key:
+    description: The key the cache is saved under, without the run id and attempt that end it.
+    value: ${{ steps.cppmcache.outputs.cache-key }}
+  saves:
+    description: Whether this run saves the cache at the end of the job, "true" or "false".
+    value: ${{ steps.cppmcache.outputs.saves }}
 
 runs:
   using: composite
@@ -24,51 +38,36 @@ runs:
     # The action is pinned by commit, and the binary by the digests below, which the action compares
     # with the archive before extracting it or running anything from it. Without them it would
     # check the archive only against the release's own SHA256SUMS, which a replaced release would
-    # replace too (ambroise-leclerc/cppmcache#31, added in 0.1.2 for this repository). The token it
-    # uses to look up a release is not needed with a fixed version, and it drops it before the
-    # binary runs. It sets CPPMCACHE_DIR, CPPMCACHE_BASEDIR and CPPMCACHE_COMPILERCHECK=content; its
-    # own actions/cache step is off, because saving and restoring follow this repository's policy.
+    # replace too (ambroise-leclerc/cppmcache#31). The token it uses to look up a release is not
+    # needed with a fixed version, and it drops it before the binary runs. It sets CPPMCACHE_DIR,
+    # CPPMCACHE_BASEDIR, CPPMCACHE_COMPILERCHECK=content and CPPMCACHE_MAXSIZE.
     # A change of version is a change of the commit, the version and these three digests.
-    - name: Install cppmcache
-      uses: ambroise-leclerc/cppmcache@0138ea88fb5ab32fc9d0bfc4d4804592bc7463cb # v0.1.3
-      with:
-        version: 0.1.3
-        sha256sums: |
-          daab65d76ca552546eebd6c1b9bedea10ec5cbd2fa564456bc098516ee13b9c6  cppmcache-0.1.3-linux-x86_64.tar.gz
-          b27c4aefa47e602fca3c917f86975b10ec919bb43af73fd4c8f8904261006996  cppmcache-0.1.3-macos-arm64.tar.gz
-          5bb32c4d0789cf1c27f1a66dc61acd739631de72ff20bae7e6aaf33837872bdb  cppmcache-0.1.3-windows-x86_64.zip
-        cache: "false"
-
-    # Pull requests restore the newest cache develop saved and never save their own, so one branch
-    # cannot seed another's objects.
-    - name: Restore the compiler cache
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ${{ runner.temp }}/cppmcache-cache
-        key: ${{ inputs.key }}-${{ github.sha }}
-        restore-keys: ${{ inputs.key }}-
-
-    # cppmcache has no eviction. A restored cache that has grown past 1 GiB, the limit the Clang and
-    # macOS jobs gave ccache, is dropped whole, and this run repopulates it. The check is made
-    # before the build on purpose: made before the save, it would have develop save an empty cache.
-    # What is saved can therefore exceed the limit, by at most what one build adds, until the next
-    # run. Superseded caches are deleted by prune-compiler-cache.yml once develop has saved a newer one.
     #
-    # A measurement that fails fails the step: read as 0 MiB, it would switch the bound off for good.
-    # CPPMCACHE_DIR is a native path on Windows, so the directory is named here by the POSIX form of
-    # the path the restore step used.
-    - name: Bound the compiler cache
-      shell: bash
-      run: |
-        set -euo pipefail
-        cache_directory="${RUNNER_TEMP}/cppmcache-cache"
-        if command -v cygpath > /dev/null; then cache_directory="$(cygpath -u "$cache_directory")"; fi
-        size_mb="$(du -sm "$cache_directory" | cut -f1)"
-        if ! [[ "$size_mb" =~ ^[0-9]+$ ]]; then
-          echo "::error::Could not measure the compiler cache at ${cache_directory}: du printed '${size_mb}'."
-          exit 1
-        fi
-        echo "compiler cache: ${size_mb} MiB"
-        if [ "$size_mb" -gt 1024 ]; then
-          cppmcache -C
-        fi
+    # Caching is the action's own since 0.4.0 (#408):
+    # - Every run restores the newest cache saved under its key, which names the OS, the
+    #   architecture, the compiler and `key`. Only develop saves (`save: develop`), so a pull
+    #   request restores what develop saved and saves nothing: one branch cannot seed another's
+    #   objects. Each develop run saves a new entry; prune-compiler-cache.yml deletes the older ones.
+    # - cppmcache evicts the entries used least recently beyond `max-size`. The restored cache is
+    #   brought within it before the build and each compilation that stores something evicts as
+    #   needed, so what develop saves stays within 1 GiB, the limit the Clang and macOS jobs gave
+    #   ccache. A hit counts as a use: what develop still builds survives, what it no longer builds
+    #   goes, instead of the whole cache being dropped once it grew past the limit.
+    # - The save is actions/cache's post step, which runs at the end of the job and only when the
+    #   job succeeded. A develop run whose tests fail therefore saves nothing, where the save used to
+    #   follow the build directly; the next green develop run saves, and a failing develop run is the
+    #   exception. Keeping a save step of our own for that case would bring back the policy this
+    #   action now owns (#408, option 1).
+    - name: Install cppmcache and restore its cache
+      id: cppmcache
+      uses: ambroise-leclerc/cppmcache@b5e6cacc0de932dd06285534f84fe114eefb82e0 # v0.4.0
+      with:
+        version: 0.4.0
+        sha256sums: |
+          1e051bf0538860b1ffd06cf858c0f267223b225ab47bd83689e51634f9bd7f5b  cppmcache-0.4.0-linux-x86_64.tar.gz
+          c7057c79f7addca1e24b8246d0df65d9a4190a3c7b6d37cd20219f353bb3d764  cppmcache-0.4.0-macos-arm64.tar.gz
+          7363a62631133982e44067ad1e2f3f1b2139b6c4bd7dfc8438fa779c1aa841bb  cppmcache-0.4.0-windows-x86_64.zip
+        save: develop
+        max-size: 1G
+        compiler: ${{ inputs.compiler }}
+        cache-key: ${{ inputs.key }}

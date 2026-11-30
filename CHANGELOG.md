@@ -25,6 +25,25 @@ because the history is unavailable.
 
 ## Unreleased
 
+### Compiler cache: cppmcache 0.4.0 restores, bounds and saves its own cache (#408)
+
+- **CI moves from cppmcache 0.1.3 to 0.4.0**, and `.github/actions/setup-compiler-cache` is now
+  cppmcache's setup action alone, pinned by commit and given the release's three SHA-256 digests.
+  The restore step, the `du`-then-`cppmcache -C` bound and the five jobs' save steps are gone.
+- **Eviction replaces dropping the cache whole.** cppmcache 0.4.0 evicts the entries used least
+  recently beyond `max-size` (1G, the limit the jobs already used), and a hit counts as a use: what
+  `develop` still builds survives, and what it no longer builds goes.
+- **The policy is unchanged in substance:** every run restores the newest cache `develop` saved, and
+  only `develop` saves (`save: develop`), so a pull request saves nothing. The key now names the OS,
+  the architecture and the compiler with a digest of its version line, followed by the job's
+  configure preset, which keeps the macOS Release and ASan/UBSan jobs apart.
+- **A `develop` run whose job fails saves nothing.** The save is `actions/cache`'s post step, which
+  runs only when the job succeeds; it used to follow the build directly. The next green `develop`
+  run saves. This was chosen over keeping a save step of our own (#408, option 1).
+- **`prune-compiler-cache.yml` groups entries by the new key's prefix**, without its run id and
+  attempt, keeps the newest of each, and deletes every entry still keyed by commit, which nothing
+  restores any more.
+
 ### Draw primitives: rounded rectangle, border, line, arc and ring, nested clip, opacity (#397)
 
 - **`mdux.draw` records five new primitives** — `addLine`, `addRoundedRect`, `addBorder`, `addArc`

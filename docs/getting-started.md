@@ -147,8 +147,9 @@ than on Clang alone, and has a second negative case: a header created earlier in
 order than one a cached object was compiled with must reach its includer, and so must a header that
 a `__has_include` test looked for and did not find, in a fresh build directory that the populated
 cache must still serve, object by object, for the unchanged units.
-cppmcache has no eviction yet: bound its cache directory yourself, as the CI
-workflows do. It is a prototype; ccache remains the default for local builds.
+Since 0.4.0, cppmcache evicts the entries used least recently once its cache directory exceeds
+`CPPMCACHE_MAXSIZE` (5G by default); CI sets 1G through cppmcache's setup action, which also
+restores and saves the cache (#408). It is a prototype; ccache remains the default for local builds.
 
 ### Selecting suites
 
