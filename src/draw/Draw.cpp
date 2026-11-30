@@ -133,8 +133,8 @@ struct UnitVector {
  * absolute coordinates the products cancel and a small area far from the origin reads as none.
  */
 [[nodiscard]] bool coversArea(std::span<const UiVertex> vertices, std::span<const Index> indices) noexcept {
-    const double originX = vertices[0].x;
-    const double originY = vertices[0].y;
+    const double originX = static_cast<double>(vertices[0].x);
+    const double originY = static_cast<double>(vertices[0].y);
     double doubledArea = 0.0;
     for (std::size_t t = 0; t + 2 < indices.size(); t += 3) {
         const UiVertex& a = vertices[indices[t]];
@@ -427,10 +427,10 @@ ResultVoid<DrawError> DrawList::addLine(Point2F from, Point2F to, float width,
     const double nx = (-dy / length) * half;
     const double ny = (dx / length) * half;
 
-    const double fromX = from.x;
-    const double fromY = from.y;
-    const double toX = to.x;
-    const double toY = to.y;
+    const double fromX = static_cast<double>(from.x);
+    const double fromY = static_cast<double>(from.y);
+    const double toX = static_cast<double>(to.x);
+    const double toY = static_cast<double>(to.y);
     const std::array<std::array<double, 2>, 4> corners{std::array{fromX + nx, fromY + ny},
                                                        std::array{toX + nx, toY + ny},
                                                        std::array{toX - nx, toY - ny},
@@ -559,15 +559,15 @@ ResultVoid<DrawError> DrawList::addArc(Point2F center, float outerRadius, float 
                    static_cast<double>(arcSegmentsPerTurn)));
     const std::uint32_t pairs = closed ? segments : segments + 1;
 
-    const double cx = center.x;
-    const double cy = center.y;
-    const double outer = outerRadius;
+    const double cx = static_cast<double>(center.x);
+    const double cy = static_cast<double>(center.y);
+    const double outer = static_cast<double>(outerRadius);
     const double inner = static_cast<double>(outerRadius) - static_cast<double>(thickness);
     // Reduced before the per-segment offsets are added, not after: at a start of 1e20 a double's
     // spacing is far above 360, so `start + offset` would be `start` for every segment and the band
     // would collapse onto one angle. fmod is exact, so a start already within a turn is unchanged.
     const double start = std::fmod(static_cast<double>(startDegrees), 360.0);
-    const double sweep = sweepDegrees;
+    const double sweep = static_cast<double>(sweepDegrees);
     const std::uint32_t packed = packColor(applyOpacity(color, opacity_));
 
     std::array<UiVertex, arcCost.vertices> vertices{};
