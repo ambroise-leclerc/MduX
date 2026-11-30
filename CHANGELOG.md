@@ -25,6 +25,22 @@ because the history is unavailable.
 
 ## Unreleased
 
+### Draw primitives: rounded rectangle, border, line, arc and ring, nested clip, opacity (#397)
+
+- **`mdux.draw` records five new primitives** — `addLine`, `addRoundedRect`, `addBorder`, `addArc`
+  and `addRing` — tessellated into the existing `Solid` mode, plus `clipTo()` (a clip narrowed to its
+  intersection with the one in force, refused as `EmptyClip` when nothing would stay visible) and
+  `setOpacity()` (a constant alpha scale, in integers, per primitive). Each is allocation-free,
+  all-or-nothing, and refuses rather than clamps (`DegenerateShape`).
+- **Each primitive's worst-case cost is a `constexpr PrimitiveCost`** in the governed module, where
+  epic #388's H2 cost model will read it; every one is proved exact by a unit test.
+- **[ADR-029](docs/adr/ADR-029-draw-primitives-by-tessellation.md) (Proposed)** argues tessellation
+  over analytic shader coverage (pixel stability under exact comparison), records toolchain-independent
+  trigonometry (pinned by a `determinism` scenario), leaves gradients and shadows out, and registers
+  `HAZ-DRAW-001`-`005`. The baked UI shader and every committed artifact are unchanged.
+- Verified by `draw_spec`, the new `draw_noheap_spec` and `draw.noheap.symbolScan`, and eight pixel
+  tests under lavapipe whose expectation is the ideal shape's signed distance, not a golden image.
+
 ### Script support: shaping moves into the baker (#396)
 
 - **[ADR-028](docs/adr/ADR-028-script-support-shaping-in-the-baker.md) (Proposed)** settles epic

@@ -51,6 +51,10 @@ at them rather than copying them:
 - [ADR-028](../../../docs/adr/ADR-028-script-support-shaping-in-the-baker.md) decision 6 —
   `HAZ-SCRIPT-001` to `HAZ-SCRIPT-010`: mis-shaped, misplaced, reordered or wrongly broken clinical
   text once shaping moves into the font baker for epic #388's script tiers.
+- [ADR-029](../../../docs/adr/ADR-029-draw-primitives-by-tessellation.md) decision 7 —
+  `HAZ-DRAW-001` to `HAZ-DRAW-005`: a wholly clipped child drawn everywhere, a clamped shape, vertices
+  that differ between toolchains, a translucent primitive blended twice, and an aliased thin curve -
+  the first four with controls implemented and tested by #397, the fifth open per component.
 
 They are **not** `Hazard` records in a `ComplianceProgram` and carry no severity, probability or
 acceptability; a manufacturer integrating MduX assesses them in its own device context.

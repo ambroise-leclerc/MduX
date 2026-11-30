@@ -275,6 +275,7 @@ mdux_discover_tests(shader_spec)
 add_executable(draw_spec
     draw/DrawSpecMain.cpp
     draw/DrawTests.cpp
+    draw/PrimitiveTests.cpp
 )
 
 target_link_libraries(draw_spec PRIVATE MduX::Core speclab::speclab)
@@ -342,6 +343,7 @@ add_executable(offscreen_tests
     render/OffscreenTestMain.cpp
     render/OffscreenTests.cpp
     render/PixelTests.cpp
+    render/PrimitivePixelTests.cpp
     render/TextPixelTests.cpp
     render/ScreenPixelTests.cpp
 )
@@ -1348,6 +1350,34 @@ endif()
 
 mdux_discover_tests(input_noheap_spec)
 
+# The same layer-1 measurement for `mdux.draw` (#397): its own binary for the reason the others
+# have one - `CountingAllocations.hpp` replaces the global operator new family. Every primitive
+# tessellates into fixed-size arrays on the stack; this proves it on the accepted and refused paths.
+add_executable(draw_noheap_spec
+    draw/NoHeapSpecMain.cpp
+    draw/NoHeapTests.cpp
+)
+
+target_link_libraries(draw_noheap_spec PRIVATE MduX::Core speclab::speclab)
+target_include_directories(draw_noheap_spec PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+
+set_target_properties(draw_noheap_spec
+    PROPERTIES
+        CXX_STANDARD 23
+        CXX_STANDARD_REQUIRED ON
+        CXX_EXTENSIONS OFF
+)
+
+if(TARGET __CMAKE::CXX23)
+    set_target_properties(draw_noheap_spec PROPERTIES CXX_MODULE_STD ON)
+endif()
+
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    target_compile_options(draw_noheap_spec PRIVATE /experimental:module /std:c++latest)
+endif()
+
+mdux_discover_tests(draw_noheap_spec)
+
 # No-heap verification, layer 2 (issue #63): object-file symbol scan.
 #
 # Catches an allocator reference at build time, in the PR that introduced it, rather than whenever
@@ -1368,6 +1398,13 @@ set(mdux_screen_object_list "${CMAKE_CURRENT_BINARY_DIR}/screen_objects_$<CONFIG
 file(GENERATE
     OUTPUT "${mdux_screen_object_list}"
     CONTENT "$<JOIN:$<FILTER:$<TARGET_OBJECTS:MduXCore>,INCLUDE,/medui/>,\n>"
+)
+
+# And over mdux.draw's objects (#397), whose primitives tessellate on the stack and must keep doing so.
+set(mdux_draw_object_list "${CMAKE_CURRENT_BINARY_DIR}/draw_objects_$<CONFIG>.txt")
+file(GENERATE
+    OUTPUT "${mdux_draw_object_list}"
+    CONTENT "$<JOIN:$<FILTER:$<TARGET_OBJECTS:MduXCore>,INCLUDE,/draw/>,\n>"
 )
 
 # The same mechanism over the whole governed target (issue #116), with the forbidden set narrowed
@@ -1422,6 +1459,16 @@ if(MDUX_SYMBOL_TOOL)
             -P ${CMAKE_SOURCE_DIR}/cmake/MduXNoHeapScan.cmake
     )
     set_tests_properties(screen.noheap.symbolScan PROPERTIES LABELS "noheap")
+
+    add_test(NAME draw.noheap.symbolScan
+        COMMAND ${CMAKE_COMMAND}
+            -DMDUX_SCAN_PROFILE=ml-noheap
+            -DMDUX_NOHEAP_OBJECT_LIST=${mdux_draw_object_list}
+            -DMDUX_NOHEAP_TOOL=${mdux_symbol_tool_kind}
+            -DMDUX_NOHEAP_COMMAND=${MDUX_SYMBOL_TOOL}
+            -P ${CMAKE_SOURCE_DIR}/cmake/MduXNoHeapScan.cmake
+    )
+    set_tests_properties(draw.noheap.symbolScan PROPERTIES LABELS "noheap")
 
     add_test(NAME ml.noheap.symbolScan
         COMMAND ${CMAKE_COMMAND}

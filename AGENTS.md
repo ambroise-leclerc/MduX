@@ -276,10 +276,10 @@ look-alike command line; they are not needed to build by hand, and each uses its
   `make_shared` for shared state across its bridge scenarios, including failure propagation.
   Separately, helpers that forward their caller's `std::source_location` retain explicit failure
   calls to preserve that location; these helpers do not use `make_shared`.
-- Tests: thirty-four executables. Eight on the in-repository MduXTest framework, whose module is
+- Tests: thirty-five executables. Eight on the in-repository MduXTest framework, whose module is
   compiled once into `mdux_test_framework` (`core_tests`, `evidence_tests`, `tools_tests`,
   `compliance_tests`, `render_tests`, `offscreen_tests`, `vulkansc_memory_tests`,
-  `vulkansc_object_tests`), and twenty-five on SpecLab (`shader_spec`, `draw_spec`, `tools_spec`,
+  `vulkansc_object_tests`), and twenty-six on SpecLab (`shader_spec`, `draw_spec`, `draw_noheap_spec`, `tools_spec`,
   `bridge_spec`, `ml_spec`, `ml_tools_spec`, `image_spec`, `image_tools_spec`, `ml_noheap_spec`,
   `font_spec`, `text_spec`, `text_tools_spec`, `medui_spec`, `medui_tools_spec`, `medui_noheap_spec`,
   `input_noheap_spec`, `verify_spec`, `verify_ui_spec`, `verify_scenario_spec`, `conformance_spec`,
