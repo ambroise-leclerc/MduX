@@ -16,7 +16,9 @@ inputs:
     description: >
       What tells this job's cache apart from another job's with the same compiler on the same
       runner, such as the configure preset: the Release and the ASan/UBSan jobs on macOS build with
-      one clang++ and must not restore each other's caches.
+      one clang++ and must not restore each other's caches. The action restores by prefix, so no
+      job's key may be a prefix of another's: ninja-macos-clang would also match
+      ninja-macos-clang-debug-asan-ubsan, which is why the Release job's says "release".
     required: true
 
 outputs:
