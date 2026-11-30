@@ -60,8 +60,10 @@ No certification claim follows from this decision or from the tests that impleme
 Every new primitive is triangles recorded in `DrawMode::Solid`. The vertex layout, the fragment
 modes and the baked shader package under `generated/shader/mdux-ui/` are unchanged, so the
 committed artifact keeps its digest and stays byte-verified by the `evidence` label on every leg
-exactly as before — the issue's re-bake acceptance is met by a re-bake that produces the same bytes,
-because nothing it bakes changed.
+exactly as before: each evidence leg bakes `mdux-ui` in the build tree and byte-compares the result
+with the committed artifact, and it still matches because nothing it bakes changed. The committed
+artifact is therefore not regenerated. That is a deviation from #397's re-bake acceptance criterion,
+stated in PR #405 and accepted by the maintainer with this ADR.
 
 Curves are **aliased**: a pixel is the primitive's colour when its centre is inside the
 tessellated polygon, and untouched otherwise. That is the pixel-stability argument: the drawn set
@@ -102,8 +104,9 @@ read one number rather than a document and a copy. Each primitive's unit test re
 worst case into storage sized to exactly its declared cost and proves it fills that storage to the
 last slot; `PrimitiveCost` adds, so a face is priced as the sum of its primitives.
 
-The chord error is `r × (1 − cos(π/32))`: under 0.12 px for a corner of radius up to 24 px, and under
-0.25 px for an arc of radius up to 200 px. A radius-dependent segment count would draw large curves
+The chord error is `r × (1 − cos(θ/2))` for a segment spanning `θ`. A corner's segment spans π/16,
+giving `r × (1 − cos(π/32))`, under 0.12 px for a radius up to 24 px. An arc's segment spans π/32,
+giving `r × (1 − cos(π/64))`, under 0.25 px for a radius up to 200 px. A radius-dependent segment count would draw large curves
 more smoothly at the price of a cost that depends on a field's value; the fixed count keeps the cost
 a function of the primitive's kind alone, which is what AC-03 asks.
 
