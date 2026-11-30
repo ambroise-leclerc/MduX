@@ -334,9 +334,10 @@ if(CACHE_KIND STREQUAL "cppmcache")
     endif()
     foreach(unchanged_object Api.cppm Consumer.cpp Main.cpp)
         string(REPLACE "." "\\." object_pattern "${unchanged_object}")
-        # One "<outcome>\t<object>\t<detail>" line per compilation; the object path uses the
-        # platform's separator and suffix.
-        if(NOT cache_log MATCHES "(^|\n)hit\t[^\t\n]*[/\\\\]${object_pattern}\\.(o|obj)\t")
+        # One "<outcome>\t<object>\t<detail>" line per compilation, which cppmcache 0.4.0 starts
+        # with the UTC time of the call, as "<time>\t<outcome>\t..." (#408); the object path uses
+        # the platform's separator and suffix. Only a local "hit" counts, not a "remote hit".
+        if(NOT cache_log MATCHES "(^|\n)([^\t\n]*\t)?hit\t[^\t\n]*[/\\\\]${object_pattern}\\.(o|obj)\t")
             message(FATAL_ERROR
                 "The fresh build directory was not served from the populated cache: no hit for "
                 "${unchanged_object}'s object.\nCache log:\n${cache_log}")

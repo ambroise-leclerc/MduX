@@ -193,12 +193,14 @@ jobs:
         ls -1 /usr/share/vulkan/icd.d/ || true
         vulkaninfo --summary
 
-    # The compiler cache (#392): cppmcache, installed from a digest pinned in the action, with the
-    # cache develop saved restored and bounded. Saved below, after the build, on develop pushes only.
+    # The compiler cache (#392, #408): cppmcache, installed from a digest pinned in the action, which
+    # restores the newest cache develop saved, keeps it within 1 GiB, and saves it at the end of a
+    # successful develop job. Its key names the compiler; `key` tells apart jobs that share one.
     - name: Set up the compiler cache
       uses: ./.github/actions/setup-compiler-cache
       with:
-        key: cppmcache-linux-clang23-libcxx
+        compiler: /usr/lib/llvm-23/bin/clang++
+        key: ninja-clang
 
     # The preset, not an equivalent-looking configure line: CMakePresets.json's ninja-clang
     # description exists precisely to keep preset and CI from drifting apart, which a
@@ -212,14 +214,6 @@ jobs:
     - name: Report compiler cache statistics
       if: ${{ !cancelled() }}
       run: cppmcache -s
-
-    # Saved straight after the build, so a test failure later in the job does not lose it.
-    - name: Save the compiler cache
-      if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
-      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ${{ runner.temp }}/cppmcache-cache
-        key: cppmcache-linux-clang23-libcxx-${{ github.sha }}
 
     # Everything except the labels a named step below asserts, so each test runs exactly once (#386;
     # this step used to run the whole suite and the named steps then ran their labels a second time).
