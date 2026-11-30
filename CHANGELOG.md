@@ -30,8 +30,9 @@ because the history is unavailable.
 - **`mdux.draw` records five new primitives** — `addLine`, `addRoundedRect`, `addBorder`, `addArc`
   and `addRing` — tessellated into the existing `Solid` mode, plus `clipTo()` (a clip narrowed to its
   intersection with the one in force, refused as `EmptyClip` when nothing would stay visible) and
-  `setOpacity()` (a constant alpha scale, in integers, per primitive). Each is allocation-free,
-  all-or-nothing, and refuses rather than clamps (`DegenerateShape`).
+  `setOpacity()` (a constant alpha scale, in integers, per primitive). Everything is allocation-free.
+  The five primitives are all-or-nothing and refuse rather than clamp (`DegenerateShape`, or
+  `DegenerateRect` for a rectangle with no area); `setOpacity()` cannot fail.
 - **Each primitive's worst-case cost is a `constexpr PrimitiveCost`** in the governed module, where
   epic #388's H2 cost model will read it; every one is proved exact by a unit test.
 - **[ADR-029](docs/adr/ADR-029-draw-primitives-by-tessellation.md) (Proposed)** argues tessellation
