@@ -1,18 +1,22 @@
-/**
- * @file SpirvTests.cpp
- * @brief BDD scenarios for the host-only SPIR-V reflector, converted from the Wave 3 MduXTest
- * suite (issue #141).
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * Fixtures come from SpirvFixtures.hpp, which assembles modules word by word - see its comment
- * for why that is better here than committing `.spv` files.
- *
- * Conversion rule from the issue: a REQUIRE stays a hard failure (thrown AssertionFailure) and a
- * CHECK becomes a collected expectation (`mdux::spec::Checks`). Sizes that guard indexing stay
- * hard, so a wrong size throws rather than letting the checks read out of bounds.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — tests/shader
+// Role: BDD scenarios for the host-only SPIR-V reflector, converted from the Wave 3 MduXTest suite (issue #141).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read tools/shader/Spirv.cppm and SpirvFixtures.hpp. Malformed modules are built exactly (e.g. one word short);
+//      keep index-guarding size checks as hard failures so checks never read out of bounds.
+//
+// Fixtures come from SpirvFixtures.hpp, which assembles modules word by word - see its comment
+// for why that is better here than committing `.spv` files.
+//
+// Conversion rule from the issue: a REQUIRE stays a hard failure (thrown AssertionFailure) and a
+// CHECK becomes a collected expectation (`mdux::spec::Checks`). Sizes that guard indexing stay
+// hard, so a wrong size throws rather than letting the checks read out of bounds.
+
 import std;
 import speclab;
 import mdux.shader.schema;

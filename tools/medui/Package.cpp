@@ -1,7 +1,12 @@
-/**
- * @file Package.cpp
- * @brief Implementation of the compiled-screen document and its canonical JSON form.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-21
+//
+// MduX — mdux.tools.medui.package
+// Role: Implementation of the compiled-screen document and its canonical JSON form.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read tests/medui/PackageTests.cpp and generated/screen/endoscope-monitor/ first. Any change to the canonical
+//      JSON must be rebaked with mdux-bake-update, or the evidence CTest byte check fails.
 
 module;
 

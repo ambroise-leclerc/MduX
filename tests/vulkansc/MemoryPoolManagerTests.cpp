@@ -1,10 +1,14 @@
-/**
- * @file MemoryPoolManagerTests.cpp
- * @brief Test suite for Vulkan SC static memory pool manager
- *
- * @compliance IEC 62304 Software Unit Testing
- * @compliance Vulkan SC 1.0 Conformance Testing
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2025-10-04
+//
+// MduX — tests/vulkansc
+// Role: Test suite for Vulkan SC static memory pool manager
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: IEC 62304 Software Unit Testing
+// Compliance: Vulkan SC 1.0 Conformance Testing
+// LLM: Read include/mdux/vulkansc/MemoryPoolManager.cppm. Uses VK_NULL_HANDLE to test sizing math only; keep the
+//      margin/redundancy arithmetic assertions exact since pools cannot be freed after creation.
 
 #include <stdint.h>
 #include <vulkan/vulkan.h>

@@ -1,17 +1,21 @@
-/**
- * @file SchemaTests.cpp
- * @brief BDD scenarios for mdux.shader.schema, converted from the Wave 3 MduXTest suite (issue #141).
- *
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * The rejections are the point. A schema whose validate() only ever succeeds is a comment claiming
- * there are invariants, so every SchemaError below has a case that produces exactly it - and the
- * round-trip scenario asserts that a package survives write() and parse() unchanged, which is the
- * property the whole evidence pipeline rests on.
- *
- * Conversion rule from the issue: a REQUIRE stays a hard failure (thrown AssertionFailure) and a
- * CHECK becomes a collected expectation (`mdux::spec::Checks`).
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — tests/shader
+// Role: BDD scenarios for mdux.shader.schema, converted from the Wave 3 MduXTest suite (issue #141).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read include/mdux/shader/Schema.cppm. Keep one case per SchemaError and the write()/parse() round-trip, which is
+//      the property the evidence pipeline (ADR-007) depends on.
+//
+// The rejections are the point. A schema whose validate() only ever succeeds is a comment claiming
+// there are invariants, so every SchemaError below has a case that produces exactly it - and the
+// round-trip scenario asserts that a package survives write() and parse() unchanged, which is the
+// property the whole evidence pipeline rests on.
+//
+// Conversion rule from the issue: a REQUIRE stays a hard failure (thrown AssertionFailure) and a
+// CHECK becomes a collected expectation (`mdux::spec::Checks`).
 
 import std;
 import speclab;

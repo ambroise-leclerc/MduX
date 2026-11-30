@@ -1,7 +1,13 @@
-/**
- * @file Diff.cpp
- * @brief Implementation of the failure diff image and its PNG encoder.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-03
+//
+// MduX — mdux.tools.verify.diff
+// Role: Implementation of the failure diff image and its PNG encoder.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read Diff.cppm and tests/verify_ui/DiffTests.cpp first. The PNG encoder's CRC table is built at first use and
+//      the overlay colours are exported for tests; changing them silently breaks DiffTests expectations.
+
 module;
 
 module mdux.tools.verify.diff;

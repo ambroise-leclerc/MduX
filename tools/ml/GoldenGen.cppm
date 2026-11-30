@@ -1,30 +1,35 @@
-/**
- * @file GoldenGen.cppm
- * @brief Host-tools-zone golden-vector generation, through the governed kernels.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * The golden vectors are produced by running the model through **`mdux.ml.kernels`** - the same
- * governed module the device runtime executes. Not a reimplementation, not a reference
- * implementation: the same object code, built with the same flags.
- *
- * That identity is the entire reason a golden-vector mismatch on device is *unambiguous* evidence
- * of an FPU or toolchain problem. If the goldens came from a separate host implementation, a
- * mismatch would have two possible causes and localising it would be guesswork. See ADR-008,
- * decision 1.
- *
- * ## Never `<random>`
- *
- * The pseudo-random inputs come from an explicit LCG whose constants are written out below, and
- * whose seed is recorded in the recipe and in `report.json`'s resolved options.
- *
- * `<random>`'s default engine and its distributions are **not specified bit-for-bit across
- * standard library implementations**. Using them would mean the Linux and Windows CI legs
- * generated different golden inputs, so the two `package.json` files would differ - breaking the
- * byte-identity comparison that is the entire point of baking. The generator has to be as
- * reproducible as the arithmetic it is exercising.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — mdux.tools.ml.goldengen
+// Role: Host-tools-zone golden-vector generation, through the governed kernels.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read ADR-008 and tests/ml/DeterminismTests.cpp first. Keep importing the governed mdux.ml.kernels; adding
+//      host-only math here silently decouples goldens from what the device executes.
+//
+// The golden vectors are produced by running the model through **`mdux.ml.kernels`** - the same
+// governed module the device runtime executes. Not a reimplementation, not a reference
+// implementation: the same object code, built with the same flags.
+//
+// That identity is the entire reason a golden-vector mismatch on device is *unambiguous* evidence
+// of an FPU or toolchain problem. If the goldens came from a separate host implementation, a
+// mismatch would have two possible causes and localising it would be guesswork. See ADR-008,
+// decision 1.
+//
+// ## Never `<random>`
+//
+// The pseudo-random inputs come from an explicit LCG whose constants are written out below, and
+// whose seed is recorded in the recipe and in `report.json`'s resolved options.
+//
+// `<random>`'s default engine and its distributions are **not specified bit-for-bit across
+// standard library implementations**. Using them would mean the Linux and Windows CI legs
+// generated different golden inputs, so the two `package.json` files would differ - breaking the
+// byte-identity comparison that is the entire point of baking. The generator has to be as
+// reproducible as the arithmetic it is exercising.
+
 module;
 
 export module mdux.tools.ml.goldengen;

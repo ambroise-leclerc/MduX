@@ -1,7 +1,13 @@
-/**
- * @file ImageBakeMain.cpp
- * @brief Command-line entry point for mdux-imagebake.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-05
+//
+// MduX — tools/image
+// Role: Command-line entry point for mdux-imagebake.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read mdux.tools.cli's parse() and exitStatus() first. This file only wires argv to bake/verify; adding logic
+//      here bypasses the code path the evidence-label CTest compares.
+
 import std;
 import mdux.tools.cli;
 import mdux.tools.imagebake;

@@ -1,101 +1,106 @@
-/**
- * @file TextBake.cppm
- * @brief The text baker's recipe model and bake/verify core, separated from `main()`.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-005 Error handling and exceptions policy (host tools may throw)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-010 No on-device text shaping (the baker is one of the host-side enforcement points)
- *
- * ## Two recipe kinds, one tool
- *
- * A recipe carrying a `[charset]` table is a **font** recipe: it bakes an R8 coverage atlas out
- * of a TrueType file, producing `package.json`, `report.json` and `atlas.bin` under
- * `generated/font/<id>/`. One without it is a **text** recipe: positioned glyph runs against an
- * atlas some font package already baked.
- *
- * They share `parseRecipe()`, `run()`, `write()` and `verify()` because they share everything
- * around the edges - the report, the digests, the write/verify pair - and differ only in what
- * fills the sidecar. `run()` dispatches on `Recipe::font`, so `mdux-textbake` stays one tool with
- * one CLI rather than growing a second entry point that would have to be kept in step.
- *
- * S1 (#157) landed the schema, the library and the host-tools wiring with the text path only,
- * producing a no-run package whose sidecar was zero bytes. S4 (#160) added the font path and the
- * first committed artifact, built on the TrueType parser (S2 / #158) and the rasteriser
- * (S3 / #159).
- *
- * ## One code path for bake and verify
- *
- * `run()` produces the whole artifact set in memory - `package.json`, `report.json` and the binary
- * sidecar - and only then does the caller either write those bytes or compare them. ADR-007 asks
- * for this explicitly, and the reason is worth restating: if verify were a second implementation,
- * a CI check comparing a baker against a different baker would prove nothing about either.
- *
- * ## A text recipe
- *
- * ```toml
- * [package]
- * id      = "label-welcome"
- * atlas   = "roboto-ui"     # the font package id these runs are positioned against
- * locale  = "en-US"
- * font    = "generated/font/roboto-ui/package.json"
- * sidecar = "runs.bin"
- *
- * [strings]
- * keys   = ["STR-TITLE", "STR-SUBTITLE"]
- * values = ["Welcome",   "Select a patient"]
- * ```
- *
- * Two parallel arrays rather than the `[[strings]]` array-of-tables TOML would normally use:
- * `mdux.tools.toml` implements a deliberate subset with no arrays of tables - see
- * `tools/common/Toml.cppm:13`, where it is listed as unsupported on purpose.
- *
- * A key becomes a run id, which is what `t("STR-TITLE")` resolves against in a `.medui` source.
- * The value is the translation for this package's one locale; a second locale is a second recipe
- * and a second package, because a text package is one locale's worth of runs (`mdux.text.schema`).
- *
- * S1 (#157) landed the recipe and the surrounding machinery with the run list empty, because
- * nothing could position a run until a font package existed to position it against. #235 fills
- * it in: `font` names that package, and the baker walks each value's code points through its
- * glyph table.
- *
- * ## Positioning, and why it is arithmetic rather than shaping
- *
- * ADR-010 puts shaping on the host, and this is the host side of it - but "shaping" is more than
- * this baker does and more than the format can carry. A v1 record is a glyph and a position, so
- * what happens here is a pen walk: look each code point up in the font package, emit a record at
- * the pen, advance the pen by the glyph's advance width plus whatever kerning the package baked
- * for the pair. No reordering, no substitution, no ligatures, no mark attachment, no bidirectional
- * resolution.
- *
- * The limit is enforced, not merely documented, and it is enforced against a **declared
- * repertoire** rather than against the font's charset. The distinction is the whole point: a font
- * package is free to bake Arabic, or a combining acute, and for both of those the glyph lookup
- * succeeds while the pen walk is wrong - isolated unjoined letters running the wrong way, an
- * accent parked after the base rather than over it. Either would produce a package that validates,
- * byte-compares across both toolchains, and renders incorrectly on a device, which is precisely
- * the outcome ADR-010 exists to prevent. So a code point outside the repertoire is refused
- * *before* the font is consulted.
- *
- * The repertoire is ADR-010's v1 scope and nothing else - Latin, Greek and Cyrillic, left to
- * right, with those blocks' combining marks carved out. It is not this file's to widen or narrow:
- * a baker enforcing less than the ADR ships a rendering nobody reviewed, and one enforcing more
- * refuses text the accepted architecture promises. Both are the same defect in opposite
- * directions, so a change to the repertoire is a change to ADR-010 first.
- *
- * The pen accumulates in **font units** and converts to pixels per glyph, rather than converting
- * each advance and accumulating pixels. Both are defensible; only the first keeps a rounding error
- * from compounding along a line, so a long string does not drift by a pixel per word. The
- * conversion is integer throughout - `(pen * pixelSize + unitsPerEm / 2) / unitsPerEm`, in
- * `std::int64_t` - because the sidecar is committed bytes compared across toolchains, and a float
- * would make the artifact depend on the host's rounding mode.
- *
- * A record is emitted for every code point, including the blanks. Neither consumer draws them -
- * `mdux::text::draw::recordRun()` skips a glyph with no coverage, and #195's budget measurement
- * skips exactly the same ones - so the six bytes buy nothing at run time. They buy something at
- * review time: a run's record count is its character count, so a sidecar that lost a character is
- * visible in `package.json` as a byte length that no longer matches the string.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-06
+//
+// MduX — mdux.tools.textbake
+// Role: The text baker's recipe model and bake/verify core, separated from `main()`.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-005 Error handling and exceptions policy (host tools may throw)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-010 No on-device text shaping (the baker is one of the host-side enforcement points)
+// LLM: Read ADR-010 and its decision 4 amendments first. A recipe with [charset] is a font recipe, without it a text
+//      recipe; shaping stays here at bake time and must never leak into the governed runtime.
+//
+// ## Two recipe kinds, one tool
+//
+// A recipe carrying a `[charset]` table is a **font** recipe: it bakes an R8 coverage atlas out
+// of a TrueType file, producing `package.json`, `report.json` and `atlas.bin` under
+// `generated/font/<id>/`. One without it is a **text** recipe: positioned glyph runs against an
+// atlas some font package already baked.
+//
+// They share `parseRecipe()`, `run()`, `write()` and `verify()` because they share everything
+// around the edges - the report, the digests, the write/verify pair - and differ only in what
+// fills the sidecar. `run()` dispatches on `Recipe::font`, so `mdux-textbake` stays one tool with
+// one CLI rather than growing a second entry point that would have to be kept in step.
+//
+// S1 (#157) landed the schema, the library and the host-tools wiring with the text path only,
+// producing a no-run package whose sidecar was zero bytes. S4 (#160) added the font path and the
+// first committed artifact, built on the TrueType parser (S2 / #158) and the rasteriser
+// (S3 / #159).
+//
+// ## One code path for bake and verify
+//
+// `run()` produces the whole artifact set in memory - `package.json`, `report.json` and the binary
+// sidecar - and only then does the caller either write those bytes or compare them. ADR-007 asks
+// for this explicitly, and the reason is worth restating: if verify were a second implementation,
+// a CI check comparing a baker against a different baker would prove nothing about either.
+//
+// ## A text recipe
+//
+// ```toml
+// [package]
+// id      = "label-welcome"
+// atlas   = "roboto-ui"     # the font package id these runs are positioned against
+// locale  = "en-US"
+// font    = "generated/font/roboto-ui/package.json"
+// sidecar = "runs.bin"
+//
+// [strings]
+// keys   = ["STR-TITLE", "STR-SUBTITLE"]
+// values = ["Welcome",   "Select a patient"]
+// ```
+//
+// Two parallel arrays rather than the `[[strings]]` array-of-tables TOML would normally use:
+// `mdux.tools.toml` implements a deliberate subset with no arrays of tables - see
+// `tools/common/Toml.cppm:13`, where it is listed as unsupported on purpose.
+//
+// A key becomes a run id, which is what `t("STR-TITLE")` resolves against in a `.medui` source.
+// The value is the translation for this package's one locale; a second locale is a second recipe
+// and a second package, because a text package is one locale's worth of runs (`mdux.text.schema`).
+//
+// S1 (#157) landed the recipe and the surrounding machinery with the run list empty, because
+// nothing could position a run until a font package existed to position it against. #235 fills
+// it in: `font` names that package, and the baker walks each value's code points through its
+// glyph table.
+//
+// ## Positioning, and why it is arithmetic rather than shaping
+//
+// ADR-010 puts shaping on the host, and this is the host side of it - but "shaping" is more than
+// this baker does and more than the format can carry. A v1 record is a glyph and a position, so
+// what happens here is a pen walk: look each code point up in the font package, emit a record at
+// the pen, advance the pen by the glyph's advance width plus whatever kerning the package baked
+// for the pair. No reordering, no substitution, no ligatures, no mark attachment, no bidirectional
+// resolution.
+//
+// The limit is enforced, not merely documented, and it is enforced against a **declared
+// repertoire** rather than against the font's charset. The distinction is the whole point: a font
+// package is free to bake Arabic, or a combining acute, and for both of those the glyph lookup
+// succeeds while the pen walk is wrong - isolated unjoined letters running the wrong way, an
+// accent parked after the base rather than over it. Either would produce a package that validates,
+// byte-compares across both toolchains, and renders incorrectly on a device, which is precisely
+// the outcome ADR-010 exists to prevent. So a code point outside the repertoire is refused
+// *before* the font is consulted.
+//
+// The repertoire is ADR-010's v1 scope and nothing else - Latin, Greek and Cyrillic, left to
+// right, with those blocks' combining marks carved out. It is not this file's to widen or narrow:
+// a baker enforcing less than the ADR ships a rendering nobody reviewed, and one enforcing more
+// refuses text the accepted architecture promises. Both are the same defect in opposite
+// directions, so a change to the repertoire is a change to ADR-010 first.
+//
+// The pen accumulates in **font units** and converts to pixels per glyph, rather than converting
+// each advance and accumulating pixels. Both are defensible; only the first keeps a rounding error
+// from compounding along a line, so a long string does not drift by a pixel per word. The
+// conversion is integer throughout - `(pen * pixelSize + unitsPerEm / 2) / unitsPerEm`, in
+// `std::int64_t` - because the sidecar is committed bytes compared across toolchains, and a float
+// would make the artifact depend on the host's rounding mode.
+//
+// A record is emitted for every code point, including the blanks. Neither consumer draws them -
+// `mdux::text::draw::recordRun()` skips a glyph with no coverage, and #195's budget measurement
+// skips exactly the same ones - so the six bytes buy nothing at run time. They buy something at
+// review time: a run's record count is its character count, so a sidecar that lost a character is
+// visible in `package.json` as a byte length that no longer matches the string.
+
 module;
 
 export module mdux.tools.textbake;

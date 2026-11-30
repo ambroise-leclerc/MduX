@@ -1,42 +1,47 @@
-/**
- * @file Safetensors.cppm
- * @brief Host-tools-zone safetensors reader: weights in, no runtime-adjacent SOUP.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone: may throw, never linked into a device)
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * The format is small enough to parse by hand, and that is exactly why it was chosen: a `u64`
- * little-endian header length, a JSON header describing each tensor's name, dtype, shape and byte
- * range, then the raw tensor bytes. The JSON is read with `mdux.evidence.json` - the same reader
- * every other MduX artifact goes through - so importing weights adds no dependency at all. See
- * ADR-008, decision 6.
- *
- * **This code is never linked into a device target, and no build step ever feeds it a weights
- * file.** A malformed or hostile `.safetensors` therefore cannot affect a build or reach a device;
- * it can only make a developer's `mdux-mlbake` invocation fail with a diagnostic. That containment
- * is what lets the parser be as small as it is.
- *
- * Its own unit tests *do* run in CI, on fixtures this repository authored - `ml_tools_spec` is part
- * of the ordinary CTest suite. That is testing the parser, not parsing untrusted input during a
- * build, and the distinction is the whole point: nothing in the pipeline hands this code a file it
- * did not already trust.
- *
- * It still validates aggressively, because the failure it is guarding against is not an attack but
- * the ordinary one: a weights file that does not describe what the author thinks it describes.
- *
- * ## "malformed" versus "unsupported"
- *
- * Two different rejections, deliberately distinguishable by diagnostic code:
- *
- * - `mdux.ml.safetensors.malformed*` - the file is not a well-formed safetensors container. The
- *   file is wrong.
- * - `mdux.ml.safetensors.unsupported*` - the container is fine and MduX v1 does not accept it: a
- *   dtype other than `f32`, or a rank above 3. The file is fine and out of scope (ADR-008,
- *   decision 5), and the fix is a follow-up ADR rather than a different export.
- *
- * An author who gets `unsupportedDtype` on an `f16` checkpoint needs to know it is their model
- * that is out of scope, not their file that is broken.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — mdux.tools.ml.safetensors
+// Role: Host-tools-zone safetensors reader: weights in, no runtime-adjacent SOUP.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone: may throw, never linked into a device)
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read ADR-008 decision 6 first. JSON must stay parsed through mdux.evidence.json and the reader stay out of every
+//      device target; a third-party parser here would add SOUP to the weight import path.
+//
+// The format is small enough to parse by hand, and that is exactly why it was chosen: a `u64`
+// little-endian header length, a JSON header describing each tensor's name, dtype, shape and byte
+// range, then the raw tensor bytes. The JSON is read with `mdux.evidence.json` - the same reader
+// every other MduX artifact goes through - so importing weights adds no dependency at all. See
+// ADR-008, decision 6.
+//
+// **This code is never linked into a device target, and no build step ever feeds it a weights
+// file.** A malformed or hostile `.safetensors` therefore cannot affect a build or reach a device;
+// it can only make a developer's `mdux-mlbake` invocation fail with a diagnostic. That containment
+// is what lets the parser be as small as it is.
+//
+// Its own unit tests *do* run in CI, on fixtures this repository authored - `ml_tools_spec` is part
+// of the ordinary CTest suite. That is testing the parser, not parsing untrusted input during a
+// build, and the distinction is the whole point: nothing in the pipeline hands this code a file it
+// did not already trust.
+//
+// It still validates aggressively, because the failure it is guarding against is not an attack but
+// the ordinary one: a weights file that does not describe what the author thinks it describes.
+//
+// ## "malformed" versus "unsupported"
+//
+// Two different rejections, deliberately distinguishable by diagnostic code:
+//
+// - `mdux.ml.safetensors.malformed*` - the file is not a well-formed safetensors container. The
+//   file is wrong.
+// - `mdux.ml.safetensors.unsupported*` - the container is fine and MduX v1 does not accept it: a
+//   dtype other than `f32`, or a rank above 3. The file is fine and out of scope (ADR-008,
+//   decision 5), and the fix is a follow-up ADR rather than a different export.
+//
+// An author who gets `unsupportedDtype` on an `f16` checkpoint needs to know it is their model
+// that is out of scope, not their file that is broken.
+
 module;
 
 export module mdux.tools.ml.safetensors;

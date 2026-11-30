@@ -1,10 +1,16 @@
-/**
- * @file Qoi.cpp
- * @brief Dependency-free QOI decoder implementation.
- *
- * Implements the public QOI specification directly. The format decoder remains in the host-tools
- * target and is never linked into MduXCore or MduX.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-05
+//
+// MduX — mdux.tools.qoi
+// Role: Dependency-free QOI decoder implementation.
+// Zone: host-tool | Alloc: unrestricted | Throws: never
+// LLM: Read tests/image/QoiTests.cpp and the public QOI spec. decode() is noexcept and Result-returning; every read
+//      must go through need() so a truncated stream is refused, not read past.
+//
+// Implements the public QOI specification directly. The format decoder remains in the host-tools
+// target and is never linked into MduXCore or MduX.
+
 module;
 
 module mdux.tools.qoi;

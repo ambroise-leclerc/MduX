@@ -1,7 +1,13 @@
-/**
- * @file Ir.cpp
- * @brief Implementation of the resolved-IR dump.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-06
+//
+// MduX — mdux.tools.medui.ir
+// Role: Implementation of the resolved-IR dump.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read the --dump-ir case in tests/medui/CompileTests.cpp first. Floats must be rendered as bit patterns per
+//      ADR-007; decimal text makes the IR non-deterministic across toolchains.
+
 module;
 
 module mdux.tools.medui.ir;

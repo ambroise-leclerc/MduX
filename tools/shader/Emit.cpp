@@ -1,10 +1,15 @@
-/**
- * @file Emit.cpp
- * @brief Implementation of the shader package C++ emitter.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-007 Evidence pipeline doctrine
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — mdux.tools.shaderemit
+// Role: Implementation of the shader package C++ emitter.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read tests/shader/EmitTests.cpp and GeneratedConsumers.hpp first. Generated text must be a deterministic
+//      function of package.json and shaders.spv; reordering output changes every consumer's constexpr data.
+
 module;
 
 module mdux.tools.shaderemit;

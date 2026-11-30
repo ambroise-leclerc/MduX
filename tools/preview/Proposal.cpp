@@ -1,12 +1,20 @@
-/** @file Proposal.cpp
- * @brief Builds, pushes and optionally opens proposal branches with git plumbing and no working tree.
- *
- * Every git command names the service-owned repository with `--git-dir`, so the checkout being served
- * is never read by git, locked, indexed or given a ref. The commit is assembled in a temporary index:
- * `read-tree` of the fetched base, `update-index` of the one proposed blob, `write-tree`, then
- * `commit-tree`. The push uses an empty force-with-lease expectation, which creates the branch or fails;
- * it cannot move a branch someone else already has.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-14
+//
+// MduX — tools/preview
+// Role: Builds, pushes and optionally opens proposal branches with git plumbing and no working tree.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read ADR-025 and tests/preview/ProposalTests.py first. Every git call must pass --git-dir to the service-owned
+//      repo and push with an empty force-with-lease; otherwise it can touch the served checkout or move another's
+//      branch.
+//
+// Every git command names the service-owned repository with `--git-dir`, so the checkout being served
+// is never read by git, locked, indexed or given a ref. The commit is assembled in a temporary index:
+// `read-tree` of the fetched base, `update-index` of the one proposed blob, `write-tree`, then
+// `commit-tree`. The push uses an empty force-with-lease expectation, which creates the branch or fails;
+// it cannot move a branch someone else already has.
+
 import std;
 import mdux.tools.verify.artifacts;
 #include "Proposal.hpp"

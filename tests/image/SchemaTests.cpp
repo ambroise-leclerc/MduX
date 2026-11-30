@@ -1,7 +1,13 @@
-/**
- * @file SchemaTests.cpp
- * @brief Image package schema scenarios.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-05
+//
+// MduX — tests/image
+// Role: Image package schema scenarios.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Governed image package schema scenarios; read include/mdux/image/Schema.cppm. Digest and dimension checks are
+//      what lets the runtime trust a baked image, so do not relax a rejection to accept a fixture.
+
 import std;
 import speclab;
 import mdux.evidence.digest;

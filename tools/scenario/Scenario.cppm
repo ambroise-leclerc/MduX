@@ -1,31 +1,36 @@
-/**
- * @file Scenario.cppm
- * @brief The scenario baker's recipe model and bake/verify core, separated from `main()`.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-005 Error handling and exceptions policy (host tools may throw)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-020 Bounded interaction scenarios and their replay
- *
- * ## One code path for bake and verify
- *
- * `run()` produces `scenario.json` and `report.json` in memory; the caller then writes them
- * (`bake`) or compares them (`verify`). ADR-007's rule: a second implementation for verify could
- * drift from bake.
- *
- * ## A recipe
- *
- * ```toml
- * [package]
- * id     = "endoscope-monitor-basics"
- * source = "recipes/scenario/endoscope-monitor-basics/basics.scenario"
- * screen = "endoscope-monitor"
- * ```
- *
- * `screen` names the committed screen the scenario is scripted against; `run()` reads
- * `generated/screen/<screen>/package.json` to resolve `pointer <node>` directives and to reject a
- * directive naming a node the screen does not have.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — mdux.tools.scenario
+// Role: The scenario baker's recipe model and bake/verify core, separated from `main()`.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-005 Error handling and exceptions policy (host tools may throw)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-020 Bounded interaction scenarios and their replay
+// LLM: Read ADR-007 and ADR-020 first. run() builds scenario.json and report.json in memory for both bake and verify;
+//      giving verify its own path lets the two drift without any test noticing.
+//
+// ## One code path for bake and verify
+//
+// `run()` produces `scenario.json` and `report.json` in memory; the caller then writes them
+// (`bake`) or compares them (`verify`). ADR-007's rule: a second implementation for verify could
+// drift from bake.
+//
+// ## A recipe
+//
+// ```toml
+// [package]
+// id     = "endoscope-monitor-basics"
+// source = "recipes/scenario/endoscope-monitor-basics/basics.scenario"
+// screen = "endoscope-monitor"
+// ```
+//
+// `screen` names the committed screen the scenario is scripted against; `run()` reads
+// `generated/screen/<screen>/package.json` to resolve `pointer <node>` directives and to reject a
+// directive naming a node the screen does not have.
+
 module;
 
 export module mdux.tools.scenario;

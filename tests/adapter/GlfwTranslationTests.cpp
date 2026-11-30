@@ -1,20 +1,24 @@
-/**
- * @file GlfwTranslationTests.cpp
- * @brief BDD scenarios for the GLFW → `mdux.medui.input` translation table (#317, ADR-019 clause 3).
- *
- * @compliance ADR-004 Trust zones in C++ (examples zone shell, tested with MduX::Core only)
- * @compliance ADR-010 No on-device text shaping
- * @compliance ADR-019 The windowed presentation and input adapter
- *
- * Covers `glfwKeyToKeyCode`, `glfwButtonAction` and `charToTextEvent` exhaustively. No `glfwInit`,
- * no window, no display — the functions are pure and take plain `int` GLFW constants.
- *
- * The scenario this issue is judged on:
- *
- * - `medui-adapter-key-table-is-exactly-the-contract` — every `KeyCode` ADR-018 defines has one
- *   GLFW key that maps to it, Shift+Tab is `FocusPrev` while Tab is `FocusNext`, and an unmapped
- *   physical key yields nothing (the character comes through the char callback instead).
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — tests/adapter
+// Role: BDD scenarios for the GLFW → `mdux.medui.input` translation table (#317, ADR-019 clause 3).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (examples zone shell, tested with MduX::Core only)
+// Compliance: ADR-010 No on-device text shaping
+// Compliance: ADR-019 The windowed presentation and input adapter
+// LLM: Read ADR-019 clause 3 and ADR-018 KeyCode list first. Every KeyCode must keep exactly one GLFW key, Shift+Tab
+//      stays FocusPrev, and unmapped keys yield nothing rather than a guessed code.
+//
+// Covers `glfwKeyToKeyCode`, `glfwButtonAction` and `charToTextEvent` exhaustively. No `glfwInit`,
+// no window, no display — the functions are pure and take plain `int` GLFW constants.
+//
+// The scenario this issue is judged on:
+//
+// - `medui-adapter-key-table-is-exactly-the-contract` — every `KeyCode` ADR-018 defines has one
+//   GLFW key that maps to it, Shift+Tab is `FocusPrev` while Tab is `FocusNext`, and an unmapped
+//   physical key yields nothing (the character comes through the char callback instead).
 
 import std;
 import speclab;

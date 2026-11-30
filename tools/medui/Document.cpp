@@ -1,7 +1,12 @@
-/**
- * @file Document.cpp
- * @brief Implementation of the `.medui` AST JSON document view.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-14
+//
+// MduX — mdux.tools.medui.document
+// Role: Implementation of the `.medui` AST JSON document view.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read tests/medui/DocumentTests.cpp and ADR-023 first. sourceFromDocument() must reparse its own output and
+//      refuse on mismatch; weakening the identifier check lets one field serialize as two.
 
 module;
 

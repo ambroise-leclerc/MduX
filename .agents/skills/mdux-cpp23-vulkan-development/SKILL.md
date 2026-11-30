@@ -92,6 +92,8 @@ ground truth for current conventions, not this document.
   for Given/When/Then scenarios via `tests/framework/SpecLabBridge.hpp`. **Catch2 is not available**
   — ADR-002 selected it, it was never adopted, and ADR-009 supersedes that decision.
 - Document new public API with Doxygen comments following `CONTRIBUTING.md`'s `@brief`-first
-  style.
+  style. A new file opens with the `//` file header (`CONTRIBUTING.md` ("Documentation", "File header")), not a
+  `/** @file */` block; `Zone`, `Alloc` and `Throws` must agree with the target and `noheap` scan
+  the file is added to.
 - If the change affects an existing ADR's decision or introduces a new architectural decision,
   update `docs/adr/` (see `docs/adr/README.md` for the format and index update process).

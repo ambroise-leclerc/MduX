@@ -1,50 +1,55 @@
-/**
- * @file Json.cppm
- * @brief Governed-zone canonical JSON: the writer byte-identity depends on, and a reader
- *        strict enough that a hand-edited artifact cannot pass verification.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- * @compliance ADR-007 Evidence pipeline doctrine (canonical form, floats as bit patterns)
- *
- * Part of MduXCore. This is the component that makes byte-identity across MSVC, glibc and
- * libc++ possible - or, if it gets one rule wrong, impossible.
- *
- * ## Canonical form
- *
- * - object keys sorted lexicographically by UTF-8 code unit
- * - two-space indent, LF line endings, UTF-8 without a byte-order mark, trailing newline
- * - no timestamps, no absolute paths, no environment-dependent values anywhere
- * - `f32` encoded as its `u32` bit pattern, `{"bits": 1065353216}`, never as decimal text
- *
- * That last rule is the whole ballgame. `printf("%.9g")` and `std::format("{}", f)` are not
- * guaranteed byte-identical across the three standard libraries this project builds on, and
- * baked font metrics, layout bounds and ML golden vectors are all floats. A CI lint bans float
- * format specifiers under `src/evidence/` and `tools/` so a stray one cannot reintroduce the
- * problem on someone else's operating system only.
- *
- * ## Deliberate strictness
- *
- * The reader rejects duplicate keys, trailing commas, comments, `NaN`/`Infinity`, byte-order
- * marks, unescaped control characters, invalid UTF-8, trailing content after the top-level
- * value, and nesting past kMaxDepth.
- *
- * It also rejects **any** number carrying a fraction or exponent. Canonical MduX JSON never
- * contains one - a real number is always `{"bits": N}` - so a decimal float in a `generated/`
- * file means the file was hand-edited or written by something other than this writer. Accepting
- * it would let exactly the artifact this pipeline exists to catch pass verification. The
- * consequence is that this is a reader for canonical MduX JSON, not a general-purpose JSON
- * parser, which is the intended scope.
- *
- * ## Allocation and noexcept
- *
- * Building and parsing JSON allocates, so these functions are not allocation-free the way
- * mdux.evidence.digest is. They are still `noexcept`: under the `-fno-exceptions` builds
- * ADR-005 requires the governed zone to support, an allocation failure terminates regardless,
- * and terminating is the fail-closed outcome for a device that cannot record its own evidence.
- * `noexcept` here states that actual behaviour rather than papering over it. Every *logical*
- * failure is a `Result`, never a termination.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — mdux.evidence.json
+// Role: Governed-zone canonical JSON: the writer byte-identity depends on, and a reader strict enough that a
+//       hand-edited artifact cannot pass verification.
+// Zone: governed | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// Compliance: ADR-007 Evidence pipeline doctrine (canonical form, floats as bit patterns)
+// LLM: Read ADR-007 before touching canonical form. Floats must stay {"bits": N} and the reader must keep rejecting
+//      decimals; relaxing either breaks cross-toolchain byte-identity of generated/.
+//
+// Part of MduXCore. This is the component that makes byte-identity across MSVC, glibc and
+// libc++ possible - or, if it gets one rule wrong, impossible.
+//
+// ## Canonical form
+//
+// - object keys sorted lexicographically by UTF-8 code unit
+// - two-space indent, LF line endings, UTF-8 without a byte-order mark, trailing newline
+// - no timestamps, no absolute paths, no environment-dependent values anywhere
+// - `f32` encoded as its `u32` bit pattern, `{"bits": 1065353216}`, never as decimal text
+//
+// That last rule is the whole ballgame. `printf("%.9g")` and `std::format("{}", f)` are not
+// guaranteed byte-identical across the three standard libraries this project builds on, and
+// baked font metrics, layout bounds and ML golden vectors are all floats. A CI lint bans float
+// format specifiers under `src/evidence/` and `tools/` so a stray one cannot reintroduce the
+// problem on someone else's operating system only.
+//
+// ## Deliberate strictness
+//
+// The reader rejects duplicate keys, trailing commas, comments, `NaN`/`Infinity`, byte-order
+// marks, unescaped control characters, invalid UTF-8, trailing content after the top-level
+// value, and nesting past kMaxDepth.
+//
+// It also rejects **any** number carrying a fraction or exponent. Canonical MduX JSON never
+// contains one - a real number is always `{"bits": N}` - so a decimal float in a `generated/`
+// file means the file was hand-edited or written by something other than this writer. Accepting
+// it would let exactly the artifact this pipeline exists to catch pass verification. The
+// consequence is that this is a reader for canonical MduX JSON, not a general-purpose JSON
+// parser, which is the intended scope.
+//
+// ## Allocation and noexcept
+//
+// Building and parsing JSON allocates, so these functions are not allocation-free the way
+// mdux.evidence.digest is. They are still `noexcept`: under the `-fno-exceptions` builds
+// ADR-005 requires the governed zone to support, an allocation failure terminates regardless,
+// and terminating is the fail-closed outcome for a device that cannot record its own evidence.
+// `noexcept` here states that actual behaviour rather than papering over it. Every *logical*
+// failure is a `Result`, never a termination.
+
 module;
 
 export module mdux.evidence.json;

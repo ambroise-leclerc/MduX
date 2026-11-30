@@ -1,12 +1,17 @@
-/**
- * @file TextBake.cpp
- * @brief Implementation of the text baker's recipe model and bake/verify core.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-010 No on-device text shaping
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — mdux.tools.textbake
+// Role: Implementation of the text baker's recipe model and bake/verify core.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-010 No on-device text shaping
+// LLM: Read TextBake.cppm, recipes/font/dejavu-ui.toml and tests/text/TextBakeTests.cpp first. Font and text outputs
+//      are committed and byte-compared; a serialization change requires re-baking generated/font and generated/text.
+
 module;
 
 module mdux.tools.textbake;

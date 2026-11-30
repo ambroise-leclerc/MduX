@@ -1,29 +1,34 @@
-/**
- * @file ScenarioArtifact.hpp
- * @brief `scenario-verification.json`, and the members it adds to the scenario bundle's report.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-014 What rendered-truth verification checks, and what it cannot
- * @compliance ADR-021 Dynamic scenario-capture evidence and its CI gate
- *
- * `mdux-verify-scenario-bake`'s half of the scenario bundle: `ScenarioDriver` replays and evaluates,
- * and this turns the `RunResult` it returns into the committed evidence file plus the `report.json`
- * members that name it. It enumerates nothing, resolves nothing and re-applies no predicate - it
- * serialises outcomes it was handed.
- *
- * ## What the file says, and what it must never say
- *
- * One entry per obligation, each making only that obligation's claim: a binding entry says a settled
- * value equalled a pinned one; a rendered entry says one golden or text check held on one capture
- * frame in one locale, under its observation profile; a capture entry says the replay reached a
- * marker and its frame formed. Every input is named by digest.
- *
- * **No measured pixel appears in it.** ADR-014 decision 4 keeps a driver-tuple-dependent measurement
- * out of a byte-compared artifact, and ADR-021 decision 3 makes the per-backend capture digest a
- * diagnostic attachment instead. Findings are outcome-preserving identities the way the screen
- * bundle's are: nothing here is named `passed`, `valid` or `correct`.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-10
+//
+// MduX — tools/verify-scenario
+// Role: `scenario-verification.json`, and the members it adds to the scenario bundle's report.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-014 What rendered-truth verification checks, and what it cannot
+// Compliance: ADR-021 Dynamic scenario-capture evidence and its CI gate
+// LLM: Read ADR-021 and tests/verify-scenario/ScenarioVerifyTests.cpp first. scenario-verification.json is committed
+//      and byte-compared, so field order and canonical JSON must not change without a re-bake.
+//
+// `mdux-verify-scenario-bake`'s half of the scenario bundle: `ScenarioDriver` replays and evaluates,
+// and this turns the `RunResult` it returns into the committed evidence file plus the `report.json`
+// members that name it. It enumerates nothing, resolves nothing and re-applies no predicate - it
+// serialises outcomes it was handed.
+//
+// ## What the file says, and what it must never say
+//
+// One entry per obligation, each making only that obligation's claim: a binding entry says a settled
+// value equalled a pinned one; a rendered entry says one golden or text check held on one capture
+// frame in one locale, under its observation profile; a capture entry says the replay reached a
+// marker and its frame formed. Every input is named by digest.
+//
+// **No measured pixel appears in it.** ADR-014 decision 4 keeps a driver-tuple-dependent measurement
+// out of a byte-compared artifact, and ADR-021 decision 3 makes the per-backend capture digest a
+// diagnostic attachment instead. Findings are outcome-preserving identities the way the screen
+// bundle's are: nothing here is named `passed`, `valid` or `correct`.
+
 #pragma once
 
 /**

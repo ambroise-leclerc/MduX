@@ -1,14 +1,18 @@
-/**
- * @file ComplianceProgramTests.cpp
- * @brief Tests for the lifecycle records and the ComplianceProgram aggregate.
- *
- * @compliance ADR-007 (indirectly, via mdux.evidence.json)
- *
- * The tests that matter most here are the cross-record ones - coverage, and whether a hazard's
- * control resolves. Those are the rules a release gate exists to enforce, and they are also the
- * only ones no per-record validate() could ever catch, so a regression in them would otherwise
- * be silent.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-28
+//
+// MduX — tests/governance
+// Role: Tests for the lifecycle records and the ComplianceProgram aggregate.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 (indirectly, via mdux.evidence.json)
+// LLM: Owns ComplianceProgram::validate() coverage; read include/mdux/governance/ first. The cross-record checks
+//      (requirement coverage, hazard control resolution) are the ones no per-record validate() can catch.
+//
+// The tests that matter most here are the cross-record ones - coverage, and whether a hazard's
+// control resolves. Those are the rules a release gate exists to enforce, and they are also the
+// only ones no per-record validate() could ever catch, so a regression in them would otherwise
+// be silent.
 
 import std;
 import mdux.core.result;

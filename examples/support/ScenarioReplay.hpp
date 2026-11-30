@@ -1,29 +1,33 @@
-/**
- * @file ScenarioReplay.hpp
- * @brief Drives a compiled `CompiledScenario` through the monitor's real `updateMonitor()` loop
- *        (#320, ADR-020 §3).
- *
- * @compliance ADR-004 Trust zones in C++ (examples zone)
- * @compliance ADR-018 Bounded input, application update order and action policy (clause 6)
- * @compliance ADR-020 Bounded interaction scenarios and their replay
- *
- * The glue between the governed `mdux::medui::ScenarioRunner` (which walks a scenario and checks
- * typed expectations but touches no application) and `examples/support/MonitorApp.hpp`'s
- * `updateMonitor()`. One replay turn: the runner fills the caller-owned `EventQueue` with the next
- * batch, the loop runs that batch's `updateMonitor()` calls, and the settled `DemoState` /
- * `PressLatch` / `MonitorUpdateOutcome` become a `ScenarioObservation` the runner checks. A
- * declared `capture` marker is handed to the caller's `CaptureFn` (an offscreen render in the
- * example, a counter in the GPU-free test).
- *
- * **No GPU is required.** `updateMonitor()` and the demonstration state are `std` and
- * `mdux.medui.*`; `frameObserver` is the caller's, and is the only thing that would need a device.
- *
- * ## Include order
- *
- * Include this header **after** `import std;`, `import mdux.core.units;`, `import mdux.font.schema;`,
- * `import mdux.medui.input;`, `import mdux.medui.reading;`, `import mdux.medui.schema;`,
- * `import mdux.medui.screen;`, `import mdux.medui.scenario;` and `#include "MonitorApp.hpp"`.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — examples/support
+// Role: Drives a compiled `CompiledScenario` through the monitor's real `updateMonitor()` loop (#320, ADR-020 §3).
+// Zone: example | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (examples zone)
+// Compliance: ADR-018 Bounded input, application update order and action policy (clause 6)
+// Compliance: ADR-020 Bounded interaction scenarios and their replay
+// LLM: Glue from mdux::medui::ScenarioRunner to updateMonitor(); read ADR-020 section 3 and ReplayTests.cpp.
+//      Observation must be taken after the batch settles, or expectations check unresolved input.
+//
+// The glue between the governed `mdux::medui::ScenarioRunner` (which walks a scenario and checks
+// typed expectations but touches no application) and `examples/support/MonitorApp.hpp`'s
+// `updateMonitor()`. One replay turn: the runner fills the caller-owned `EventQueue` with the next
+// batch, the loop runs that batch's `updateMonitor()` calls, and the settled `DemoState` /
+// `PressLatch` / `MonitorUpdateOutcome` become a `ScenarioObservation` the runner checks. A
+// declared `capture` marker is handed to the caller's `CaptureFn` (an offscreen render in the
+// example, a counter in the GPU-free test).
+//
+// **No GPU is required.** `updateMonitor()` and the demonstration state are `std` and
+// `mdux.medui.*`; `frameObserver` is the caller's, and is the only thing that would need a device.
+//
+// ## Include order
+//
+// Include this header **after** `import std;`, `import mdux.core.units;`, `import mdux.font.schema;`,
+// `import mdux.medui.input;`, `import mdux.medui.reading;`, `import mdux.medui.schema;`,
+// `import mdux.medui.screen;`, `import mdux.medui.scenario;` and `#include "MonitorApp.hpp"`.
+
 #pragma once
 
 

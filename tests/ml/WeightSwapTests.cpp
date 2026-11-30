@@ -1,34 +1,38 @@
-/**
- * @file WeightSwapTests.cpp
- * @brief The end-to-end proof that "weights are data" (issue #64).
- *
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * ADR-008's headline claim is that replacing a demonstrator's weights with a manufacturer's own
- * qualified weights is a re-bake with **zero application source change**. That is a strong claim
- * and an easy one to assert without evidence, so this file tests it against the two committed
- * packages rather than against fixtures it built itself - the claim is about committed artifacts,
- * so the test has to use them.
- *
- * Four things are asserted, and the fourth is the one worth writing carefully:
- *
- *   1. The two packages describe the *same architecture* - identical layers, identical dimensions.
- *      This is what makes them a swap rather than two unrelated models.
- *   2. They differ only in their weights and the goldens derived from them.
- *   3. `Classifier1D::create()` succeeds against the new package with its new goldens, and
- *      `predict()` reproduces them.
- *   4. Pairing the **old** `weights.bin` with the **new** `package.json` fails closed on
- *      `digestMismatch`.
- *
- * Point 4 is the difference between an integrity check and a comment claiming there is one. Without
- * it, the digest field could be entirely decorative and every other assertion here would still
- * pass.
- *
- * The "no application source change" half is structural rather than asserted at runtime: this file
- * loads both packages through the identical code path, with the only difference being which
- * directory it reads. If a swap needed a source change, that could not be written.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — tests/ml
+// Role: The end-to-end proof that "weights are data" (issue #64).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read ADR-008 and generated/model/ecg-demo vs ecg-demo-alt. It must use the committed packages, not fixtures, and
+//      keep the old-weights/new-package pairing failing on digestMismatch.
+//
+// ADR-008's headline claim is that replacing a demonstrator's weights with a manufacturer's own
+// qualified weights is a re-bake with **zero application source change**. That is a strong claim
+// and an easy one to assert without evidence, so this file tests it against the two committed
+// packages rather than against fixtures it built itself - the claim is about committed artifacts,
+// so the test has to use them.
+//
+// Four things are asserted, and the fourth is the one worth writing carefully:
+//
+//   1. The two packages describe the *same architecture* - identical layers, identical dimensions.
+//      This is what makes them a swap rather than two unrelated models.
+//   2. They differ only in their weights and the goldens derived from them.
+//   3. `Classifier1D::create()` succeeds against the new package with its new goldens, and
+//      `predict()` reproduces them.
+//   4. Pairing the **old** `weights.bin` with the **new** `package.json` fails closed on
+//      `digestMismatch`.
+//
+// Point 4 is the difference between an integrity check and a comment claiming there is one. Without
+// it, the digest field could be entirely decorative and every other assertion here would still
+// pass.
+//
+// The "no application source change" half is structural rather than asserted at runtime: this file
+// loads both packages through the identical code path, with the only difference being which
+// directory it reads. If a swap needed a source change, that could not be written.
 
 import std;
 import speclab;

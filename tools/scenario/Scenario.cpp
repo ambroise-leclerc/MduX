@@ -1,11 +1,16 @@
-/**
- * @file Scenario.cpp
- * @brief Implementation of the scenario baker's recipe model and bake/verify core.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-020 Bounded interaction scenarios and their replay
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — mdux.tools.scenario
+// Role: Implementation of the scenario baker's recipe model and bake/verify core.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-020 Bounded interaction scenarios and their replay
+// LLM: Read Scenario.cppm, ADR-020 and recipes/scenario/endoscope-monitor-basics.toml first. Serialization must stay
+//      canonical; any byte change in scenario.json requires re-baking generated/scenario or the evidence test fails.
+
 module;
 
 module mdux.tools.scenario;

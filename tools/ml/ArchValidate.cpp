@@ -1,9 +1,14 @@
-/**
- * @file ArchValidate.cpp
- * @brief Implementation of the recipe-versus-weights architecture check.
- *
- * @compliance ADR-008 Zero-SOUP ML inference
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — mdux.tools.ml.archvalidate
+// Role: Implementation of the recipe-versus-weights architecture check.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read ArchValidate.cppm and the shape rules in mdux.ml.schema first. Every mismatch must stay a reported
+//      diagnostic; reshaping or skipping a tensor here bakes a model that differs from the one reviewed.
+
 module;
 
 module mdux.tools.ml.archvalidate;

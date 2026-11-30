@@ -1,10 +1,16 @@
-/** @file Process.cpp
- * @brief POSIX and Windows implementations of mdux-preview's bounded child process runner.
- *
- * Compiled as C++17 beside the HTTP transport: operating-system headers stay out of the C++23 module
- * graph for the same reason cpp-httplib's do (ADR-024). The standard library does not start processes,
- * and `std::system` would hand every argument to a shell, so each platform's primitive is used directly.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-14
+//
+// MduX — tools/preview
+// Role: POSIX and Windows implementations of mdux-preview's bounded child process runner.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read Process.hpp and tests/preview/ProposalTests.py first. Arguments must reach the OS primitive as a vector,
+//      never through a shell, and the timeout/output limits must hold on both POSIX and Windows paths.
+//
+// Compiled as C++17 beside the HTTP transport: operating-system headers stay out of the C++23 module
+// graph for the same reason cpp-httplib's do (ADR-024). The standard library does not start processes,
+// and `std::system` would hand every argument to a shell, so each platform's primitive is used directly.
 
 // clang-format off
 #include <algorithm>

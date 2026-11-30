@@ -1,26 +1,31 @@
-/**
- * @file MonitorScreen.hpp
- * @brief The `endoscope-monitor` screen and its committed packages, from the embedded blobs.
- *
- * @compliance ADR-004 Trust zones in C++ (examples-support zone)
- *
- * `BoundScreen` holds the generated `constexpr` screen and the font / text / image packages a device
- * joins it to at start-up, parsed from the `mdux_embed_blob` byte arrays so the demonstrator opens
- * no files. `makeRenderer` builds a `UiRenderer` from the same blobs plus the generated `mdux-ui`
- * shader module.
- *
- * Only `MedicalScreenMonitorExample` includes this. `mdux-verify-scenario` (#321) loads the same
- * packages from `generated/` on disk instead - it must attest what it actually rendered - so it uses
- * only `MonitorFrame.hpp`, which names no blob and no generated module.
- *
- * ## Include order
- *
- * After `import std;`, `import mdux.core.result;`, `import mdux.core.units;`,
- * `import mdux.font.schema;`, `import mdux.image.schema;`, `import mdux.text.schema;`,
- * `import mdux.medui.schema;`, `import mdux.medui.screen;`, `import mdux.render.vulkan;`,
- * `import mdux.shader.generated.mdux_ui;`, `import mdux.medui.generated.screen_endoscope_monitor;`,
- * `#include "MonitorApp.hpp"`, `#include "MonitorFrame.hpp"` and the embedded-blob headers.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-10
+//
+// MduX — examples/support
+// Role: The `endoscope-monitor` screen and its committed packages, from the embedded blobs.
+// Zone: example | Alloc: init-only | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (examples-support zone)
+// LLM: Parses the endoscope-monitor packages from mdux_embed_blob arrays (see cmake/MduXEmbedBlob.cmake). Only the
+//      monitor example includes it; mdux-verify-scenario must load generated/ from disk instead.
+//
+// `BoundScreen` holds the generated `constexpr` screen and the font / text / image packages a device
+// joins it to at start-up, parsed from the `mdux_embed_blob` byte arrays so the demonstrator opens
+// no files. `makeRenderer` builds a `UiRenderer` from the same blobs plus the generated `mdux-ui`
+// shader module.
+//
+// Only `MedicalScreenMonitorExample` includes this. `mdux-verify-scenario` (#321) loads the same
+// packages from `generated/` on disk instead - it must attest what it actually rendered - so it uses
+// only `MonitorFrame.hpp`, which names no blob and no generated module.
+//
+// ## Include order
+//
+// After `import std;`, `import mdux.core.result;`, `import mdux.core.units;`,
+// `import mdux.font.schema;`, `import mdux.image.schema;`, `import mdux.text.schema;`,
+// `import mdux.medui.schema;`, `import mdux.medui.screen;`, `import mdux.render.vulkan;`,
+// `import mdux.shader.generated.mdux_ui;`, `import mdux.medui.generated.screen_endoscope_monitor;`,
+// `#include "MonitorApp.hpp"`, `#include "MonitorFrame.hpp"` and the embedded-blob headers.
+
 #pragma once
 
 namespace mdux::examples {

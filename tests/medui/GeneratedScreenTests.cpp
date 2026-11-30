@@ -1,21 +1,25 @@
-/**
- * @file GeneratedScreenTests.cpp
- * @brief BDD scenarios for the generated screen, in both emitted forms (issue #197).
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- *
- * This is where #197's acceptance criterion is met: both emitted forms are compiled into one binary
- * and asserted to describe the same screen.
- *
- * Two properties are proved by this file existing at all, before any scenario runs. The generated
- * source carries `static_assert(screen.validate().has_value())`, so **compiling** the consumers
- * proves the emitted screen satisfies its schema - a malformed screen could not have got this far.
- * And this target links `MduX::Core` and no host-tools module, so a device build reaching a compiled
- * screen through generated code links no compiler and parses nothing at startup, which is the end
- * state #153 is pursuing for every package kind.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-21
+//
+// MduX — tests/medui
+// Role: BDD scenarios for the generated screen, in both emitted forms (issue #197).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// LLM: #197 acceptance: both emitted forms of one screen compiled into one binary and compared field by field. This
+//      target must link MduX::Core and no host-tools module, proving a device needs no compiler at startup.
+//
+// This is where #197's acceptance criterion is met: both emitted forms are compiled into one binary
+// and asserted to describe the same screen.
+//
+// Two properties are proved by this file existing at all, before any scenario runs. The generated
+// source carries `static_assert(screen.validate().has_value())`, so **compiling** the consumers
+// proves the emitted screen satisfies its schema - a malformed screen could not have got this far.
+// And this target links `MduX::Core` and no host-tools module, so a device build reaching a compiled
+// screen through generated code links no compiler and parses nothing at startup, which is the end
+// state #153 is pursuing for every package kind.
 
 import std;
 import speclab;

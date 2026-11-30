@@ -1,22 +1,25 @@
-/**
- * @file UiPackageTests.cpp
- * @brief BDD scenarios for the committed MduX UI shader package, converted from the Wave 3
- *        MduXTest suite (issue #141).
- *
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * `evidence.shader.mdux-ui` already proves the committed artifact is what the baker produces from
- * the committed sources. It cannot prove the artifact is what the *renderer* needs - re-baking an
- * edited shader updates both sides at once and the comparison stays green while the pipeline
- * contract silently moves.
- *
- * These scenarios are the other half. They assert the contract in one place, so changing a
- * descriptor binding, a push-constant size, or which stage sees what is a deliberate edit here
- * rather than a surprise in #124 or a validation-layer message on a device.
- *
- * Conversion rule from the issue: a REQUIRE stays a hard failure (thrown AssertionFailure) and a
- * CHECK becomes a collected expectation (`mdux::spec::Checks`).
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — tests/shader
+// Role: BDD scenarios for the committed MduX UI shader package, converted from the Wave 3 MduXTest suite (issue #141).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Asserts the mdux-ui pipeline contract (bindings, push constants, stages) the renderer needs; read
+//      src/render/VulkanRenderer.cpp. A re-bake cannot catch a contract move, so edit here deliberately.
+//
+// `evidence.shader.mdux-ui` already proves the committed artifact is what the baker produces from
+// the committed sources. It cannot prove the artifact is what the *renderer* needs - re-baking an
+// edited shader updates both sides at once and the comparison stays green while the pipeline
+// contract silently moves.
+//
+// These scenarios are the other half. They assert the contract in one place, so changing a
+// descriptor binding, a push-constant size, or which stage sees what is a deliberate edit here
+// rather than a surprise in #124 or a validation-layer message on a device.
+//
+// Conversion rule from the issue: a REQUIRE stays a hard failure (thrown AssertionFailure) and a
+// CHECK becomes a collected expectation (`mdux::spec::Checks`).
 
 import std;
 import speclab;

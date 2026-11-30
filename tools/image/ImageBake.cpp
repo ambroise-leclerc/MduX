@@ -1,7 +1,13 @@
-/**
- * @file ImageBake.cpp
- * @brief Implementation of the host-only QOI image baker.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-05
+//
+// MduX — mdux.tools.imagebake
+// Role: Implementation of the host-only QOI image baker.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read tests/image/ImageBakeTests.cpp and docs/recipes/image.schema.json first. Keep the NUL-byte refusal on
+//      recipe strings, or a sidecar name truncates onto package.json when written.
+
 module;
 
 module mdux.tools.imagebake;

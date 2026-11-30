@@ -1,17 +1,21 @@
-/**
- * @file ScreenNoHeapTests.cpp
- * @brief Layer 1 of issue #199: render() makes no `operator new` call, proved by interposition.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no allocation)
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- *
- * "The draw path does not allocate" is easy to claim and easy to break silently - a `std::vector` in
- * a helper, a `std::string` on an error path, a `std::function` somebody found convenient. This
- * binary replaces the global `operator new` family with counting versions and measures instead.
- *
- * The interposition is shared with the ML suite; `tests/framework/CountingAllocations.hpp` says what
- * it catches and what it does not, and why the symbol scan is not redundant with it.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-22
+//
+// MduX — tests/medui
+// Role: Layer 1 of issue #199: render() makes no `operator new` call, proved by interposition.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no allocation)
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// LLM: Layer 1 proof that ScreenRuntime render() never calls operator new (#199), incl. trace, reading, status and
+//      field bindings. Any new binding needs a scenario here; screen.noheap.symbolScan is layer 2.
+//
+// "The draw path does not allocate" is easy to claim and easy to break silently - a `std::vector` in
+// a helper, a `std::string` on an error path, a `std::function` somebody found convenient. This
+// binary replaces the global `operator new` family with counting versions and measures instead.
+//
+// The interposition is shared with the ML suite; `tests/framework/CountingAllocations.hpp` says what
+// it catches and what it does not, and why the symbol scan is not redundant with it.
 
 import std;
 import speclab;

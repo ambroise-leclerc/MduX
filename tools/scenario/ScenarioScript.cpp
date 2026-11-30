@@ -1,10 +1,15 @@
-/**
- * @file ScenarioScript.cpp
- * @brief Implementation of the `.scenario` line parser and its validation.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-020 Bounded interaction scenarios and their replay
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — mdux.tools.scenario.script
+// Role: Implementation of the `.scenario` line parser and its validation.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-020 Bounded interaction scenarios and their replay
+// LLM: Read ScenarioScript.cppm and tests/scenario/ScenarioScriptTests.cpp first. The directive set is closed and must
+//      match TrustSC's scenario shape; accepting an unknown directive silently changes what a scenario asserts.
+
 module;
 
 module mdux.tools.scenario.script;

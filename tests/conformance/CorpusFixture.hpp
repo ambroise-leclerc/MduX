@@ -1,23 +1,28 @@
-/**
- * @file CorpusFixture.hpp
- * @brief Shared machinery for running the pinned `Compliatory/MedUI` corpus against MduX.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-014 What rendered-truth verification checks, and what it cannot
- *
- * Two suites read the same pinned checkout: `medui_tools_spec`'s `SharedConformanceTests.cpp` runs
- * the compiler case corpus, and `conformance_spec` runs the observation-profile vectors and the
- * `conformance/contracts` documents. Everything both need lives here so there is one reader of
- * `medui-conformance.toml`, one checkout-revision resolver, one fieldwise JSON comparison, and one
- * document validator (`mdux.tools.schema` over the schemas the contract ships).
- *
- * `MEDUI-DEC-005` forbids silently skipping a claimed phase or profile, so `corpusRootOrSkip()`
- * turns a missing checkout into a hard failure under `CI` and a stderr notice otherwise.
- *
- * Include after `import std;`, `import speclab;`, `import mdux.evidence.json;`,
- * `import mdux.tools.toml;`, `import mdux.tools.schema;` and `"../framework/SpecLabBridge.hpp"`.
- * Needs `MDUX_REPO_ROOT` defined.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-07
+//
+// MduX — tests/conformance
+// Role: Shared machinery for running the pinned `Compliatory/MedUI` corpus against MduX.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-014 What rendered-truth verification checks, and what it cannot
+// LLM: Shared reader of medui-conformance.toml and the pinned MedUI checkout; read MEDUI-DEC-005 notes in it first.
+//      corpusRootOrSkip() must stay a hard failure under CI, or claimed profiles pass vacuously.
+//
+// Two suites read the same pinned checkout: `medui_tools_spec`'s `SharedConformanceTests.cpp` runs
+// the compiler case corpus, and `conformance_spec` runs the observation-profile vectors and the
+// `conformance/contracts` documents. Everything both need lives here so there is one reader of
+// `medui-conformance.toml`, one checkout-revision resolver, one fieldwise JSON comparison, and one
+// document validator (`mdux.tools.schema` over the schemas the contract ships).
+//
+// `MEDUI-DEC-005` forbids silently skipping a claimed phase or profile, so `corpusRootOrSkip()`
+// turns a missing checkout into a hard failure under `CI` and a stderr notice otherwise.
+//
+// Include after `import std;`, `import speclab;`, `import mdux.evidence.json;`,
+// `import mdux.tools.toml;`, `import mdux.tools.schema;` and `"../framework/SpecLabBridge.hpp"`.
+// Needs `MDUX_REPO_ROOT` defined.
+
 #pragma once
 
 namespace mdux::conformance {

@@ -1,10 +1,15 @@
-/**
- * @file MlBake.cpp
- * @brief Implementation of the model baker.
- *
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-008 Zero-SOUP ML inference
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — mdux.tools.ml.mlbake
+// Role: Implementation of the model baker.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read tools/shader/ShaderBake.cpp (same run/write/verify shape) and ADR-007 first. Any output change must go
+//      through run() so bake and verify stay one path; committed generated/model bytes must then be re-baked.
+
 module;
 
 module mdux.tools.ml.mlbake;

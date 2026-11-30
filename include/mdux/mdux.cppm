@@ -1,20 +1,25 @@
-/**
- * @file mdux.cppm
- * @brief MduX facade: version, compliance metadata and Vulkan capability reporting.
- *
- * What is left here after issue #127 retired the HTML/CSS runtime path. `MedicalUiRenderer`,
- * `MedicalUiConfig`, `MedicalUiContent`, `UiFileWatcher`, `UiReloadEvent` and `RenderStatistics`
- * are gone: the renderer recorded no Vulkan commands and never created a pipeline, and the
- * "UI definition" was an HTML string nothing parsed. Deleting them is the point of #13 rather
- * than a side effect of it - there is now a renderer that actually draws.
- *
- * Rendering lives in `mdux.draw` (governed, no Vulkan) and `mdux.render.vulkan` (adapter).
- * `VulkanContext` went with them, superseded by `mdux::render::VulkanRenderContext`, which
- * initialises its members - the old one did not, so an uninitialised instance read as a plausible
- * device and passed validation right up until the first real call faulted.
- *
- * This module keeps only what an application asks MduX *about* rather than asks it *to do*.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2025-07-27
+//
+// MduX — mdux
+// Role: MduX facade: version, compliance metadata and Vulkan capability reporting.
+// Zone: adapter | Alloc: unrestricted | Throws: never
+// LLM: Read docs/architecture.md: this facade only reports version, metadata and capability. Do not revive the HTML/CSS
+//      renderer types issue #127 deleted; drawing belongs in mdux.draw and mdux.render.vulkan.
+//
+// What is left here after issue #127 retired the HTML/CSS runtime path. `MedicalUiRenderer`,
+// `MedicalUiConfig`, `MedicalUiContent`, `UiFileWatcher`, `UiReloadEvent` and `RenderStatistics`
+// are gone: the renderer recorded no Vulkan commands and never created a pipeline, and the
+// "UI definition" was an HTML string nothing parsed. Deleting them is the point of #13 rather
+// than a side effect of it - there is now a renderer that actually draws.
+//
+// Rendering lives in `mdux.draw` (governed, no Vulkan) and `mdux.render.vulkan` (adapter).
+// `VulkanContext` went with them, superseded by `mdux::render::VulkanRenderContext`, which
+// initialises its members - the old one did not, so an uninitialised instance read as a plausible
+// device and passed validation right up until the first real call faulted.
+//
+// This module keeps only what an application asks MduX *about* rather than asks it *to do*.
 
 module;
 

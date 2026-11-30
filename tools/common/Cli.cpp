@@ -1,18 +1,23 @@
-/**
- * @file Cli.cpp
- * @brief Implementation of the shared baker CLI and diagnostic envelope.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * The JSON rendering here is hand-written rather than going through
- * mdux.evidence.json's canonical writer, and that is deliberate: this output is a diagnostic
- * stream for humans and agents, not an artifact. It is never hashed, never committed, and never
- * compared byte-for-byte, so it does not need canonical form - and coupling a tool's error
- * reporting to the artifact writer would mean a bug in the writer could suppress the diagnostic
- * explaining it.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — mdux.tools.cli
+// Role: Implementation of the shared baker CLI and diagnostic envelope.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read tests/tools/CliTests.cpp and docs/governance/schemas/diagnostic.schema.json first. JSON here is
+//      hand-escaped on purpose; routing it through the canonical writer would let a writer bug hide its own diagnostic.
+//
+// The JSON rendering here is hand-written rather than going through
+// mdux.evidence.json's canonical writer, and that is deliberate: this output is a diagnostic
+// stream for humans and agents, not an artifact. It is never hashed, never committed, and never
+// compared byte-for-byte, so it does not need canonical form - and coupling a tool's error
+// reporting to the artifact writer would mean a bug in the writer could suppress the diagnostic
+// explaining it.
+
 module;
 
 module mdux.tools.cli;

@@ -1,7 +1,13 @@
-/**
- * @file Artifacts.cpp
- * @brief Implementation of the shared committed-artifact loaders.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-10
+//
+// MduX — mdux.tools.verify.artifacts
+// Role: Implementation of the shared committed-artifact loaders.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read Artifacts.cppm first. Every package must be checked for canonical form and digest/length against its
+//      sidecar before use; skipping one lets the screen and scenario gates verify against unauthenticated bytes.
+
 module;
 
 module mdux.tools.verify.artifacts;

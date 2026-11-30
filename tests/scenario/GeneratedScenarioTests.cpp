@@ -1,16 +1,20 @@
-/**
- * @file GeneratedScenarioTests.cpp
- * @brief The committed scenario as `constexpr` C++: it validates, and its steps survive emission.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: MduX::Core only, no host tools)
- * @compliance ADR-012 What a compiled artifact emits
- * @compliance ADR-020 Bounded interaction scenarios and their replay
- *
- * The link line here is the standing evidence for #319's trust-zone claim: a device build reaching
- * a compiled scenario through generated code links no compiler and parses nothing. The generated
- * module's own `static_assert(scenario.validate())` is the first gate; these scenarios are the
- * second, checking the *contents* an emitter bug could quietly drop.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — tests/scenario
+// Role: The committed scenario as `constexpr` C++: it validates, and its steps survive emission.
+// Zone: test | Alloc: none | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: MduX::Core only, no host tools)
+// Compliance: ADR-012 What a compiled artifact emits
+// Compliance: ADR-020 Bounded interaction scenarios and their replay
+// LLM: Checks the emitted endoscope-monitor-basics scenario's contents; read ADR-020 and
+//      tools/scenario/ScenarioEmit.cppm. It links MduX::Core only, which is the #319 trust-zone evidence.
+//
+// The link line here is the standing evidence for #319's trust-zone claim: a device build reaching
+// a compiled scenario through generated code links no compiler and parses nothing. The generated
+// module's own `static_assert(scenario.validate())` is the first gate; these scenarios are the
+// second, checking the *contents* an emitter bug could quietly drop.
 
 import std;
 import speclab;

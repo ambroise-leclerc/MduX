@@ -1,44 +1,48 @@
-/**
- * @file MedicalScreenMonitorExample.cpp
- * @brief The assembled interactive monitor: the committed `endoscope-monitor` screen presented in a
- *        window, with real pointer/keyboard input flowing through one application-update
- *        implementation into every live binding, in two approved locales (#318, ADR-018 clause 6).
- *
- * @compliance IEC 62304 Class B - Medical Device Example
- * @compliance ADR-018 Bounded input, application update order and action policy (clause 6)
- * @compliance ADR-019 The windowed presentation and input adapter
- *
- * What this shows:
- *
- * - `examples/support/GlfwPresentationAdapter.hpp` owns the window, the Vulkan instance / device /
- *   swapchain and the native-event translation. `examples/support/MonitorApp.hpp` owns the
- *   deterministic clock, the demonstration state and `updateMonitor()` - the one application update
- *   (ADR-018 clause 6, steps 1-2). This file binds a snapshot of that state, renders it and, in the
- *   headless mode, reads it back (steps 3-5). **There is no test-only state machine: the interactive
- *   window and the headless smoke drive the same `updateMonitor()`.**
- * - Every live component draws: a numeric insufflation-pressure reading, a deterministic clock, the
- *   ECG signal trace, the classifier status, the editable `patient-id` field, and the two control
- *   faces.
- * - A left-click resolved to `emergency-halt` arms a `PressLatch`; the release on the same control
- *   activates it and this example prints an `ActionTrace` and **executes nothing** - the host owns
- *   the halt path (ADR-018 clause 7). A click on the ordinary `freeze` Button prints its open
- *   `source` string and also executes nothing.
- * - Typing routes through a `FieldEditor` bound to `patient-id`, whose `charset:` admits digits and
- *   `A`-`Z` only; a lowercase letter or a symbol is refused with no mutation.
- * - A resize rebuilds the `SurfaceMapping` and cancels the latch; a focus loss cancels it; a dropped
- *   batch is discarded whole and the latch cancelled (ADR-019 clause 3).
- *
- * **The readings, the waveform and the classifier state are demonstration data, not clinically
- * qualified input.**
- *
- * Modes:
- *   (no args)                        interactive, en-US
- *   --locale=fr-FR                   interactive, fr-FR (also valid with the two modes below)
- *   --smoke-test                     present a few frames then exit; non-zero on a deadline or a Vulkan failure
- *   --headless-smoke                 run a fixed script of events through updateMonitor(), render one
- *                                    frame offscreen (no window) and assert the resolved actions,
- *                                    the refused edits and the painted content
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — examples
+// Role: The assembled interactive monitor: the committed `endoscope-monitor` screen presented in a window, with real
+//       pointer/keyboard input flowing through one application-update implementation into every live binding, in two
+//       approved locales (#318, ADR-018 clause 6).
+// Zone: example | Alloc: unrestricted | Throws: allowed
+// Compliance: IEC 62304 Class B - Medical Device Example
+// Compliance: ADR-018 Bounded input, application update order and action policy (clause 6)
+// Compliance: ADR-019 The windowed presentation and input adapter
+// LLM: Read ADR-018 clause 6 and examples/support/MonitorApp.hpp first. The window, headless smoke and replay must all
+//      go through updateMonitor(); adding a separate state path breaks scenario evidence.
+//
+// What this shows:
+//
+// - `examples/support/GlfwPresentationAdapter.hpp` owns the window, the Vulkan instance / device /
+//   swapchain and the native-event translation. `examples/support/MonitorApp.hpp` owns the
+//   deterministic clock, the demonstration state and `updateMonitor()` - the one application update
+//   (ADR-018 clause 6, steps 1-2). This file binds a snapshot of that state, renders it and, in the
+//   headless mode, reads it back (steps 3-5). **There is no test-only state machine: the interactive
+//   window and the headless smoke drive the same `updateMonitor()`.**
+// - Every live component draws: a numeric insufflation-pressure reading, a deterministic clock, the
+//   ECG signal trace, the classifier status, the editable `patient-id` field, and the two control
+//   faces.
+// - A left-click resolved to `emergency-halt` arms a `PressLatch`; the release on the same control
+//   activates it and this example prints an `ActionTrace` and **executes nothing** - the host owns
+//   the halt path (ADR-018 clause 7). A click on the ordinary `freeze` Button prints its open
+//   `source` string and also executes nothing.
+// - Typing routes through a `FieldEditor` bound to `patient-id`, whose `charset:` admits digits and
+//   `A`-`Z` only; a lowercase letter or a symbol is refused with no mutation.
+// - A resize rebuilds the `SurfaceMapping` and cancels the latch; a focus loss cancels it; a dropped
+//   batch is discarded whole and the latch cancelled (ADR-019 clause 3).
+//
+// **The readings, the waveform and the classifier state are demonstration data, not clinically
+// qualified input.**
+//
+// Modes:
+//   (no args)                        interactive, en-US
+//   --locale=fr-FR                   interactive, fr-FR (also valid with the two modes below)
+//   --smoke-test                     present a few frames then exit; non-zero on a deadline or a Vulkan failure
+//   --headless-smoke                 run a fixed script of events through updateMonitor(), render one
+//                                    frame offscreen (no window) and assert the resolved actions,
+//                                    the refused edits and the painted content
 
 import std;
 import mdux;

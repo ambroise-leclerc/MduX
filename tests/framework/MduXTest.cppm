@@ -1,11 +1,17 @@
-/**
- * @file MduXTest.cppm
- * @brief In-repo test framework runtime: registry, check recording, running, reporting.
- *
- * Macros (CHECK/REQUIRE/TEST_CASE) cannot be exported from a module - they live in
- * the companion header MduXTest.hpp, included by test files alongside `import mdux.test;`.
- * This module holds everything that is not a macro: the types the macros expand into.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — mdux.test
+// Role: In-repo test framework runtime: registry, check recording, running, reporting.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Runtime of the in-repo MduXTest framework (8 executables), paired with MduXTest.hpp macros. REQUIRE unwinds via
+//      RequireFailed to runOne(); changing that path or --list-tests output breaks CTest discovery.
+//
+// Macros (CHECK/REQUIRE/TEST_CASE) cannot be exported from a module - they live in
+// the companion header MduXTest.hpp, included by test files alongside `import mdux.test;`.
+// This module holds everything that is not a macro: the types the macros expand into.
+
 module;
 
 #include <cstdio>

@@ -1,15 +1,20 @@
-/**
- * @file Toml.cpp
- * @brief Implementation of the TOML-subset recipe reader.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * Line-oriented: this subset has no construct spanning a newline except an array, which is
- * handled by joining continuation lines before parsing the value. That keeps the parser small
- * and every diagnostic anchored to a line an author can find.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — mdux.tools.toml
+// Role: Implementation of the TOML-subset recipe reader.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read tests/tools/TomlTests.cpp first. Every TomlError must carry the source line, and float literals must stay
+//      rejected: ADR-007 byte-identity needs real numbers as integer bit patterns.
+//
+// Line-oriented: this subset has no construct spanning a newline except an array, which is
+// handled by joining continuation lines before parsing the value. That keeps the parser small
+// and every diagnostic anchored to a line an author can find.
+
 module;
 
 module mdux.tools.toml;

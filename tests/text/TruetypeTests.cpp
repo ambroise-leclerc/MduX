@@ -1,31 +1,35 @@
-/**
- * @file TruetypeTests.cpp
- * @brief BDD scenarios for the host-only TrueType (glyf) parser (issue #158).
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-010 No on-device text shaping
- *
- * The corpus is built in memory rather than committed as `.ttf` files. A malformed font is a
- * handful of bytes described by one line of code here; as a committed blob it would be an
- * opaque artifact whose intended defect a reviewer has to take on trust (the same argument
- * `SpirvTests.cpp` makes for `SpirvFixtures.hpp` and `SafetensorsTests.cpp` makes for its
- * fixtures).
- *
- * Every rejection scenario asserts the specific `ParseError` code, not merely that parsing
- * failed. A parser that rejects everything with one generic error passes "it was rejected"
- * and is useless to the author who has to fix the font - and useless to S4 (#160), which has
- * to convert each code into a distinct `TXT` diagnostic. The scenarios below open with the
- * success cases; the two table-driven scenarios hold all rejection paths for `parse()` and
- * `parseGlyph()`, so a new rejection added later lands next to its enumerator by index rather
- * than spread across the file.
- *
- * Two of those success cases exist because a purely synthetic corpus missed them once. The
- * parser is meant to read fonts designers ship, and those carry `GPOS`/`GSUB` tables, hinting
- * bytecode and zero-length `glyf` records (the encoding for the space character) - shapes no
- * "build the minimal legal font" fixture produces by accident. `layoutTablesAreSkipped`,
- * `hintedGlyphParses` and `zeroLengthGlyphParses` pin them explicitly.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-07
+//
+// MduX — tests/text
+// Role: BDD scenarios for the host-only TrueType (glyf) parser (issue #158).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-010 No on-device text shaping
+// LLM: Read tools/text/Truetype.cppm. Malformed fonts are byte-built in memory, and every rejection asserts its exact
+//      ParseError; a generic-failure assertion lets a parser rejecting everything pass.
+//
+// The corpus is built in memory rather than committed as `.ttf` files. A malformed font is a
+// handful of bytes described by one line of code here; as a committed blob it would be an
+// opaque artifact whose intended defect a reviewer has to take on trust (the same argument
+// `SpirvTests.cpp` makes for `SpirvFixtures.hpp` and `SafetensorsTests.cpp` makes for its
+// fixtures).
+//
+// Every rejection scenario asserts the specific `ParseError` code, not merely that parsing
+// failed. A parser that rejects everything with one generic error passes "it was rejected"
+// and is useless to the author who has to fix the font - and useless to S4 (#160), which has
+// to convert each code into a distinct `TXT` diagnostic. The scenarios below open with the
+// success cases; the two table-driven scenarios hold all rejection paths for `parse()` and
+// `parseGlyph()`, so a new rejection added later lands next to its enumerator by index rather
+// than spread across the file.
+//
+// Two of those success cases exist because a purely synthetic corpus missed them once. The
+// parser is meant to read fonts designers ship, and those carry `GPOS`/`GSUB` tables, hinting
+// bytecode and zero-length `glyf` records (the encoding for the space character) - shapes no
+// "build the minimal legal font" fixture produces by accident. `layoutTablesAreSkipped`,
+// `hintedGlyphParses` and `zeroLengthGlyphParses` pin them explicitly.
 
 import std;
 import speclab;

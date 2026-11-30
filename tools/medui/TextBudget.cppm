@@ -1,122 +1,127 @@
-/**
- * @file TextBudget.cppm
- * @brief Build-time text-budget validation: does a resolved box contain the widest approved
- *        translation, and can a dynamic-text source produce a character nobody baked.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-010 No on-device text shaping
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- *
- * Host-only, and the last check before emission. It runs after `resolveLayout()` because a budget
- * is a statement about a *resolved* rectangle: `width: Fill` has no width until the solver has run,
- * and most text in a real screen sits in one.
- *
- * ## Why this stage exists at all
- *
- * A compiled screen is locale-free (ADR-011, as amended by #203): it carries `textKey` rather than
- * glyph runs, and the device joins the two for the locale it is running. That amendment moved the
- * *substitution* to the device and deliberately left this check behind:
- *
- * > The compiler still validates every key against every approved locale, and still validates text
- * > budgets against the widest approved translation (#195).
- *
- * So the screen a device holds is one rectangle per node for all locales, and the rectangle has to
- * be the one that survives the worst translation. German and Finnish routinely run half again the
- * length of English; a box sized against the authoring locale renders a clipped word on a shipped
- * device, in a language the author does not read, on a screen nobody re-reviewed. This project
- * treats that as a usability risk to be controlled at build time, and ADR-011's answer is to make
- * it fail to compile rather than to mitigate it downstream. Where that decision sits against the
- * standards corpus is ADR-011's to record, not this module's to assert.
- *
- * ## What "measure" means here, and what it does not
- *
- * There is no shaping in this stage, and no second metrics path. The text package already holds
- * the runs `mdux-textbake` positioned for each locale, and the font package already holds the glyph
- * table those runs index. Measuring is therefore reading: decode each 6-byte record through
- * `mdux::text::draw::decodeRecord()` - the same decoder the device draws with, so the byte-order
- * and baseline contracts have one implementation - look each glyph up in the same
- * `mdux::font::FontPackage` the runtime will, and take the extent of the rectangles that result.
- *
- * Re-deriving the extent from advance widths and a string would be the second path, and it would be
- * the wrong one twice over: it would not see the baker's kerning decisions, and a disagreement
- * between it and the baked runs would surface as a device-time clip that the compiler had certified.
- *
- * The extent measured is the *ink* box - what coverage the atlas actually paints - because that is
- * what a viewer sees leave the box. `recordRun()` skips blank glyphs rather than recording empty
- * rectangles, and this measurement skips exactly the same ones for exactly the same reason: a
- * trailing space is not visible, so it cannot overflow visibly.
- *
- * Only the extent is checked, never the placement. Where a run sits inside its box - leading,
- * centred, trailing - is the emitter's decision (#197), and a stage that assumed one alignment
- * would reject screens the emitter would have laid out correctly.
- *
- * ## Dynamic text and the restricted charset
- *
- * Static text is safe by construction: the baker positioned it, so every glyph exists. Dynamic text
- * is not. A `Clock` formatting a time, or a `TextInput` echoing an operator, can reach a code point
- * nobody baked, and ADR-010 leaves the runtime no fallback - having one would mean mapping code
- * points on device.
- *
- * `FontPackage::restrictedCharset` is the declared answer and `permits()` is the test. What this
- * stage adds is the *source* side of it: a named dynamic-text value (`format:` on `Clock`,
- * `charset:` on `TextInput`) is checked against the governed table in `TextBudgetInputs`, and every
- * code point that table says the name can produce must be one the font package can draw.
- *
- * A produced range that names something which is not a character - the surrogate block, or anything
- * past U+10FFFF - is `MEDUI-E053` before the font package is consulted at all. Nothing can draw a
- * non-character, so `permits()` is the wrong question to ask about one, and a package whose table
- * claimed such a code point would answer yes.
- *
- * A name absent from the table is `MEDUI-E053` too, and that is a deliberate fail-closed reading:
- * "this name does not resolve" means the compiler cannot bound what it produces, which is
- * indistinguishable, from here, from a name that produces something unbakeable. The alternative -
- * passing a name over in silence because no rule described it - is how a device-time surprise gets
- * a compiler's signature on it.
- *
- * A `TextInput` with no `charset:` field is not checked and is not an error. The field is optional
- * in the shared component model, and its absence means the component is restricted to the font
- * package's own charset - which cannot escape itself. An author names a charset to *narrow* the
- * set, never to widen it.
- *
- * ## Every text-bearing field is now measured, and how that came about
- *
- * This section used to be called "what this stage deliberately does not check", and it named two
- * fields: `NumericDisplay`'s `template:` and `TextInput`'s `max_length`. Both were left for one
- * reason - sizing a worst case means deciding how the runtime advances the pen for text no baker
- * positioned, and no such rule existed - and both have since been settled rather than guessed at.
- *
- * **`template:` was settled by #258.** ADR-010 decision 4's amendment fixes the runtime pen rule,
- * `mdux.medui.reading` is its one implementation, and a `[numericTemplates]` table supplies the
- * rendering a product identifier stands for - the same mechanism `charset:` has always resolved
- * through. A template with no rule behind it is `MEDUI-E053`, fail-closed exactly as an unknown
- * charset name is.
- *
- * **`max_length` was settled by #260**, and this file recorded the obstacle: "what a `max_length` of
- * 12 renders as is a *charset* question rather than a pattern one - the worst case is the widest
- * twelve glyphs the charset admits, in an order nothing constrains". What removes it is that a field
- * is a **grid**: `mdux.medui.field` places cell *k* at `k * cellWidth(font)`, so the order stops
- * mattering and the worst case is twelve cells of the font's widest permitted glyph plus the
- * caret's column. `measureField()` is that number, computed here from the same package the device
- * will hold and through the same function the device will call.
- *
- * The node's own `charset:` is deliberately not consulted for it. A named charset narrows what may
- * appear and never widens it, so a box that holds the font's widest glyph holds every glyph a
- * narrower set admits - and the alternative would put a product's charset table inside the artifact,
- * which is the exposure `mdux.medui.field` declines for the reason `ReadingSlot` gives about a
- * template. The conservatism is in the direction that cannot produce a device-time overflow.
- *
- * A `max_length` the runtime will not draw - zero, or past `maxFieldCells` - is `MEDUI-E053` rather
- * than `MEDUI-E050`, because it is a structural refusal the device would make on every frame rather
- * than a box an author can widen.
- *
- * ## Why the shared conformance suite does not cover these two codes
- *
- * `MEDUI-E050` and `MEDUI-E053` are in the pinned contract's code table, but a case cannot exercise
- * them yet: `schemas/case.schema.json` lets a case carry theme tokens and per-locale *keys*, and
- * neither font metrics nor a charset table. A case therefore has no way to state what a translation
- * measures or what a format can produce. The codes are the contract's, the checks are here, and the
- * tests below stand in until the case schema can express the inputs.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-17
+//
+// MduX — mdux.tools.medui.textbudget
+// Role: Build-time text-budget validation: does a resolved box contain the widest approved translation, and can a
+//       dynamic-text source produce a character nobody baked.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-010 No on-device text shaping
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Read ADR-011's #203 amendment and mdux.medui.reading first. This stage must run after resolveLayout(); a Fill
+//      width has no extent before the solver, so an earlier check passes vacuously.
+//
+// Host-only, and the last check before emission. It runs after `resolveLayout()` because a budget
+// is a statement about a *resolved* rectangle: `width: Fill` has no width until the solver has run,
+// and most text in a real screen sits in one.
+//
+// ## Why this stage exists at all
+//
+// A compiled screen is locale-free (ADR-011, as amended by #203): it carries `textKey` rather than
+// glyph runs, and the device joins the two for the locale it is running. That amendment moved the
+// *substitution* to the device and deliberately left this check behind:
+//
+// > The compiler still validates every key against every approved locale, and still validates text
+// > budgets against the widest approved translation (#195).
+//
+// So the screen a device holds is one rectangle per node for all locales, and the rectangle has to
+// be the one that survives the worst translation. German and Finnish routinely run half again the
+// length of English; a box sized against the authoring locale renders a clipped word on a shipped
+// device, in a language the author does not read, on a screen nobody re-reviewed. This project
+// treats that as a usability risk to be controlled at build time, and ADR-011's answer is to make
+// it fail to compile rather than to mitigate it downstream. Where that decision sits against the
+// standards corpus is ADR-011's to record, not this module's to assert.
+//
+// ## What "measure" means here, and what it does not
+//
+// There is no shaping in this stage, and no second metrics path. The text package already holds
+// the runs `mdux-textbake` positioned for each locale, and the font package already holds the glyph
+// table those runs index. Measuring is therefore reading: decode each 6-byte record through
+// `mdux::text::draw::decodeRecord()` - the same decoder the device draws with, so the byte-order
+// and baseline contracts have one implementation - look each glyph up in the same
+// `mdux::font::FontPackage` the runtime will, and take the extent of the rectangles that result.
+//
+// Re-deriving the extent from advance widths and a string would be the second path, and it would be
+// the wrong one twice over: it would not see the baker's kerning decisions, and a disagreement
+// between it and the baked runs would surface as a device-time clip that the compiler had certified.
+//
+// The extent measured is the *ink* box - what coverage the atlas actually paints - because that is
+// what a viewer sees leave the box. `recordRun()` skips blank glyphs rather than recording empty
+// rectangles, and this measurement skips exactly the same ones for exactly the same reason: a
+// trailing space is not visible, so it cannot overflow visibly.
+//
+// Only the extent is checked, never the placement. Where a run sits inside its box - leading,
+// centred, trailing - is the emitter's decision (#197), and a stage that assumed one alignment
+// would reject screens the emitter would have laid out correctly.
+//
+// ## Dynamic text and the restricted charset
+//
+// Static text is safe by construction: the baker positioned it, so every glyph exists. Dynamic text
+// is not. A `Clock` formatting a time, or a `TextInput` echoing an operator, can reach a code point
+// nobody baked, and ADR-010 leaves the runtime no fallback - having one would mean mapping code
+// points on device.
+//
+// `FontPackage::restrictedCharset` is the declared answer and `permits()` is the test. What this
+// stage adds is the *source* side of it: a named dynamic-text value (`format:` on `Clock`,
+// `charset:` on `TextInput`) is checked against the governed table in `TextBudgetInputs`, and every
+// code point that table says the name can produce must be one the font package can draw.
+//
+// A produced range that names something which is not a character - the surrogate block, or anything
+// past U+10FFFF - is `MEDUI-E053` before the font package is consulted at all. Nothing can draw a
+// non-character, so `permits()` is the wrong question to ask about one, and a package whose table
+// claimed such a code point would answer yes.
+//
+// A name absent from the table is `MEDUI-E053` too, and that is a deliberate fail-closed reading:
+// "this name does not resolve" means the compiler cannot bound what it produces, which is
+// indistinguishable, from here, from a name that produces something unbakeable. The alternative -
+// passing a name over in silence because no rule described it - is how a device-time surprise gets
+// a compiler's signature on it.
+//
+// A `TextInput` with no `charset:` field is not checked and is not an error. The field is optional
+// in the shared component model, and its absence means the component is restricted to the font
+// package's own charset - which cannot escape itself. An author names a charset to *narrow* the
+// set, never to widen it.
+//
+// ## Every text-bearing field is now measured, and how that came about
+//
+// This section used to be called "what this stage deliberately does not check", and it named two
+// fields: `NumericDisplay`'s `template:` and `TextInput`'s `max_length`. Both were left for one
+// reason - sizing a worst case means deciding how the runtime advances the pen for text no baker
+// positioned, and no such rule existed - and both have since been settled rather than guessed at.
+//
+// **`template:` was settled by #258.** ADR-010 decision 4's amendment fixes the runtime pen rule,
+// `mdux.medui.reading` is its one implementation, and a `[numericTemplates]` table supplies the
+// rendering a product identifier stands for - the same mechanism `charset:` has always resolved
+// through. A template with no rule behind it is `MEDUI-E053`, fail-closed exactly as an unknown
+// charset name is.
+//
+// **`max_length` was settled by #260**, and this file recorded the obstacle: "what a `max_length` of
+// 12 renders as is a *charset* question rather than a pattern one - the worst case is the widest
+// twelve glyphs the charset admits, in an order nothing constrains". What removes it is that a field
+// is a **grid**: `mdux.medui.field` places cell *k* at `k * cellWidth(font)`, so the order stops
+// mattering and the worst case is twelve cells of the font's widest permitted glyph plus the
+// caret's column. `measureField()` is that number, computed here from the same package the device
+// will hold and through the same function the device will call.
+//
+// The node's own `charset:` is deliberately not consulted for it. A named charset narrows what may
+// appear and never widens it, so a box that holds the font's widest glyph holds every glyph a
+// narrower set admits - and the alternative would put a product's charset table inside the artifact,
+// which is the exposure `mdux.medui.field` declines for the reason `ReadingSlot` gives about a
+// template. The conservatism is in the direction that cannot produce a device-time overflow.
+//
+// A `max_length` the runtime will not draw - zero, or past `maxFieldCells` - is `MEDUI-E053` rather
+// than `MEDUI-E050`, because it is a structural refusal the device would make on every frame rather
+// than a box an author can widen.
+//
+// ## Why the shared conformance suite does not cover these two codes
+//
+// `MEDUI-E050` and `MEDUI-E053` are in the pinned contract's code table, but a case cannot exercise
+// them yet: `schemas/case.schema.json` lets a case carry theme tokens and per-locale *keys*, and
+// neither font metrics nor a charset table. A case therefore has no way to state what a translation
+// measures or what a format can produce. The codes are the contract's, the checks are here, and the
+// tests below stand in until the case schema can express the inputs.
+
 module;
 
 export module mdux.tools.medui.textbudget;

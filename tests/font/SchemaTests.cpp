@@ -1,24 +1,28 @@
-/**
- * @file SchemaTests.cpp
- * @brief BDD scenarios for the governed font package schema (issue #161).
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-010 No on-device text shaping
- *
- * Two kinds of scenario here, and the distinction is deliberate.
- *
- * The **round trip** is the one that matters most: this module exists so that the baker that
- * writes a package and the runtime that reads one cannot drift apart, and the way to check that
- * is to write a package, read it back, and compare - not to assert that each side independently
- * produces what a test author expected. A writer and a reader can both be wrong in the same way
- * only if they share code, which is the point.
- *
- * The **rejection corpus** pins one `SchemaError` per rule. `validate()` is called on the way out
- * of `write()` and on the way in from `parse()`, so a package that exists anywhere in the system
- * is one that passed - and each rule is worth a distinct code because "invalid package" tells an
- * author nothing about which of two dozen rules they broke.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-08
+//
+// MduX — tests/font
+// Role: BDD scenarios for the governed font package schema (issue #161).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-010 No on-device text shaping
+// LLM: Font package round trip plus one SchemaError per rule (#161). Keep each rejection on its own code: merging codes
+//      hides which rule an author broke, and dropping the round trip lets baker and runtime drift.
+//
+// Two kinds of scenario here, and the distinction is deliberate.
+//
+// The **round trip** is the one that matters most: this module exists so that the baker that
+// writes a package and the runtime that reads one cannot drift apart, and the way to check that
+// is to write a package, read it back, and compare - not to assert that each side independently
+// produces what a test author expected. A writer and a reader can both be wrong in the same way
+// only if they share code, which is the point.
+//
+// The **rejection corpus** pins one `SchemaError` per rule. `validate()` is called on the way out
+// of `write()` and on the way in from `parse()`, so a package that exists anywhere in the system
+// is one that passed - and each rule is worth a distinct code because "invalid package" tells an
+// author nothing about which of two dozen rules they broke.
 
 import std;
 import speclab;

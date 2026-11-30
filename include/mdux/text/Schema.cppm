@@ -1,73 +1,78 @@
-/**
- * @file Schema.cppm
- * @brief Governed-zone text package types: the canonical shape of every baked `package.json`
- *        produced by the text pipeline, and the runtime view generated code exposes.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-010 No on-device text shaping (the runtime consumes runs; it does not produce them)
- *
- * Part of MduXCore. This module is canonical: `mdux-textbake` (issue #157) and the `.medui`
- * compiler (#15) import it rather than restating its records. The two arrangements that would
- * disagree eventually - a baker that produced one shape and a runtime that read another, or a
- * compiler that emitted one and a device that held a second - are the Wave 2 lesson applied, and
- * ADR-008 decision 1, mirrored to text by ADR-010.
- *
- * A text package is one locale's worth of positioned glyph runs against one font package's
- * atlas. The runtime records `DrawMode::CoverageR8` rectangles drawn from the atlas (#13,
- * #162 / S6) at positions the package records; it performs no shaping, no layout, and no parsing
- * of font tables. See ADR-010 for the architectural commitment.
- *
- * A text package looks like this:
- *
- * ```json
- * {
- *   "schemaVersion": 1,
- *   "id": "label-welcome",
- *   "kind": "text",
- *   "atlas":  "roboto-ui",
- *   "locale": "en-US",
- *   "sidecar":   { "path": "runs.bin", "byteLength": 336, "sha256": "…" },
- *   "runs": [
- *     { "id": "title", "byteOffset": 0, "byteLength": 48, "sha256": "…" },
- *     { "id": "subtitle", "byteOffset": 48, "byteLength": 288, "sha256": "…" }
- *   ]
- * }
- * ```
- *
- * Each run's bytes are a sequence of `RunRecord`-sized records; `byteLength` is a multiple of
- * `recordSize` or the package is rejected. The records themselves are interpreted in the adapter
- * zone (#162, S6) - this module never reads their contents, only their bounds.
- *
- * Note there are no Vulkan types here, deliberately. `DrawMode::CoverageR8` is `mdux.draw`'s own
- * enumeration; the text package is atlas-id + bounds. A governed module that named a Vk type
- * could not be linked into `MduXCore` at all - `mdux_verify_trust_zones()` fails the configure
- * step - and the package format would become unreadable by any tool that does not have the
- * Vulkan headers, which includes `mdux-textbake`.
- *
- * ## Why the atlas is a string id, not an embedded font package
- *
- * A font package (`mdux.font.schema`, #161) holds the R8 atlas, glyph metrics and restricted
- * charset. A text package *references* one by id and records the positioned runs against it; it
- * does not embed the atlas. Two reasons:
- *
- * 1. **Atlas reuse.** Many screens in one locale share one font. Embedding the atlas per text
- *    package would duplicate megabytes of R8 coverage per screen, where one atlas serves all.
- * 2. **Evidence boundary.** The font baker commits the atlas once and byte-verifies it once;
- *    text packages commit only what is local to a screen. A change to the atlas re-bakes the
- *    font package and verifies under it; the text packages reference the new id and carry their
- *    own digest over runs, not over atlas bytes.
- *
- * ## Why byteLength is validated so aggressively
- *
- * `validate()` rejects overlapping run ranges, ranges past the end of the sidecar, and byte
- * lengths that are not a multiple of `recordSize`. A run whose `byteLength` is not a multiple of
- * `recordSize` cannot be enumerated into records on the device without a partial-record read,
- * which is the one case byte-identity cannot detect - the partial bytes mean something different
- * between two toolchains' struct layouts. Cheap to check here, produces an actionable diagnostic,
- * where the same mistake reaching the device costs a half-rendered glyph and no error.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-06
+//
+// MduX — mdux.text.schema
+// Role: Governed-zone text package types: the canonical shape of every baked `package.json` produced by the text
+//       pipeline, and the runtime view generated code exposes.
+// Zone: governed | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-010 No on-device text shaping (the runtime consumes runs; it does not produce them)
+// LLM: Read ADR-010 and tests/text/SchemaTests.cpp. The runtime only consumes positioned runs; Runs stay opaque bytes
+//      here; only mdux.text.draw interprets the 6-byte record, so do not add layout logic.
+//
+// Part of MduXCore. This module is canonical: `mdux-textbake` (issue #157) and the `.medui`
+// compiler (#15) import it rather than restating its records. The two arrangements that would
+// disagree eventually - a baker that produced one shape and a runtime that read another, or a
+// compiler that emitted one and a device that held a second - are the Wave 2 lesson applied, and
+// ADR-008 decision 1, mirrored to text by ADR-010.
+//
+// A text package is one locale's worth of positioned glyph runs against one font package's
+// atlas. The runtime records `DrawMode::CoverageR8` rectangles drawn from the atlas (#13,
+// #162 / S6) at positions the package records; it performs no shaping, no layout, and no parsing
+// of font tables. See ADR-010 for the architectural commitment.
+//
+// A text package looks like this:
+//
+// ```json
+// {
+//   "schemaVersion": 1,
+//   "id": "label-welcome",
+//   "kind": "text",
+//   "atlas":  "roboto-ui",
+//   "locale": "en-US",
+//   "sidecar":   { "path": "runs.bin", "byteLength": 336, "sha256": "…" },
+//   "runs": [
+//     { "id": "title", "byteOffset": 0, "byteLength": 48, "sha256": "…" },
+//     { "id": "subtitle", "byteOffset": 48, "byteLength": 288, "sha256": "…" }
+//   ]
+// }
+// ```
+//
+// Each run's bytes are a sequence of `RunRecord`-sized records; `byteLength` is a multiple of
+// `recordSize` or the package is rejected. The records themselves are interpreted in the adapter
+// zone (#162, S6) - this module never reads their contents, only their bounds.
+//
+// Note there are no Vulkan types here, deliberately. `DrawMode::CoverageR8` is `mdux.draw`'s own
+// enumeration; the text package is atlas-id + bounds. A governed module that named a Vk type
+// could not be linked into `MduXCore` at all - `mdux_verify_trust_zones()` fails the configure
+// step - and the package format would become unreadable by any tool that does not have the
+// Vulkan headers, which includes `mdux-textbake`.
+//
+// ## Why the atlas is a string id, not an embedded font package
+//
+// A font package (`mdux.font.schema`, #161) holds the R8 atlas, glyph metrics and restricted
+// charset. A text package *references* one by id and records the positioned runs against it; it
+// does not embed the atlas. Two reasons:
+//
+// 1. **Atlas reuse.** Many screens in one locale share one font. Embedding the atlas per text
+//    package would duplicate megabytes of R8 coverage per screen, where one atlas serves all.
+// 2. **Evidence boundary.** The font baker commits the atlas once and byte-verifies it once;
+//    text packages commit only what is local to a screen. A change to the atlas re-bakes the
+//    font package and verifies under it; the text packages reference the new id and carry their
+//    own digest over runs, not over atlas bytes.
+//
+// ## Why byteLength is validated so aggressively
+//
+// `validate()` rejects overlapping run ranges, ranges past the end of the sidecar, and byte
+// lengths that are not a multiple of `recordSize`. A run whose `byteLength` is not a multiple of
+// `recordSize` cannot be enumerated into records on the device without a partial-record read,
+// which is the one case byte-identity cannot detect - the partial bytes mean something different
+// between two toolchains' struct layouts. Cheap to check here, produces an actionable diagnostic,
+// where the same mistake reaching the device costs a half-rendered glyph and no error.
+
 module;
 
 export module mdux.text.schema;

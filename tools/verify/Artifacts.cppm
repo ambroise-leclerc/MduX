@@ -1,22 +1,27 @@
-/**
- * @file Artifacts.cppm
- * @brief Loading and authenticating the committed artifacts a rendered-truth verification reads.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-014 What rendered-truth verification checks, and what it cannot
- *
- * The screen driver (#253) and the scenario-capture driver (#321, ADR-021) verify against the
- * **same** committed shader, font, text and image packages, so they load them the same way: parse
- * the `package.json`, prove it is in canonical committed form, prove every declared digest and
- * length matches the sidecar on disk, and prove the identity the screen's approval manifest names.
- * A single implementation is what keeps the two gates from disagreeing about what "the committed
- * mdux-ui shader" or "the approved en-US text package" is.
- *
- * Every function returns owned assets - the bytes the verification actually parsed - and never a
- * filesystem path: ADR-007 decision 5 keeps a host-dependent path out of a byte-compared artifact,
- * so a caller records the digest of what it read, not where it read it from.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-10
+//
+// MduX — mdux.tools.verify.artifacts
+// Role: Loading and authenticating the committed artifacts a rendered-truth verification reads.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-014 What rendered-truth verification checks, and what it cannot
+// LLM: Read ADR-014 and both drivers (verify/Driver.cpp, verify-scenario/ScenarioDriver.cpp) first. This is the single
+//      loader for both gates; a driver-local loader lets them disagree on what the committed package is.
+//
+// The screen driver (#253) and the scenario-capture driver (#321, ADR-021) verify against the
+// **same** committed shader, font, text and image packages, so they load them the same way: parse
+// the `package.json`, prove it is in canonical committed form, prove every declared digest and
+// length matches the sidecar on disk, and prove the identity the screen's approval manifest names.
+// A single implementation is what keeps the two gates from disagreeing about what "the committed
+// mdux-ui shader" or "the approved en-US text package" is.
+//
+// Every function returns owned assets - the bytes the verification actually parsed - and never a
+// filesystem path: ADR-007 decision 5 keeps a host-dependent path out of a byte-compared artifact,
+// so a caller records the digest of what it read, not where it read it from.
+
 module;
 
 export module mdux.tools.verify.artifacts;

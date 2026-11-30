@@ -1,19 +1,23 @@
-/**
- * @file CheckTests.cpp
- * @brief BDD scenarios for the single-file checker (issue #200).
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- *
- * Driven over the rejection corpus the parser and analyzer suites already use, which is the point of
- * that corpus being real files rather than string literals: the tool #200 adds is pointed at exactly
- * what those suites check by call, so a code that stops surfacing here has stopped surfacing to the
- * author too.
- *
- * The scenarios that matter most are the two about what the checker *cannot* do. A checker whose
- * clean run is silently partial is worse than no checker, because it converts "I did not look" into
- * "nothing is wrong".
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-22
+//
+// MduX — tests/medui
+// Role: BDD scenarios for the single-file checker (issue #200).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: mdux-medui-check over the shared fixtures/ rejection corpus (#200). The scenarios on what the checker cannot do
+//      matter most: a partial clean run must be reported as partial, never as no findings.
+//
+// Driven over the rejection corpus the parser and analyzer suites already use, which is the point of
+// that corpus being real files rather than string literals: the tool #200 adds is pointed at exactly
+// what those suites check by call, so a code that stops surfacing here has stopped surfacing to the
+// author too.
+//
+// The scenarios that matter most are the two about what the checker *cannot* do. A checker whose
+// clean run is silently partial is worse than no checker, because it converts "I did not look" into
+// "nothing is wrong".
 
 import std;
 import speclab;

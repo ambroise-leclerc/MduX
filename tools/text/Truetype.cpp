@@ -1,23 +1,28 @@
-/**
- * @file Truetype.cpp
- * @brief Implementation of the host-only TrueType (glyf) parser.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-010 No on-device text shaping
- *
- * Two passes. `parse()` walks the offset table once and the table directory once, building the
- * bounds a `Font` keeps for every per-glyph lookup that follows. `parseGlyph()` walks one glyf
- * record against that `Font`, taking the bounds checks in the order they sit in the buffer so a
- * malformed record fails with the first problem it has rather than one several bytes further on.
- *
- * Every read goes through `beU16()`, `beI16()` or `beU32()`, which are bounds-checked against
- * the buffer they were given - TrueType is big-endian, hence the "be" prefix. A glyph whose
- * coordinate stream the buffer cannot reach fails with `TruncatedGlyphCoords` rather than running
- * off the end. That is the one invariant this file actually needs to enforce, for the same
- * reason `Spirv.cpp` does: this tool is also the first thing a malformed or truncated file
- * reaches, and it has to fail with a diagnostic rather than read past its buffer.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-07
+//
+// MduX — mdux.tools.truetype
+// Role: Implementation of the host-only TrueType (glyf) parser.
+// Zone: host-tool | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-010 No on-device text shaping
+// LLM: Read Truetype.cppm and tests/text/TruetypeTests.cpp first. Every read must go through beU16/beI16/beU32 bounds
+//      checks, in buffer order, so a malformed glyf fails with its first problem rather than reading off the end.
+//
+// Two passes. `parse()` walks the offset table once and the table directory once, building the
+// bounds a `Font` keeps for every per-glyph lookup that follows. `parseGlyph()` walks one glyf
+// record against that `Font`, taking the bounds checks in the order they sit in the buffer so a
+// malformed record fails with the first problem it has rather than one several bytes further on.
+//
+// Every read goes through `beU16()`, `beI16()` or `beU32()`, which are bounds-checked against
+// the buffer they were given - TrueType is big-endian, hence the "be" prefix. A glyph whose
+// coordinate stream the buffer cannot reach fails with `TruncatedGlyphCoords` rather than running
+// off the end. That is the one invariant this file actually needs to enforce, for the same
+// reason `Spirv.cpp` does: this tool is also the first thing a malformed or truncated file
+// reaches, and it has to fail with a diagnostic rather than read past its buffer.
+
 module;
 
 module mdux.tools.truetype;

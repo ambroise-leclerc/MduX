@@ -1,15 +1,20 @@
-/**
- * @file Driver.cppm
- * @brief Host-only rendered-truth verification driver for committed screen bundles.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-014 What rendered-truth verification checks, and what it cannot
- *
- * The governed predicates live in `mdux.verify`; this module owns everything they deliberately do
- * not: artifact I/O, complete obligation enumeration, a headless Vulkan device, offscreen rendering
- * and actionable diagnostics. It is neither installed nor linked into a device target.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-02
+//
+// MduX — mdux.tools.verify.driver
+// Role: Host-only rendered-truth verification driver for committed screen bundles.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-014 What rendered-truth verification checks, and what it cannot
+// LLM: Read ADR-014 and include/mdux/verify/Verify.cppm first. Predicates belong to governed mdux.verify; this driver
+//      owns I/O and Vulkan, and must not reimplement a predicate or name a Vulkan type in its interface.
+//
+// The governed predicates live in `mdux.verify`; this module owns everything they deliberately do
+// not: artifact I/O, complete obligation enumeration, a headless Vulkan device, offscreen rendering
+// and actionable diagnostics. It is neither installed nor linked into a device target.
+
 module;
 
 export module mdux.tools.verify.driver;

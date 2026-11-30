@@ -1,52 +1,57 @@
-/**
- * @file Input.cppm
- * @brief The bounded input vocabulary: pointer/key/text/focus events, the press latch, coordinate
- *        normalization, and the bounded-editing predicate.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- * @compliance ADR-010 No on-device text shaping (a TextEvent carries a scalar the platform resolved)
- * @compliance ADR-011 The deterministic `.medui` compile boundary (runtime types behind it)
- * @compliance ADR-015 Versioned sibling observations (decision D5, the accepted local direction)
- * @compliance ADR-018 Bounded input, application update order and action policy
- *
- * This module is the one home for the types #316 (the bounded event queue and text-editing model),
- * #317 (the platform adapter) and #319/#320 (scenario replay) all share. It is defined by
- * [ADR-018](../../../docs/adr/ADR-018-bounded-input-and-update-order.md); the numbered clauses
- * below refer to that record.
- *
- * ## What is here
- *
- * - clause 1: the closed event vocabulary and its wire spellings;
- * - clause 2: `maxInputEvents` and the caller-owned bounded `EventQueue` (#316);
- * - clause 3: the pure `normalizeSurfacePoint()`, fail-closed on overflow, and `SurfaceMapping` —
- *   the value an adapter (#317) recomputes on every resize/scale change and asks each window-space
- *   pointer coordinate through, so hit testing always matches what was last rendered;
- * - clause 4: the pure `PressLatch` state machine;
- * - clause 5: the `EditOp` vocabulary, the pure `editWouldBeAccepted()` predicate, and the
- *   stateful `FieldEditor` (#316) — the realization of ADR-018's `applyEdit()` over caller storage;
- * - clause 7: the `ActionTrace` value.
- *
- * All of it is `inline`, allocation-free and `noexcept`, and all but `FieldEditor::create()`
- * (which does one overlap-safe `std::memmove`) is `constexpr`, so the module is header-only like
- * `mdux.medui.schema`. The `EventQueue` and `FieldEditor` state lives in caller-owned spans; the
- * types themselves are small value objects.
- *
- * ## Why this does not import `mdux.medui.screen`
- *
- * `PressLatch` arms a bare node-id `string_view`, and a caller wires `resolvePress()` (which lives
- * in `mdux.medui.screen`) to it. Keeping the dependency that direction only — screen may import
- * input later, input never imports screen — keeps the module graph acyclic. The cost is that the
- * `string_view` a latch holds is into the caller's screen storage: a caller that rebuilds that
- * storage must `cancel()` across the rebuild, which the latch cannot enforce and a test covers.
- *
- * For the same reason `FieldEditor` does not build a `TextInputSlot` (that type is
- * `mdux.medui.screen`'s). It exposes `nodeId()`, `value()` and `caret()`, and a caller assembles
- * the slot per frame:
- *
- *     const mdux::medui::TextInputSlot slot{
- *         .nodeId = editor.nodeId(), .text = editor.value(), .caret = editor.caret()};
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-08
+//
+// MduX — mdux.medui.input
+// Role: The bounded input vocabulary: pointer/key/text/focus events, the press latch, coordinate normalization, and the
+//       bounded-editing predicate.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// Compliance: ADR-010 No on-device text shaping (a TextEvent carries a scalar the platform resolved)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary (runtime types behind it)
+// Compliance: ADR-015 Versioned sibling observations (decision D5, the accepted local direction)
+// Compliance: ADR-018 Bounded input, application update order and action policy
+// LLM: Read ADR-018 and tests/medui/InputNoHeapTests.cpp. Each section maps to a numbered clause; EventQueue and
+//      FieldEditor state must stay in caller spans and normalizeSurfacePoint must keep failing closed.
+//
+// This module is the one home for the types #316 (the bounded event queue and text-editing model),
+// #317 (the platform adapter) and #319/#320 (scenario replay) all share. It is defined by
+// [ADR-018](../../../docs/adr/ADR-018-bounded-input-and-update-order.md); the numbered clauses
+// below refer to that record.
+//
+// ## What is here
+//
+// - clause 1: the closed event vocabulary and its wire spellings;
+// - clause 2: `maxInputEvents` and the caller-owned bounded `EventQueue` (#316);
+// - clause 3: the pure `normalizeSurfacePoint()`, fail-closed on overflow, and `SurfaceMapping` —
+//   the value an adapter (#317) recomputes on every resize/scale change and asks each window-space
+//   pointer coordinate through, so hit testing always matches what was last rendered;
+// - clause 4: the pure `PressLatch` state machine;
+// - clause 5: the `EditOp` vocabulary, the pure `editWouldBeAccepted()` predicate, and the
+//   stateful `FieldEditor` (#316) — the realization of ADR-018's `applyEdit()` over caller storage;
+// - clause 7: the `ActionTrace` value.
+//
+// All of it is `inline`, allocation-free and `noexcept`, and all but `FieldEditor::create()`
+// (which does one overlap-safe `std::memmove`) is `constexpr`, so the module is header-only like
+// `mdux.medui.schema`. The `EventQueue` and `FieldEditor` state lives in caller-owned spans; the
+// types themselves are small value objects.
+//
+// ## Why this does not import `mdux.medui.screen`
+//
+// `PressLatch` arms a bare node-id `string_view`, and a caller wires `resolvePress()` (which lives
+// in `mdux.medui.screen`) to it. Keeping the dependency that direction only — screen may import
+// input later, input never imports screen — keeps the module graph acyclic. The cost is that the
+// `string_view` a latch holds is into the caller's screen storage: a caller that rebuilds that
+// storage must `cancel()` across the rebuild, which the latch cannot enforce and a test covers.
+//
+// For the same reason `FieldEditor` does not build a `TextInputSlot` (that type is
+// `mdux.medui.screen`'s). It exposes `nodeId()`, `value()` and `caret()`, and a caller assembles
+// the slot per frame:
+//
+//     const mdux::medui::TextInputSlot slot{
+//         .nodeId = editor.nodeId(), .text = editor.value(), .caret = editor.caret()};
+
 module;
 
 export module mdux.medui.input;

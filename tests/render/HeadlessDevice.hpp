@@ -1,21 +1,27 @@
-/**
- * @file HeadlessDevice.hpp
- * @brief A Vulkan instance, device and queue created with no surface and no window.
- *
- * Test scaffolding, not library code: MduX never creates a device, because the application owns
- * one and knows what else is running on it. A test does have to create one, and this is the
- * smallest thing that does.
- *
- * ## Absence of a device is a skip, not a failure
- *
- * `available()` is false when there is no loader, no ICD, or no physical device. A contributor
- * without Vulkan installed should not see a red test they cannot act on, so the suite's `main`
- * returns 77 in that case and CTest reports it as *Skipped* - which is a distinct outcome from
- * passing, and therefore cannot be mistaken for coverage that did not happen.
- *
- * CI does have a device: the Linux legs install `mesa-vulkan-drivers` and select lavapipe. So on
- * the machines whose result gates a merge, these tests run.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — tests/render
+// Role: A Vulkan instance, device and queue created with no surface and no window.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Test-only Vulkan instance/device/queue; library code never creates a device. available() false must lead mains
+//      to return 77 (Skipped), never pass or fail, or CI coverage becomes ambiguous.
+//
+// Test scaffolding, not library code: MduX never creates a device, because the application owns
+// one and knows what else is running on it. A test does have to create one, and this is the
+// smallest thing that does.
+//
+// ## Absence of a device is a skip, not a failure
+//
+// `available()` is false when there is no loader, no ICD, or no physical device. A contributor
+// without Vulkan installed should not see a red test they cannot act on, so the suite's `main`
+// returns 77 in that case and CTest reports it as *Skipped* - which is a distinct outcome from
+// passing, and therefore cannot be mistaken for coverage that did not happen.
+//
+// CI does have a device: the Linux legs install `mesa-vulkan-drivers` and select lavapipe. So on
+// the machines whose result gates a merge, these tests run.
+
 #pragma once
 
 namespace mdux::test {

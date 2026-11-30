@@ -1,37 +1,41 @@
-/**
- * @file DeterminismTests.cpp
- * @brief The cross-toolchain determinism contract for mdux.ml.kernels (issue #59).
- *
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * ## What the frozen numbers below actually are
- *
- * They are not "the right answer" in any mathematical sense, and nothing here claims they are. They
- * are what the accumulation order specified in Kernels.cppm produces, recorded once, so that
- * **every toolchain must produce the same ones**. That is the whole claim: the Linux/GCC and
- * Windows/MSVC CI legs run this identical file, and if either one disagrees in a single bit, the
- * epic's central premise - that a golden-vector mismatch on device means the FPU or the toolchain -
- * has been falsified before any device is involved.
- *
- * So a failure here is never fixed by updating the constants. It means one of:
- *   - a kernel's accumulation order changed (see the order scenario in KernelTests.cpp),
- *   - FP contraction or fast-math reached the kernels (cmake/MduXDeterminism.cmake should have
- *     caught that at configure time - if it did not, the guard has a gap worth fixing),
- *   - expF32's range reduction or polynomial changed,
- *   - the compiler is miscompiling the kernels.
- *
- * Updating a constant to match new output converts the one loud signal in this subsystem into a
- * rubber stamp. Change the constants only alongside a deliberate, documented change to the
- * specified arithmetic - and then in the same commit as the ADR amendment that authorises it.
- *
- * ## Why the weights come from an LCG rather than <random>
- *
- * `<random>`'s distributions and default engine are not specified bit-for-bit across standard
- * library implementations, so using them here would break the very property being asserted. The
- * generator below is eight lines of exactly-specified integer arithmetic, and the float mapping
- * divides by a power of two so it is exact. ADR-008's implementation notes require this of the
- * baker's golden generation for the same reason.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — tests/ml
+// Role: The cross-toolchain determinism contract for mdux.ml.kernels (issue #59).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read the accumulation-order notes in include/mdux/ml/Kernels.cppm and cmake/MduXDeterminism.cmake. Never update
+//      a frozen bit pattern to make a leg pass; a mismatch means kernel order or FP contraction changed.
+//
+// ## What the frozen numbers below actually are
+//
+// They are not "the right answer" in any mathematical sense, and nothing here claims they are. They
+// are what the accumulation order specified in Kernels.cppm produces, recorded once, so that
+// **every toolchain must produce the same ones**. That is the whole claim: the Linux/GCC and
+// Windows/MSVC CI legs run this identical file, and if either one disagrees in a single bit, the
+// epic's central premise - that a golden-vector mismatch on device means the FPU or the toolchain -
+// has been falsified before any device is involved.
+//
+// So a failure here is never fixed by updating the constants. It means one of:
+//   - a kernel's accumulation order changed (see the order scenario in KernelTests.cpp),
+//   - FP contraction or fast-math reached the kernels (cmake/MduXDeterminism.cmake should have
+//     caught that at configure time - if it did not, the guard has a gap worth fixing),
+//   - expF32's range reduction or polynomial changed,
+//   - the compiler is miscompiling the kernels.
+//
+// Updating a constant to match new output converts the one loud signal in this subsystem into a
+// rubber stamp. Change the constants only alongside a deliberate, documented change to the
+// specified arithmetic - and then in the same commit as the ADR amendment that authorises it.
+//
+// ## Why the weights come from an LCG rather than <random>
+//
+// `<random>`'s distributions and default engine are not specified bit-for-bit across standard
+// library implementations, so using them here would break the very property being asserted. The
+// generator below is eight lines of exactly-specified integer arithmetic, and the float mapping
+// divides by a power of two so it is exact. ADR-008's implementation notes require this of the
+// baker's golden generation for the same reason.
 
 import std;
 import speclab;

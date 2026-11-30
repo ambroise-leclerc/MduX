@@ -1,11 +1,16 @@
-/**
- * @file Goldens.cpp
- * @brief The `@safety_critical` annotation rules, and the golden set they select.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-17
+//
+// MduX — mdux.tools.medui.goldens
+// Role: The `@safety_critical` annotation rules, and the golden set they select.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// LLM: Read tests/medui/GoldenTests.cpp and ADR-011 first. One node yields at most one golden entry with merged checks,
+//      and an empty requirement must still raise MEDUI-E070.
+
 module;
 
 module mdux.tools.medui.goldens;

@@ -1,51 +1,56 @@
-/**
- * @file Runtime.cppm
- * @brief Governed-zone ML runtime: the device-side classifier, and its fail-closed self-test.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * No file I/O, no dynamic graph construction, no allocation in `predict()`.
- *
- * ## Weights are caller-supplied, deliberately
- *
- * A real model is megabytes. A multi-megabyte `constexpr` array takes minutes to compile and can
- * exhaust MSVC, so the weights are never part of the package object: the caller mmaps them, reads
- * them from ROM or flash, or links a blob in via `mdux_embed_blob()` (issue #64). The runtime does
- * no I/O at all, which is what makes it usable on a device with no filesystem.
- *
- * ## create() fails closed, in this order
- *
- * 1. Validate the package against `mdux.ml.schema`, `schemaVersion` included.
- * 2. Verify `sha256(weights) == pkg.weightsDigest`. This is the mechanism that makes "weights are
- *    data" safe: without it, "the caller supplies the weights" would mean "anything can be loaded".
- * 3. Check `scratch.size() >= pkg.maxScratchFloats`.
- * 4. Require **at least one** golden vector.
- * 5. **Re-run every golden vector through the real kernels and compare bit patterns.**
- *
- * Step 4 exists because step 5 is vacuously satisfied by a package carrying no goldens, and a
- * vacuous safety control is worse than an absent one - it reports success. `mdux.ml.schema`
- * deliberately *accepts* an empty golden set, because the baker validates a package's architecture
- * before it has generated any; the requirement belongs here, at the point where an unverified model
- * would actually be executed.
- *
- * Step 4 is a genuine Class C safety control, not a unit test that happens to run late. It detects
- * toolchain miscompilation, target floating-point drift, and a corrupted or mismatched package
- * *before the device ever classifies a real signal*. It costs bounded startup work and nothing per
- * frame.
- *
- * Any failure returns an error and the `Classifier1D` is never constructed, so there is no
- * partially-trustworthy object a caller can hold. That is the difference between failing closed and
- * failing degraded.
- *
- * ## MlError carries evidence, not just a code
- *
- * When a device fails closed in the field, `MlError` *is* the determinism evidence record: which
- * layer, which golden, which element, and the two bit patterns that disagreed. A bare enum would
- * throw away exactly the information the incident report needs, and the divergence is not
- * reproducible on the bench by definition - if it were, CI would have caught it.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — mdux.ml.runtime
+// Role: Governed-zone ML runtime: the device-side classifier, and its fail-closed self-test.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read ADR-008 and tests/ml/RuntimeTests.cpp. create() must keep its fail-closed order, including refusing zero
+//      golden vectors; predict() must never allocate or touch I/O.
+//
+// No file I/O, no dynamic graph construction, no allocation in `predict()`.
+//
+// ## Weights are caller-supplied, deliberately
+//
+// A real model is megabytes. A multi-megabyte `constexpr` array takes minutes to compile and can
+// exhaust MSVC, so the weights are never part of the package object: the caller mmaps them, reads
+// them from ROM or flash, or links a blob in via `mdux_embed_blob()` (issue #64). The runtime does
+// no I/O at all, which is what makes it usable on a device with no filesystem.
+//
+// ## create() fails closed, in this order
+//
+// 1. Validate the package against `mdux.ml.schema`, `schemaVersion` included.
+// 2. Verify `sha256(weights) == pkg.weightsDigest`. This is the mechanism that makes "weights are
+//    data" safe: without it, "the caller supplies the weights" would mean "anything can be loaded".
+// 3. Check `scratch.size() >= pkg.maxScratchFloats`.
+// 4. Require **at least one** golden vector.
+// 5. **Re-run every golden vector through the real kernels and compare bit patterns.**
+//
+// Step 4 exists because step 5 is vacuously satisfied by a package carrying no goldens, and a
+// vacuous safety control is worse than an absent one - it reports success. `mdux.ml.schema`
+// deliberately *accepts* an empty golden set, because the baker validates a package's architecture
+// before it has generated any; the requirement belongs here, at the point where an unverified model
+// would actually be executed.
+//
+// Step 4 is a genuine Class C safety control, not a unit test that happens to run late. It detects
+// toolchain miscompilation, target floating-point drift, and a corrupted or mismatched package
+// *before the device ever classifies a real signal*. It costs bounded startup work and nothing per
+// frame.
+//
+// Any failure returns an error and the `Classifier1D` is never constructed, so there is no
+// partially-trustworthy object a caller can hold. That is the difference between failing closed and
+// failing degraded.
+//
+// ## MlError carries evidence, not just a code
+//
+// When a device fails closed in the field, `MlError` *is* the determinism evidence record: which
+// layer, which golden, which element, and the two bit patterns that disagreed. A bare enum would
+// throw away exactly the information the incident report needs, and the divergence is not
+// reproducible on the bench by definition - if it were, CI would have caught it.
+
 module;
 
 export module mdux.ml.runtime;

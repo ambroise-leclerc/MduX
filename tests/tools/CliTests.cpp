@@ -1,17 +1,21 @@
-/**
- * @file CliTests.cpp
- * @brief BDD scenarios for the host-tools mdux.tools.cli argument parser and diagnostic envelope.
- *
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * The envelope's field names and JSON shape are asserted literally. They are a published
- * contract that agents key off (issue #19, S3), so a reword must break a scenario rather than
- * silently break a consumer.
- *
- * Converted from the Wave 3 MduXTest suite (issue #141). Each scenario is a namespace-scope
- * `mdux::spec::Register` whose Given/When/Then steps share a local `std::shared_ptr` state,
- * created inside the factory and destroyed when `Execute()` returns.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — tests/tools
+// Role: BDD scenarios for the host-tools mdux.tools.cli argument parser and diagnostic envelope.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read tools/common/Cli.cppm and docs/tools/manifest.json. Envelope field names and JSON shape are asserted
+//      literally because agents key off them; rewording output must break a scenario.
+//
+// The envelope's field names and JSON shape are asserted literally. They are a published
+// contract that agents key off (issue #19, S3), so a reword must break a scenario rather than
+// silently break a consumer.
+//
+// Converted from the Wave 3 MduXTest suite (issue #141). Each scenario is a namespace-scope
+// `mdux::spec::Register` whose Given/When/Then steps share a local `std::shared_ptr` state,
+// created inside the factory and destroyed when `Execute()` returns.
 
 import std;
 import speclab;

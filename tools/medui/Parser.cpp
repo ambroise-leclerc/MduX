@@ -1,10 +1,15 @@
-/**
- * @file Parser.cpp
- * @brief The `.medui` recursive-descent parser.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-13
+//
+// MduX — mdux.tools.medui.parser
+// Role: The `.medui` recursive-descent parser.
+// Zone: host-tool | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Read tests/medui/ParserTests.cpp first. The forbidden control-flow words must stay rejected with MEDUI-E016;
+//      admitting one makes the primitive count data-dependent and the DrawBudget inexact.
+
 module;
 
 module mdux.tools.medui.parser;

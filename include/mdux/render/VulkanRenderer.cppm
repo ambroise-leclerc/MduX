@@ -1,57 +1,62 @@
-/**
- * @file VulkanRenderer.cppm
- * @brief Adapter-zone fixed-budget Vulkan renderer: where a governed DrawList becomes commands.
- *
- * @compliance ADR-004 Trust zones in C++ (adapter zone: may name Vulkan, never named by MduXCore)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- *
- * Part of MduX, not MduXCore. This is the only module in the shader/draw/render chain that names
- * a Vulkan type, and the boundary is mechanical: `mdux.draw` describes a frame, this renders it,
- * and the governed side never learns that Vulkan exists.
- *
- * ## Everything is allocated once
- *
- * `create()` builds the pipeline, allocates the vertex and index buffers from the budget, and maps
- * them for the object's lifetime. `record()` copies a frame into those buffers and emits commands.
- * There is no allocation, no buffer growth, and no descriptor churn per frame - a frame whose
- * `DrawList` exceeds the budget the renderer was built with is refused, not accommodated.
- *
- * That refusal is the whole design. A renderer that grew its buffers would have a per-frame cost
- * nobody bounded and a worst case nobody measured, and on a device the first symptom is a missed
- * deadline. Here it is a `RenderError` at the point the frame was built.
- *
- * ## Caller-owned device, caller-owned render pass
- *
- * `VulkanRenderContext` is borrowed, never owned. MduX does not create instances, devices, queues,
- * surfaces or swapchains, and does not want to: those belong to the application, which knows what
- * else is running on the device. What this renderer owns is exactly what it created - the shader
- * modules, the descriptor set layout, the pipeline layout, the pipeline, the two buffers and their
- * memory - and it destroys those in reverse order in its destructor and nowhere else.
- *
- * ## The renderer owns a default atlas, so a solid rectangle needs no ceremony
- *
- * The fragment shader samples an atlas in two of its three modes, so the pipeline layout declares
- * a combined image sampler - and a draw recorded without a descriptor set bound is undefined
- * behaviour, whatever mode the vertices ask for. Rather than make every caller build descriptor
- * plumbing before it can draw a rectangle, the renderer creates and binds neutral 1x1 opaque-white
- * coverage and RGBA textures.
- *
- * Those textures keep both shader descriptors valid; they do not turn absent authored content
- * into white content. `record()` therefore refuses `SampledRgba` vertices unless construction
- * supplied a real image atlas. A real coverage atlas and a real image atlas replace only the
- * immutable contents; the fixed two-binding mechanism stays.
- *
- * This is why the context carries a queue: uploading one white pixel needs a layout transition,
- * and a layout transition needs a submitted command. It is used once, during `create()`, and
- * never touched per frame.
- *
- * ## No runtime shader I/O
- *
- * Shader bytes come from a `shader::PackageView`, which generated code supplies as `constexpr`
- * data (issue #121). There is no file path here, no working-directory assumption, and nothing to
- * go missing on a device - the failure mode `examples/VulkanSCTriangleExample.cpp` currently has,
- * and which #122 removes.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — mdux.render.vulkan
+// Role: Adapter-zone fixed-budget Vulkan renderer: where a governed DrawList becomes commands.
+// Zone: adapter | Alloc: init-only | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (adapter zone: may name Vulkan, never named by MduXCore)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// LLM: Read ADR-004 and tests/render/VulkanRendererTests.cpp. Buffers are sized once in create(); record() must refuse
+//      an over-budget DrawList rather than grow anything, and never own the caller's device.
+//
+// Part of MduX, not MduXCore. This is the only module in the shader/draw/render chain that names
+// a Vulkan type, and the boundary is mechanical: `mdux.draw` describes a frame, this renders it,
+// and the governed side never learns that Vulkan exists.
+//
+// ## Everything is allocated once
+//
+// `create()` builds the pipeline, allocates the vertex and index buffers from the budget, and maps
+// them for the object's lifetime. `record()` copies a frame into those buffers and emits commands.
+// There is no allocation, no buffer growth, and no descriptor churn per frame - a frame whose
+// `DrawList` exceeds the budget the renderer was built with is refused, not accommodated.
+//
+// That refusal is the whole design. A renderer that grew its buffers would have a per-frame cost
+// nobody bounded and a worst case nobody measured, and on a device the first symptom is a missed
+// deadline. Here it is a `RenderError` at the point the frame was built.
+//
+// ## Caller-owned device, caller-owned render pass
+//
+// `VulkanRenderContext` is borrowed, never owned. MduX does not create instances, devices, queues,
+// surfaces or swapchains, and does not want to: those belong to the application, which knows what
+// else is running on the device. What this renderer owns is exactly what it created - the shader
+// modules, the descriptor set layout, the pipeline layout, the pipeline, the two buffers and their
+// memory - and it destroys those in reverse order in its destructor and nowhere else.
+//
+// ## The renderer owns a default atlas, so a solid rectangle needs no ceremony
+//
+// The fragment shader samples an atlas in two of its three modes, so the pipeline layout declares
+// a combined image sampler - and a draw recorded without a descriptor set bound is undefined
+// behaviour, whatever mode the vertices ask for. Rather than make every caller build descriptor
+// plumbing before it can draw a rectangle, the renderer creates and binds neutral 1x1 opaque-white
+// coverage and RGBA textures.
+//
+// Those textures keep both shader descriptors valid; they do not turn absent authored content
+// into white content. `record()` therefore refuses `SampledRgba` vertices unless construction
+// supplied a real image atlas. A real coverage atlas and a real image atlas replace only the
+// immutable contents; the fixed two-binding mechanism stays.
+//
+// This is why the context carries a queue: uploading one white pixel needs a layout transition,
+// and a layout transition needs a submitted command. It is used once, during `create()`, and
+// never touched per frame.
+//
+// ## No runtime shader I/O
+//
+// Shader bytes come from a `shader::PackageView`, which generated code supplies as `constexpr`
+// data (issue #121). There is no file path here, no working-directory assumption, and nothing to
+// go missing on a device - the failure mode `examples/VulkanSCTriangleExample.cpp` currently has,
+// and which #122 removes.
+
 module;
 
 #include <vulkan/vulkan.h>

@@ -1,14 +1,19 @@
-/**
- * @file ScenarioBakeMain.cpp
- * @brief `mdux-scenariobake` entry point: the `.scenario` compiler as a baker (#319, ADR-020).
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * Split library-and-executable like every other baker, so the tests drive `run()` / `write()` /
- * `verify()` as calls. It speaks the shared `bake` / `verify` grammar, so `mdux_bake_artifact()`
- * registers a scenario the same way it registers a screen.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — tools/scenario
+// Role: `mdux-scenariobake` entry point: the `.scenario` compiler as a baker (#319, ADR-020).
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read tools/shader/ShaderBakeMain.cpp and mdux_bake_artifact() in CMake first. Keep the shared bake/verify
+//      grammar unchanged, or scenario registration diverges from the way screens are registered.
+//
+// Split library-and-executable like every other baker, so the tests drive `run()` / `write()` /
+// `verify()` as calls. It speaks the shared `bake` / `verify` grammar, so `mdux_bake_artifact()`
+// registers a scenario the same way it registers a screen.
+
 import std;
 import mdux.tools.cli;
 import mdux.tools.scenario;

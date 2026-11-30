@@ -1,93 +1,98 @@
-/**
- * @file Truetype.cppm
- * @brief Host-only TrueType parser, glyf only: walks the offset table, head/maxp/loca and one
- *        glyf record at a time, deliberately not linking freetype or any other font SOUP.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone: never linked into MduXCore or MduX)
- * @compliance ADR-005 Error handling and exceptions policy (host tools may throw; this returns)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-008 Zero-SOUP ML inference (decision 6, mirrored for text: the host-side
- *             parser is what refuses a font whose semantics depend on a library)
- * @compliance ADR-010 No on-device text shaping (the parser is one of the host-side enforcement
- *             points; everything it rejects never reaches the runtime)
- *
- * ## Why this is hand-written rather than linked against FreeType
- *
- * The same reason the SPIR-V reflector (`tools/shader/Spirv.cpp`) is hand-written rather than
- * linked against SPIRV-Reflect, and the safetensors reader (`tools/ml/Safetensors.cpp`) is
- * hand-written rather than linked against anything: a dependency here would be SOUP in the tool
- * that produces every committed font artifact (#160, S4), and its version would become part of
- * the byte-identity contract. TrueType's binary form is small enough to walk directly, and
- * walking it directly means the bytes this repository commits depend on nothing but this file.
- *
- * It reads only what an *atlas* needs: the offset table (to find the tables that follow), the
- * `head` table (unitsPerEm, indexToLocFormat, the magic number), `maxp` (numGlyphs), `loca`
- * (per-glyph byte offsets into `glyf`) and one `glyf` record per glyph. It is not a validator
- * and does not attempt to be one; what it guarantees is that it never reads outside the buffer
- * it was given, and that anything it does not understand is a refusal with a specific code
- * rather than a guess - the same contract `Spirv.cpp` makes.
- *
- * ## v1 scope: read what an atlas needs, refuse only what cannot be baked
- *
- * v1 supports TrueType `glyf` outlines and Latin/Cyrillic/Greek LTR only. The parser emits
- * exactly two scope rejections, and both are cases where there is no outline for the baker to
- * turn into coverage:
- *
- * - CFF or CFF2 outlines (`CFF `/`CFF2` present, so the outlines are not in `glyf` at all):
- *   `CffOutlinesRejected`
- * - composite glyphs (`numberOfContours == -1`), whose outline is a transform over other
- *   glyphs rather than a contour list: `CompositeGlyphRejected`. ADR-010 decision 5 speaks of
- *   "composite glyph substitutions the baker did not pre-bake", which is the seam S4 (#160)
- *   fills - resolving a composite into a flat contour list is a baking step, and this code is
- *   the signal S4 acts on.
- *
- * Everything else ADR-010 names is *skipped rather than refused*. `GPOS`, `GSUB`, `GDEF`,
- * `morx`/`mort` and the per-glyph hinting `instructions[]` array are simply never read: the
- * parser walks `head`, `maxp`, `loca` and `glyf`, and a table it does not read cannot reach a
- * device. That is the shape ADR-010 actually asks for - decision 4 forbids *on-device* code
- * that walks a font table or advances a pen by a runtime-computed width, not the presence of
- * those bytes in the host's input file.
- *
- * The distinction matters because rejecting on presence would reject essentially every real
- * font. The following is a local measurement, not a validated or certified result: the eight
- * DejaVu 2.37 faces installed on one developer machine were fed to this parser, once with a
- * presence rule and once without.
- *
- * - With a presence rule: **0 of 8** faces reach `parse()` at all, because all eight carry both
- *   `GPOS` and `GSUB`. Feeding it a face with those tables stripped, so that per-glyph rules
- *   become observable, **41%** of DejaVuSans' 6253 glyphs produce an outline - the rest are
- *   refused as composites (42%), as carrying hinting bytecode (16%), or as zero-length records.
- * - Skipping instead: **8 of 8** faces parse as shipped, and **58%** of DejaVuSans' glyphs
- *   produce an outline.
- *
- * Skipping keeps the baker's input a font a designer actually shipped, while the runtime still
- * has no shaping code, because the atlas the baker commits carries coverage bitmaps and baked
- * advances and nothing else. Composites are then the one refusal that still costs coverage -
- * 42% of DejaVuSans' glyphs, which is where the accented Latin, Cyrillic and Greek forms live -
- * and S4 is where that is paid down by pre-baking them.
- *
- * RTL and complex scripts cannot be detected from the font binary alone - they are a property
- * of the string-to-glyph mapping, which is the `.medui` compiler's (#15) and the restricted
- * charset's (#161) job, not this parser's. The mechanical enforcement described in ADR-010
- * decision paragraph 5 is delivered by #161 (S5); this module is the structural half, refusing
- * the outline forms it cannot turn into a contour list.
- *
- * ## The two-step shape
- *
- * `parse()` walks the directory once and returns a `Font` holding the bounds worth keeping
- * across per-glyph lookups. `parseGlyph()` walks one glyf record against that `Font`, without
- * re-reading the directory. The split mirrors `Spirv.cpp`'s separation of header validation
- * from instruction-stream interpretation, and for the same reason: a host that wants every
- * glyph pays the directory walk once, not once per glyph.
- *
- * ## The baker-facing contract
- *
- * This module returns `Result<…, ParseError>`; the higher-level baker (`tools/text/TextBake.cpp`)
- * converts each `ParseError` to a shared-envelope `cli::Diagnostic` carrying a stable `TXT`
- * code, the way `Spirv.cpp`'s `ParseError` is converted by the shader baker. The conversion is
- * deferred to S4 (#160), which is the wave that actually feeds a `.ttf` recipe through this
- * parser and commits a font artifact; S2 (#158, this issue) lands the parser and its tests alone.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-07
+//
+// MduX — mdux.tools.truetype
+// Role: Host-only TrueType parser, glyf only: walks the offset table, head/maxp/loca and one glyf record at a time,
+//       deliberately not linking freetype or any other font SOUP.
+// Zone: host-tool | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone: never linked into MduXCore or MduX)
+// Compliance: ADR-005 Error handling and exceptions policy (host tools may throw; this returns)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-008 Zero-SOUP ML inference (decision 6, mirrored for text: the host-side parser is what refuses a
+//             font whose semantics depend on a library)
+// Compliance: ADR-010 No on-device text shaping (the parser is one of the host-side enforcement points; everything it
+//             rejects never reaches the runtime)
+// LLM: Read ADR-010 and ADR-008 decision 6 first. This is a glyf-only, FreeType-free parser; widening it to accept
+//      hinting or CFF semantics lets a font whose rendering depends on a library reach the baker.
+//
+// ## Why this is hand-written rather than linked against FreeType
+//
+// The same reason the SPIR-V reflector (`tools/shader/Spirv.cpp`) is hand-written rather than
+// linked against SPIRV-Reflect, and the safetensors reader (`tools/ml/Safetensors.cpp`) is
+// hand-written rather than linked against anything: a dependency here would be SOUP in the tool
+// that produces every committed font artifact (#160, S4), and its version would become part of
+// the byte-identity contract. TrueType's binary form is small enough to walk directly, and
+// walking it directly means the bytes this repository commits depend on nothing but this file.
+//
+// It reads only what an *atlas* needs: the offset table (to find the tables that follow), the
+// `head` table (unitsPerEm, indexToLocFormat, the magic number), `maxp` (numGlyphs), `loca`
+// (per-glyph byte offsets into `glyf`) and one `glyf` record per glyph. It is not a validator
+// and does not attempt to be one; what it guarantees is that it never reads outside the buffer
+// it was given, and that anything it does not understand is a refusal with a specific code
+// rather than a guess - the same contract `Spirv.cpp` makes.
+//
+// ## v1 scope: read what an atlas needs, refuse only what cannot be baked
+//
+// v1 supports TrueType `glyf` outlines and Latin/Cyrillic/Greek LTR only. The parser emits
+// exactly two scope rejections, and both are cases where there is no outline for the baker to
+// turn into coverage:
+//
+// - CFF or CFF2 outlines (`CFF `/`CFF2` present, so the outlines are not in `glyf` at all):
+//   `CffOutlinesRejected`
+// - composite glyphs (`numberOfContours == -1`), whose outline is a transform over other
+//   glyphs rather than a contour list: `CompositeGlyphRejected`. ADR-010 decision 5 speaks of
+//   "composite glyph substitutions the baker did not pre-bake", which is the seam S4 (#160)
+//   fills - resolving a composite into a flat contour list is a baking step, and this code is
+//   the signal S4 acts on.
+//
+// Everything else ADR-010 names is *skipped rather than refused*. `GPOS`, `GSUB`, `GDEF`,
+// `morx`/`mort` and the per-glyph hinting `instructions[]` array are simply never read: the
+// parser walks `head`, `maxp`, `loca` and `glyf`, and a table it does not read cannot reach a
+// device. That is the shape ADR-010 actually asks for - decision 4 forbids *on-device* code
+// that walks a font table or advances a pen by a runtime-computed width, not the presence of
+// those bytes in the host's input file.
+//
+// The distinction matters because rejecting on presence would reject essentially every real
+// font. The following is a local measurement, not a validated or certified result: the eight
+// DejaVu 2.37 faces installed on one developer machine were fed to this parser, once with a
+// presence rule and once without.
+//
+// - With a presence rule: **0 of 8** faces reach `parse()` at all, because all eight carry both
+//   `GPOS` and `GSUB`. Feeding it a face with those tables stripped, so that per-glyph rules
+//   become observable, **41%** of DejaVuSans' 6253 glyphs produce an outline - the rest are
+//   refused as composites (42%), as carrying hinting bytecode (16%), or as zero-length records.
+// - Skipping instead: **8 of 8** faces parse as shipped, and **58%** of DejaVuSans' glyphs
+//   produce an outline.
+//
+// Skipping keeps the baker's input a font a designer actually shipped, while the runtime still
+// has no shaping code, because the atlas the baker commits carries coverage bitmaps and baked
+// advances and nothing else. Composites are then the one refusal that still costs coverage -
+// 42% of DejaVuSans' glyphs, which is where the accented Latin, Cyrillic and Greek forms live -
+// and S4 is where that is paid down by pre-baking them.
+//
+// RTL and complex scripts cannot be detected from the font binary alone - they are a property
+// of the string-to-glyph mapping, which is the `.medui` compiler's (#15) and the restricted
+// charset's (#161) job, not this parser's. The mechanical enforcement described in ADR-010
+// decision paragraph 5 is delivered by #161 (S5); this module is the structural half, refusing
+// the outline forms it cannot turn into a contour list.
+//
+// ## The two-step shape
+//
+// `parse()` walks the directory once and returns a `Font` holding the bounds worth keeping
+// across per-glyph lookups. `parseGlyph()` walks one glyf record against that `Font`, without
+// re-reading the directory. The split mirrors `Spirv.cpp`'s separation of header validation
+// from instruction-stream interpretation, and for the same reason: a host that wants every
+// glyph pays the directory walk once, not once per glyph.
+//
+// ## The baker-facing contract
+//
+// This module returns `Result<…, ParseError>`; the higher-level baker (`tools/text/TextBake.cpp`)
+// converts each `ParseError` to a shared-envelope `cli::Diagnostic` carrying a stable `TXT`
+// code, the way `Spirv.cpp`'s `ParseError` is converted by the shader baker. The conversion is
+// deferred to S4 (#160), which is the wave that actually feeds a `.ttf` recipe through this
+// parser and commits a font artifact; S2 (#158, this issue) lands the parser and its tests alone.
+
 module;
 
 export module mdux.tools.truetype;

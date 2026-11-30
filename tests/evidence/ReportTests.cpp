@@ -1,9 +1,13 @@
-/**
- * @file ReportTests.cpp
- * @brief Tests for the governed-zone mdux.evidence.report module.
- *
- * @compliance ADR-007 Evidence pipeline doctrine
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — tests/evidence
+// Role: Tests for the governed-zone mdux.evidence.report module.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Tests mdux.evidence.report bake reports over mdux.evidence.json; read the evidence-pipeline skill first. Field
+//      order and digest formatting here are what generated/*.report.json byte-identity depends on.
 
 import std;
 import mdux.core.result;

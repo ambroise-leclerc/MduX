@@ -1,17 +1,22 @@
-/**
- * @file GlfwEventTranslation.hpp
- * @brief Native GLFW input → the bounded `mdux.medui.input` vocabulary (#317, ADR-019 clause 3).
- *
- * @compliance ADR-004 Trust zones in C++ (examples zone)
- * @compliance ADR-010 No on-device text shaping (a character crosses as the scalar the platform gave)
- * @compliance ADR-019 The windowed presentation and input adapter
- *
- * The pure half of the adapter: three free functions and the fixed `KeyCode` table, with no Vulkan
- * and no window state, so a unit test (`glfw_translation_spec`) covers them without a display.
- * `GlfwPresentationAdapter.hpp` includes this and adds the window and swapchain around it.
- *
- * Include **after** `import mdux.medui.input;` — it names those types without importing them.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — examples/support
+// Role: Native GLFW input → the bounded `mdux.medui.input` vocabulary (#317, ADR-019 clause 3).
+// Zone: example | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (examples zone)
+// Compliance: ADR-010 No on-device text shaping (a character crosses as the scalar the platform gave)
+// Compliance: ADR-019 The windowed presentation and input adapter
+// LLM: Pure GLFW-to-mdux.medui.input mapping, covered by glfw_translation_spec; read ADR-018/019. The KeyCode table
+//      must stay exactly ADR-018's members, and include it after import mdux.medui.input.
+//
+// The pure half of the adapter: three free functions and the fixed `KeyCode` table, with no Vulkan
+// and no window state, so a unit test (`glfw_translation_spec`) covers them without a display.
+// `GlfwPresentationAdapter.hpp` includes this and adds the window and swapchain around it.
+//
+// Include **after** `import mdux.medui.input;` — it names those types without importing them.
+
 #pragma once
 
 #include <GLFW/glfw3.h>

@@ -1,72 +1,77 @@
-/**
- * @file Kernels.cppm
- * @brief Governed-zone ML kernels: the arithmetic both the device runtime and the host baker run.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (noexcept throughout, no throwing)
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * The single most safety-relevant file in the ML subsystem, and the one imported by *both* the
- * device runtime (issue #62) and the host golden-vector generator (#61). Not a reference
- * implementation and a production implementation - one module, one object file, one set of compile
- * flags. If the host and the device disagree about what a model computes, that is the FPU or the
- * toolchain, because there is no second implementation that could have drifted. See ADR-008,
- * decision 1.
- *
- * ## The determinism rule
- *
- * Every accumulation happens in a single fixed order, using plain `f32` multiply-then-add:
- *
- * - **Conv1D** sums over input channel, then kernel tap.
- * - **Dense** sums over input feature.
- * - **AvgPool1D** sums over the window left to right, then divides by the window width.
- *
- * The accumulator starts at the bias where there is one, so the bias participates first. That is a
- * choice, not a convention inherited from anywhere - and because it is a choice it is **normative**:
- * moving the bias to the end changes the rounding and therefore the result.
- *
- * - **Never `std::fma`.** It rounds once where the scalar sequence rounds twice.
- * - **Never SIMD intrinsics.** Same rounding problem, plus lane-order dependence in the reduction.
- * - Plain readable loops. That is the specification, not a compromise pending optimisation.
- *
- * **Auto-vectorisation is not a hazard here, so do not "fix" it.** A compiler may not reorder a
- * floating-point reduction without `-ffast-math`; `-O2` and `-O3` are safe and nobody should be
- * lowering the optimisation level on these files out of superstition. What *is* a hazard is FP
- * contraction, which is on by default and would fuse `acc += w * x` into an FMA regardless of the
- * rule above - issue #59 sets `-ffp-contract=off` on this target for exactly that reason.
- *
- * ## Why there is a hand-written exponential
- *
- * `expF32()` exists because `std::exp` cannot carry the cross-toolchain claim. Neither the C++
- * standard nor IEEE 754 requires a correctly-rounded `expf`, and glibc and the UCRT are different
- * implementations - so a golden vector containing a `sigmoid` or `softmax` output could differ in
- * its low bits between the Linux and Windows CI legs while both compilers were behaving correctly.
- * That would break `ml.determinism.crossToolchain`, which is the strongest single piece of evidence
- * in epic #18.
- *
- * `expF32()` uses only IEEE-754 `f32` add, subtract, multiply, divide, `floor` and an exponent
- * construction by bit pattern - every one of which is exactly specified, so the result is identical
- * on any conforming toolchain. Accuracy is a few ULP, which is irrelevant to a classifier and is
- * emphatically not the property being maximised: a more accurate result that differs between host
- * and device is worse than a slightly less accurate one that is identical on both.
- *
- * ## Buffer layout, which the baker must match exactly
- *
- * Activations with channels are **channel-major**: element `(c, i)` of a `[channels][length]`
- * buffer is at `c * length + i`. Conv1D weights are `[outChannels][inChannels][kernelSize]`; dense
- * weights are `[outFeatures][inFeatures]`. `Flatten` is therefore a straight copy - the
- * channel-major buffer is already the flat vector a dense layer consumes, in that order.
- *
- * ## What these functions do and do not check
- *
- * Each takes a validated `LayerDesc` and checks only that the spans it was handed match the sizes
- * that descriptor implies, returning `false` if not. That guard runs once per layer, never in an
- * inner loop. It is a misuse check, not a validation layer: `ModelPackage::validate()` is what
- * establishes that the descriptor itself is coherent.
- *
- * No allocation, no recursion, no VLAs, `noexcept` throughout - so the whole file is usable under
- * `-fno-exceptions` and satisfies issue #63's no-heap requirement by construction.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — mdux.ml.kernels
+// Role: Governed-zone ML kernels: the arithmetic both the device runtime and the host baker run.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (noexcept throughout, no throwing)
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read ADR-008 decision 1 before editing. Accumulation order is normative: no std::fma, no SIMD, bias first,
+//      -ffp-contract=off kept; any reorder changes golden vectors bit for bit.
+//
+// The single most safety-relevant file in the ML subsystem, and the one imported by *both* the
+// device runtime (issue #62) and the host golden-vector generator (#61). Not a reference
+// implementation and a production implementation - one module, one object file, one set of compile
+// flags. If the host and the device disagree about what a model computes, that is the FPU or the
+// toolchain, because there is no second implementation that could have drifted. See ADR-008,
+// decision 1.
+//
+// ## The determinism rule
+//
+// Every accumulation happens in a single fixed order, using plain `f32` multiply-then-add:
+//
+// - **Conv1D** sums over input channel, then kernel tap.
+// - **Dense** sums over input feature.
+// - **AvgPool1D** sums over the window left to right, then divides by the window width.
+//
+// The accumulator starts at the bias where there is one, so the bias participates first. That is a
+// choice, not a convention inherited from anywhere - and because it is a choice it is **normative**:
+// moving the bias to the end changes the rounding and therefore the result.
+//
+// - **Never `std::fma`.** It rounds once where the scalar sequence rounds twice.
+// - **Never SIMD intrinsics.** Same rounding problem, plus lane-order dependence in the reduction.
+// - Plain readable loops. That is the specification, not a compromise pending optimisation.
+//
+// **Auto-vectorisation is not a hazard here, so do not "fix" it.** A compiler may not reorder a
+// floating-point reduction without `-ffast-math`; `-O2` and `-O3` are safe and nobody should be
+// lowering the optimisation level on these files out of superstition. What *is* a hazard is FP
+// contraction, which is on by default and would fuse `acc += w * x` into an FMA regardless of the
+// rule above - issue #59 sets `-ffp-contract=off` on this target for exactly that reason.
+//
+// ## Why there is a hand-written exponential
+//
+// `expF32()` exists because `std::exp` cannot carry the cross-toolchain claim. Neither the C++
+// standard nor IEEE 754 requires a correctly-rounded `expf`, and glibc and the UCRT are different
+// implementations - so a golden vector containing a `sigmoid` or `softmax` output could differ in
+// its low bits between the Linux and Windows CI legs while both compilers were behaving correctly.
+// That would break `ml.determinism.crossToolchain`, which is the strongest single piece of evidence
+// in epic #18.
+//
+// `expF32()` uses only IEEE-754 `f32` add, subtract, multiply, divide, `floor` and an exponent
+// construction by bit pattern - every one of which is exactly specified, so the result is identical
+// on any conforming toolchain. Accuracy is a few ULP, which is irrelevant to a classifier and is
+// emphatically not the property being maximised: a more accurate result that differs between host
+// and device is worse than a slightly less accurate one that is identical on both.
+//
+// ## Buffer layout, which the baker must match exactly
+//
+// Activations with channels are **channel-major**: element `(c, i)` of a `[channels][length]`
+// buffer is at `c * length + i`. Conv1D weights are `[outChannels][inChannels][kernelSize]`; dense
+// weights are `[outFeatures][inFeatures]`. `Flatten` is therefore a straight copy - the
+// channel-major buffer is already the flat vector a dense layer consumes, in that order.
+//
+// ## What these functions do and do not check
+//
+// Each takes a validated `LayerDesc` and checks only that the spans it was handed match the sizes
+// that descriptor implies, returning `false` if not. That guard runs once per layer, never in an
+// inner loop. It is a misuse check, not a validation layer: `ModelPackage::validate()` is what
+// establishes that the descriptor itself is coherent.
+//
+// No allocation, no recursion, no VLAs, `noexcept` throughout - so the whole file is usable under
+// `-fno-exceptions` and satisfies issue #63's no-heap requirement by construction.
+
 module;
 
 export module mdux.ml.kernels;

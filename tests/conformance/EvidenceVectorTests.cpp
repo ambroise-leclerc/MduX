@@ -1,20 +1,24 @@
-/**
- * @file EvidenceVectorTests.cpp
- * @brief The pinned `MEDUI-PROFILE-EVIDENCE` observation vectors (rules E01-E03).
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-014 What rendered-truth verification checks, and what it cannot
- * @compliance ADR-016 Locally versioned observation profiles
- *
- * `spec/profiles.md` rules E01-E03. Every `conformance/profiles` vector whose `inputs.operation`
- * is `aggregate-evidence` supplies an `obligations` array (each entry an identity) and a `rows`
- * array (each `{ identity, outcome }`), with a required aggregate `outcome` and optional
- * `rowOutcomes`. The adapter matches rows to obligations by fieldwise identity equality (E01,
- * key-order independent), requires a one-to-one mapping (E02), and aggregates row outcomes (E03) -
- * pure list logic, the same shape as the RENDERED adapters. `medui-conformance.toml` claims
- * `MEDUI-PROFILE-EVIDENCE`, so a missing corpus is a hard failure under `CI` and a claimed rule
- * with no vector fails the coverage check.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-07
+//
+// MduX — tests/conformance
+// Role: The pinned `MEDUI-PROFILE-EVIDENCE` observation vectors (rules E01-E03).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-014 What rendered-truth verification checks, and what it cannot
+// Compliance: ADR-016 Locally versioned observation profiles
+// LLM: Adapter for MEDUI-PROFILE-EVIDENCE rules E01-E03; read docs/adr/ADR-016 and the pinned spec/profiles.md first.
+//      Identity matching must stay key-order independent and one-to-one, or E02 vectors pass wrongly.
+//
+// `spec/profiles.md` rules E01-E03. Every `conformance/profiles` vector whose `inputs.operation`
+// is `aggregate-evidence` supplies an `obligations` array (each entry an identity) and a `rows`
+// array (each `{ identity, outcome }`), with a required aggregate `outcome` and optional
+// `rowOutcomes`. The adapter matches rows to obligations by fieldwise identity equality (E01,
+// key-order independent), requires a one-to-one mapping (E02), and aggregates row outcomes (E03) -
+// pure list logic, the same shape as the RENDERED adapters. `medui-conformance.toml` claims
+// `MEDUI-PROFILE-EVIDENCE`, so a missing corpus is a hard failure under `CI` and a claimed rule
+// with no vector fails the coverage check.
 
 import std;
 import speclab;

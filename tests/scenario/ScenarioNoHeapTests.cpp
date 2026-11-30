@@ -1,16 +1,20 @@
-/**
- * @file ScenarioNoHeapTests.cpp
- * @brief The no-heap property for `mdux.medui.scenario` (#319): building and validating a
- *        `CompiledScenario` over caller storage makes no `operator new` call.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no allocation)
- * @compliance ADR-020 Bounded interaction scenarios and their replay
- *
- * `CompiledScenario` is spans over caller-owned `constexpr` arrays and `validate()` is pure, so
- * "it allocates nothing" ought to be true by construction - this binary proves it the way
- * `input_noheap_spec` proves it for `EventQueue`: by replacing the global `operator new` family
- * with counting versions and measuring.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — tests/scenario
+// Role: The no-heap property for `mdux.medui.scenario` (#319): building and validating a `CompiledScenario` over caller
+//       storage makes no `operator new` call.
+// Zone: test | Alloc: none | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no allocation)
+// Compliance: ADR-020 Bounded interaction scenarios and their replay
+// LLM: Read tests/framework/CountingAllocations.hpp and include/mdux/medui/Scenario.cppm. Scenarios build
+//      CompiledScenario over constexpr arrays; adding a vector to a fixture makes the zero-count claim fail.
+//
+// `CompiledScenario` is spans over caller-owned `constexpr` arrays and `validate()` is pure, so
+// "it allocates nothing" ought to be true by construction - this binary proves it the way
+// `input_noheap_spec` proves it for `EventQueue`: by replacing the global `operator new` family
+// with counting versions and measuring.
 
 import std;
 import speclab;

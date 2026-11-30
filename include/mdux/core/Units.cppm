@@ -1,14 +1,19 @@
-/**
- * @file Units.cppm
- * @brief Governed-zone primitive types: pixels, rectangles, extents, color, locale.
- *
- * @compliance ADR-004 Trust zones in C++
- *
- * Part of MduXCore (see ADR-004). This module imports `std` only - no Vulkan, no
- * platform headers, no filesystem. Types here are the shared vocabulary later
- * governed modules (evidence, screen schema, ML) build on, so they stay simple
- * PODs/value types with no owning resources.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — mdux.core.units
+// Role: Governed-zone primitive types: pixels, rectangles, extents, color, locale.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++
+// LLM: Read ADR-004 and tests/core/CoreTests.cpp. Keep these PODs with no owning members: every governed module copies
+//      them by value, so adding a string or vector here leaks heap into the noheap paths.
+//
+// Part of MduXCore (see ADR-004). This module imports `std` only - no Vulkan, no
+// platform headers, no filesystem. Types here are the shared vocabulary later
+// governed modules (evidence, screen schema, ML) build on, so they stay simple
+// PODs/value types with no owning resources.
+
 module;
 
 export module mdux.core.units;

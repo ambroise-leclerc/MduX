@@ -1,7 +1,12 @@
-/**
- * @file Emit.cpp
- * @brief Implementation of the screen package's two C++ renderings.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-21
+//
+// MduX — mdux.tools.medui.emit
+// Role: Implementation of the screen package's two C++ renderings.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read tests/medui/EmitTests.cpp and GeneratedScreenTests.cpp first. Emitted C++ must keep
+//      static_assert(screen.validate()), which turns a schema-invalid screen into a consumer build error.
 
 module;
 

@@ -1,10 +1,14 @@
-/**
- * @file LayoutTests.cpp
- * @brief BDD scenarios for bounded integer `.medui` layout (issue #194).
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-16
+//
+// MduX — tests/medui
+// Role: BDD scenarios for bounded integer `.medui` layout (issue #194).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Bounded integer .medui layout solver scenarios (#194). Layout must stay integer and deterministic; a float or
+//      platform-dependent rounding would change committed screen artifacts across toolchains.
 
 import std;
 import speclab;

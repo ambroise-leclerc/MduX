@@ -1,16 +1,21 @@
-/**
- * @file VulkanRenderer.cpp
- * @brief Implementation of the adapter-zone fixed-budget renderer.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-005 Error handling and exceptions policy
- *
- * Creation is a sequence of steps, each of which can fail, and each failure has to leave the
- * partially-built object destroyed rather than leaked. That is handled by building into a local
- * `UiRenderer` and letting its destructor run on the error paths - `destroy()` is written to
- * tolerate any subset of the handles being null, so there is exactly one teardown routine rather
- * than one per failure point.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — mdux.render.vulkan
+// Role: Implementation of the adapter-zone fixed-budget renderer.
+// Zone: adapter | Alloc: init-only | Throws: never
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-005 Error handling and exceptions policy
+// LLM: create() builds into a local UiRenderer so its destructor cleans failure paths; keep destroy() tolerant of any
+//      null subset. Vectors are allowed only in create(), never in record().
+//
+// Creation is a sequence of steps, each of which can fail, and each failure has to leave the
+// partially-built object destroyed rather than leaked. That is handled by building into a local
+// `UiRenderer` and letting its destructor run on the error paths - `destroy()` is written to
+// tolerate any subset of the handles being null, so there is exactly one teardown routine rather
+// than one per failure point.
+
 module;
 
 #include <vulkan/vulkan.h>

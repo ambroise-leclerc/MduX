@@ -1,39 +1,44 @@
-/**
- * @file Document.cppm
- * @brief A versioned JSON view of the unresolved `.medui` AST, for host editing tools.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- * @compliance ADR-023 MedUI host editing API and round-trip source contract
- * @compliance ADR-025 MedUI Studio editing and reviewable change proposals
- *
- * Host-only. ADR-023 decision 1 rejected a parallel DTO type family and predicted that "a future JSON
- * view of an `ast::Screen` can be built the same way, from the AST directly". This is that view, and
- * its consumer is `mdux-preview`'s Studio (#327): a browser edits the document, and the service turns
- * it back into `.medui` source with `serializeScreen()` before the compiler sees anything.
- *
- * ## The document is the AST's own shape, not a component model
- *
- * Nodes carry a component name, annotations, fields and children; fields carry a name and a value of
- * one of `ast::ValueKind`'s nine kinds. Nothing here knows which fields a `Label` needs. That is
- * deliberate and is the same boundary `Ast.cppm` draws: an editor that could only express the fields
- * a dictionary names would silently drop the ones it does not (ADR-023 decision 4), and whether a
- * field is required is the compiler's decision, published in `grammar()` and enforced by semantic
- * analysis rather than by this reader.
- *
- * ## What reading refuses
- *
- * Shape only: unknown or missing members, a value of the wrong JSON kind, a negative or oversized
- * integer, and a name that is not a `.medui` identifier. The name check is not cosmetic. A field
- * called `a; requirement` would otherwise serialize into two fields, so a document could say one
- * thing and compile as another. `sourceFromDocument()` then proves the stronger property directly:
- * the text it returns reparses to exactly the screen the document described, or it refuses.
- *
- * ## Versioning
- *
- * `documentSchemaVersion` follows ADR-023 decision 2's discipline for the catalog and IR: bumped when
- * a member is added, removed or reshaped, and a reader refuses a version it was not built for.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-14
+//
+// MduX — mdux.tools.medui.document
+// Role: A versioned JSON view of the unresolved `.medui` AST, for host editing tools.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// Compliance: ADR-023 MedUI host editing API and round-trip source contract
+// Compliance: ADR-025 MedUI Studio editing and reviewable change proposals
+// LLM: Read ADR-025 and Ast.cppm before adding members. The document mirrors the AST's generic shape; a per-component
+//      field model here would silently drop fields the dictionary does not name.
+//
+// Host-only. ADR-023 decision 1 rejected a parallel DTO type family and predicted that "a future JSON
+// view of an `ast::Screen` can be built the same way, from the AST directly". This is that view, and
+// its consumer is `mdux-preview`'s Studio (#327): a browser edits the document, and the service turns
+// it back into `.medui` source with `serializeScreen()` before the compiler sees anything.
+//
+// ## The document is the AST's own shape, not a component model
+//
+// Nodes carry a component name, annotations, fields and children; fields carry a name and a value of
+// one of `ast::ValueKind`'s nine kinds. Nothing here knows which fields a `Label` needs. That is
+// deliberate and is the same boundary `Ast.cppm` draws: an editor that could only express the fields
+// a dictionary names would silently drop the ones it does not (ADR-023 decision 4), and whether a
+// field is required is the compiler's decision, published in `grammar()` and enforced by semantic
+// analysis rather than by this reader.
+//
+// ## What reading refuses
+//
+// Shape only: unknown or missing members, a value of the wrong JSON kind, a negative or oversized
+// integer, and a name that is not a `.medui` identifier. The name check is not cosmetic. A field
+// called `a; requirement` would otherwise serialize into two fields, so a document could say one
+// thing and compile as another. `sourceFromDocument()` then proves the stronger property directly:
+// the text it returns reparses to exactly the screen the document described, or it refuses.
+//
+// ## Versioning
+//
+// `documentSchemaVersion` follows ADR-023 decision 2's discipline for the catalog and IR: bumped when
+// a member is added, removed or reshaped, and a reader refuses a version it was not built for.
+
 module;
 
 export module mdux.tools.medui.document;

@@ -1,16 +1,21 @@
-/**
- * @file Json.cpp
- * @brief Canonical JSON writer and strict reader for the governed evidence zone.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * Two halves that must agree exactly: write() produces canonical form, parse() accepts
- * canonical form and very little else. Any divergence between them shows up as a round-trip
- * test failure, which is why the tests round-trip every shape rather than checking each half
- * in isolation.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — mdux.evidence.json
+// Role: Canonical JSON writer and strict reader for the governed evidence zone.
+// Zone: governed | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read Json.cppm's canonical rules and tests/evidence/JsonTests.cpp. write() and parse() must stay exact inverses;
+//      a float format specifier here is banned by the evidence lint.
+//
+// Two halves that must agree exactly: write() produces canonical form, parse() accepts
+// canonical form and very little else. Any divergence between them shows up as a round-trip
+// test failure, which is why the tests round-trip every shape rather than checking each half
+// in isolation.
+
 module;
 
 module mdux.evidence.json;

@@ -55,9 +55,11 @@ jobs:
         python3 -m unittest discover -s tools/docs-lint -p "test_*.py"
         python3 tools/docs-lint/mdux_docs_lint.py
 
-    # Issue #223: CONTRIBUTING.md fixes one shape for a file-level Doxygen block. A block without
-    # @file is not ignored by Doxygen; it silently documents whatever declaration follows.
-    - name: Check file-level Doxygen blocks
+    # Issue #406: every C++ file opens with the `//` header CONTRIBUTING.md defines (licence, author,
+    # creation date, module, Role, Zone/Alloc/Throws, Compliance, LLM). The check also refuses a
+    # field the build contradicts: a MduXCore source that is not `Zone: governed`/`Throws: never`,
+    # or one a noheap symbol scan covers that is not `Alloc: none`.
+    - name: Check C++ file headers
       run: python3 tools/docs-lint/check_file_headers.py
 
     # Issue #249: prose can name a control that does not exist, or a workflow whose green tick

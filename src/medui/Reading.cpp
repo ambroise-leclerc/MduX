@@ -1,7 +1,12 @@
-/**
- * @file Reading.cpp
- * @brief Implementation of the governed reading expansion.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-05
+//
+// MduX — mdux.medui.reading
+// Role: Implementation of the governed reading expansion.
+// Zone: governed | Alloc: none | Throws: never
+// LLM: Read Reading.cppm and tests/medui/ReadingTests.cpp. Clock slot letters and the numeric '#' slot are separate
+//      alphabets; merging them lets a literal unit letter turn into a digit.
 
 module;
 

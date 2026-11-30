@@ -1,7 +1,13 @@
-/**
- * @file ScenarioTrace.cpp
- * @brief Implementation of the host-side replay trace.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-09
+//
+// MduX — mdux.tools.scenario.trace
+// Role: Implementation of the host-side replay trace.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read ScenarioTrace.cppm and tests/scenario/ReplayTests.cpp first. The trace only describes outcomes the governed
+//      ScenarioRunner recorded; re-evaluating expectations here creates a second, divergent verdict.
+
 module;
 
 module mdux.tools.scenario.trace;

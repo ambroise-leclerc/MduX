@@ -1,29 +1,34 @@
-/**
- * @file Raster.cpp
- * @brief Implementation of the host-tools glyph rasteriser.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-010 No on-device text shaping
- *
- * Four passes, in order:
- *
- *   1. `buildEdges()` walks each contour, reconstructs TrueType's implied on-curve midpoints,
- *      scales every coordinate to fixed point, and flattens quadratic Béziers into line segments.
- *   2. The edge list's bounding box gives the bitmap's extent and origin.
- *   3. `rasterise()` sweeps sub-scanlines, intersecting edges and filling by nonzero winding.
- *   4. Each accumulator is normalised to a byte.
- *
- * Every arithmetic step is integer. See Raster.cppm's "The determinism rule" for why that is a
- * requirement rather than a preference; the short version is that this file's output gets
- * committed as evidence, and an integer pipeline makes the cross-toolchain claim a property of
- * the source instead of a property of the compile flags.
- *
- * `std::int64_t` appears wherever a product of two fixed-point coordinates can occur. Those
- * casts are load-bearing: a coordinate is up to 23 bits after scaling, so a product is up to 46,
- * which overflows `std::int32_t` silently and would do so only on large glyphs - the exact shape
- * of bug that survives a test suite built from small ones.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-08
+//
+// MduX — mdux.text.raster
+// Role: Implementation of the host-tools glyph rasteriser.
+// Zone: host-tool | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-010 No on-device text shaping
+// LLM: Read Raster.cppm and tests/text/RasterTests.cpp first. Keep integer-only arithmetic and the bad_alloc catch at
+//      the noexcept rasterise(); one float op makes coverage bytes differ between toolchains.
+//
+// Four passes, in order:
+//
+//   1. `buildEdges()` walks each contour, reconstructs TrueType's implied on-curve midpoints,
+//      scales every coordinate to fixed point, and flattens quadratic Béziers into line segments.
+//   2. The edge list's bounding box gives the bitmap's extent and origin.
+//   3. `rasterise()` sweeps sub-scanlines, intersecting edges and filling by nonzero winding.
+//   4. Each accumulator is normalised to a byte.
+//
+// Every arithmetic step is integer. See Raster.cppm's "The determinism rule" for why that is a
+// requirement rather than a preference; the short version is that this file's output gets
+// committed as evidence, and an integer pipeline makes the cross-toolchain claim a property of
+// the source instead of a property of the compile flags.
+//
+// `std::int64_t` appears wherever a product of two fixed-point coordinates can occur. Those
+// casts are load-bearing: a coordinate is up to 23 bits after scaling, so a product is up to 46,
+// which overflows `std::int32_t` silently and would do so only on large glyphs - the exact shape
+// of bug that survives a test suite built from small ones.
+
 module;
 
 module mdux.text.raster;

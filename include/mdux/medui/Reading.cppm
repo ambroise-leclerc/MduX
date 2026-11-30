@@ -1,66 +1,71 @@
-/**
- * @file Reading.cppm
- * @brief Governed-zone reading expansion: a live value into glyph rectangles, through a pattern
- *        whose shape a compiler already measured.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- * @compliance ADR-010 No on-device text shaping (decision 4, as amended by #258)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- *
- * Part of MduXCore. This is what `mdux.medui.trace` is for a waveform: the expansion, split from
- * the screen runtime that decides whether to call it, so the arithmetic can be tested against
- * numbers rather than only against a rendered frame.
- *
- * It is also the module ADR-010 decision 4's amendment names, and the reason that amendment could
- * be written narrowly. Read that decision before changing anything here: every constraint below is
- * a clause of it, and loosening one silently would turn a bounded substitution into the shaping
- * engine the whole ADR exists to keep off a device.
- *
- * ## What a pattern is, and why only the digits vary
- *
- * A pattern is a short string in which some positions are **digit slots** and every other position
- * is a literal. `HH:MM:SS` is six slots and two colons; `###.# mmHg` is four slots, a point, a
- * space and four letters. The literals, the slot positions, and the total glyph count are constants
- * fixed before the device runs. What varies is which of ten digits stands in each slot.
- *
- * That is the whole of the dynamism, and it is what makes the build-time measurement possible:
- * `measurePattern()` walks the pattern once considering **all ten digits at every slot** and
- * returns the envelope of every reading the pattern can ever produce. A screen whose node cannot
- * hold that envelope fails to compile. The runtime is then replaying a shape a compiler certified,
- * not discovering one.
- *
- * Which characters are slots depends on where the pattern came from, and the two alphabets must not
- * be merged. A clock's slots are `H`, `M`, `S`, `Y` and `D`, fixed by the shared contract's
- * renderings. A numeric template's slot is `#` alone - and it has to be, because `###.# mmHg`
- * contains an `H` that is a letter of a unit rather than an hour. `PatternKind` is that distinction,
- * and passing the wrong one turns a unit into a digit.
- *
- * ## Two callers, one arithmetic
- *
- * The host budget stage (`mdux.tools.medui.textbudget`) imports this module rather than carrying
- * its own copy of `slotAt()`, `toPixels()` and the pen walk. ADR-008 decision 1's doctrine, applied
- * to text: the measurement that certifies a box and the placement that fills it are the same
- * arithmetic, so they cannot drift. A device-time clip that a compiler had certified is precisely
- * the failure two implementations would eventually produce, and it is the one a reviewer has no way
- * to localise.
- *
- * The pen is integral throughout. Advances and kerning are font units, summed as `std::int64_t` and
- * converted once per glyph by `toPixels()` - the baker's own half-up rule - so no toolchain can
- * round a pen position differently and no frame depends on a floating-point mode.
- *
- * ## Refused, never truncated or substituted
- *
- * A pattern longer than `maxPatternLength` is refused. A code point the font package cannot draw is
- * refused rather than replaced with a fallback glyph, because ADR-010 leaves no fallback and a
- * reading showing a substitute character is a reading nobody wrote. A value with more digits than
- * its slots can hold is refused rather than having its most significant digits dropped: `199`
- * displayed as `99` in a box whose label says mmHg is the single worst failure this module could
- * have, and it is the one that would look most like a reading.
- *
- * And the whole expansion is all-or-nothing: any refusal rolls the list back to where the reading
- * began, so a frame never carries half a number.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-05
+//
+// MduX — mdux.medui.reading
+// Role: Governed-zone reading expansion: a live value into glyph rectangles, through a pattern whose shape a compiler
+//       already measured.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// Compliance: ADR-010 No on-device text shaping (decision 4, as amended by #258)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Read ADR-010 decision 4 as amended by #258. Only digits may vary per slot; measurePattern must keep considering
+//      all ten digits or the compile-time envelope stops bounding live readings.
+//
+// Part of MduXCore. This is what `mdux.medui.trace` is for a waveform: the expansion, split from
+// the screen runtime that decides whether to call it, so the arithmetic can be tested against
+// numbers rather than only against a rendered frame.
+//
+// It is also the module ADR-010 decision 4's amendment names, and the reason that amendment could
+// be written narrowly. Read that decision before changing anything here: every constraint below is
+// a clause of it, and loosening one silently would turn a bounded substitution into the shaping
+// engine the whole ADR exists to keep off a device.
+//
+// ## What a pattern is, and why only the digits vary
+//
+// A pattern is a short string in which some positions are **digit slots** and every other position
+// is a literal. `HH:MM:SS` is six slots and two colons; `###.# mmHg` is four slots, a point, a
+// space and four letters. The literals, the slot positions, and the total glyph count are constants
+// fixed before the device runs. What varies is which of ten digits stands in each slot.
+//
+// That is the whole of the dynamism, and it is what makes the build-time measurement possible:
+// `measurePattern()` walks the pattern once considering **all ten digits at every slot** and
+// returns the envelope of every reading the pattern can ever produce. A screen whose node cannot
+// hold that envelope fails to compile. The runtime is then replaying a shape a compiler certified,
+// not discovering one.
+//
+// Which characters are slots depends on where the pattern came from, and the two alphabets must not
+// be merged. A clock's slots are `H`, `M`, `S`, `Y` and `D`, fixed by the shared contract's
+// renderings. A numeric template's slot is `#` alone - and it has to be, because `###.# mmHg`
+// contains an `H` that is a letter of a unit rather than an hour. `PatternKind` is that distinction,
+// and passing the wrong one turns a unit into a digit.
+//
+// ## Two callers, one arithmetic
+//
+// The host budget stage (`mdux.tools.medui.textbudget`) imports this module rather than carrying
+// its own copy of `slotAt()`, `toPixels()` and the pen walk. ADR-008 decision 1's doctrine, applied
+// to text: the measurement that certifies a box and the placement that fills it are the same
+// arithmetic, so they cannot drift. A device-time clip that a compiler had certified is precisely
+// the failure two implementations would eventually produce, and it is the one a reviewer has no way
+// to localise.
+//
+// The pen is integral throughout. Advances and kerning are font units, summed as `std::int64_t` and
+// converted once per glyph by `toPixels()` - the baker's own half-up rule - so no toolchain can
+// round a pen position differently and no frame depends on a floating-point mode.
+//
+// ## Refused, never truncated or substituted
+//
+// A pattern longer than `maxPatternLength` is refused. A code point the font package cannot draw is
+// refused rather than replaced with a fallback glyph, because ADR-010 leaves no fallback and a
+// reading showing a substitute character is a reading nobody wrote. A value with more digits than
+// its slots can hold is refused rather than having its most significant digits dropped: `199`
+// displayed as `99` in a box whose label says mmHg is the single worst failure this module could
+// have, and it is the one that would look most like a reading.
+//
+// And the whole expansion is all-or-nothing: any refusal rolls the list back to where the reading
+// began, so a frame never carries half a number.
+
 module;
 
 export module mdux.medui.reading;

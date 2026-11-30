@@ -1,7 +1,13 @@
-/**
- * @file MeduiEvidence.cpp
- * @brief Implementation of the MEDUI-PROFILE-RENDERED evidence-envelope deriver.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-08
+//
+// MduX — mdux.tools.verify.medui_evidence
+// Role: Implementation of the MEDUI-PROFILE-RENDERED evidence-envelope deriver.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read MeduiEvidence.cppm and tests/verify_ui/MeduiEvidenceTests.cpp first. Each row must carry the full 15-field
+//      E01 identity; the envelope is derived and uncommitted, so never write it under generated/.
+
 module;
 
 module mdux.tools.verify.medui_evidence;

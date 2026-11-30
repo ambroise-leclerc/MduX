@@ -1,7 +1,12 @@
-/**
- * @file Compile.cpp
- * @brief Implementation of the `.medui` compiler driver.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-21
+//
+// MduX — mdux.tools.medui.compile
+// Role: Implementation of the `.medui` compiler driver.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read tests/medui/CompileTests.cpp and ADR-012 first. A stage that reports must stop the compile; accumulating
+//      diagnostics across stages reports consequences of an already-rejected screen.
 
 module;
 

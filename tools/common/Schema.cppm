@@ -1,22 +1,27 @@
-/**
- * @file Schema.cppm
- * @brief A dependency-free validator for the JSON Schema subset MedUI's repository contracts use.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine (canonical JSON)
- *
- * A port of `Compliatory/MedUI`'s `tools/schema_check.py`: it validates *documents* against a
- * schema, not implementations, and it **fails closed** on any schema keyword it does not implement
- * so a constraint the contract adds cannot silently stop being checked. MduX uses it for the
- * `consumer-manifest` and `evidence` schema documents the pinned corpus ships, so one validator
- * covers `medui-conformance.toml`, the `conformance/contracts` manifest cases and the evidence
- * cases rather than three hand-coded readers drifting apart.
- *
- * Supported keywords: `$schema $id $defs $ref title description type properties additionalProperties
- * required items minItems maxItems uniqueItems minLength pattern minimum maximum enum const anyOf`.
- * `$ref` is local only (`#/...`). `pattern` is `std::regex` in ECMAScript mode, matched anywhere -
- * the contract schemas anchor themselves with `^`/`$` where the whole string matters.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-07
+//
+// MduX — mdux.tools.schema
+// Role: A dependency-free validator for the JSON Schema subset MedUI's repository contracts use.
+// Zone: host-tool | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine (canonical JSON)
+// LLM: Read tests/conformance/ManifestContractTests.cpp before widening the keyword list. The validator fails closed by
+//      design; adding a keyword name without implementing it turns a gate into a pass.
+//
+// A port of `Compliatory/MedUI`'s `tools/schema_check.py`: it validates *documents* against a
+// schema, not implementations, and it **fails closed** on any schema keyword it does not implement
+// so a constraint the contract adds cannot silently stop being checked. MduX uses it for the
+// `consumer-manifest` and `evidence` schema documents the pinned corpus ships, so one validator
+// covers `medui-conformance.toml`, the `conformance/contracts` manifest cases and the evidence
+// cases rather than three hand-coded readers drifting apart.
+//
+// Supported keywords: `$schema $id $defs $ref title description type properties additionalProperties
+// required items minItems maxItems uniqueItems minLength pattern minimum maximum enum const anyOf`.
+// `$ref` is local only (`#/...`). `pattern` is `std::regex` in ECMAScript mode, matched anywhere -
+// the contract schemas anchor themselves with `^`/`$` where the whole string matters.
+
 module;
 
 export module mdux.tools.schema;

@@ -1,19 +1,23 @@
-/**
- * @file MeduiEvidenceTests.cpp
- * @brief End-to-end: a real verify run's derived MEDUI-PROFILE-RENDERED evidence envelope.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-014 What rendered-truth verification checks - decision 4
- * @compliance ADR-016 Locally versioned observation profiles
- *
- * `deriveRenderedEvidence()` turns a `RunResult` into MedUI's shared E01 envelope. The pure
- * derivation is covered by a host-only scenario over a hand-built `RunResult`; this one runs the
- * production driver against `generated/screen/endoscope-monitor` on a real Vulkan device and checks
- * the emitted envelope end to end: valid against the pinned `evidence.schema.json`, and aggregating
- * to `pass` through the same E01-E03 list logic `conformance_spec` runs. Labelled `verify`, so it
- * runs on the GPU-capable legs alongside the committed `verify.screen.<id>` gate. A device that has
- * vanished since the bake (which #254 made render) is a failure, not a skip.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-08
+//
+// MduX — tests/verify_ui
+// Role: End-to-end: a real verify run's derived MEDUI-PROFILE-RENDERED evidence envelope.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-014 What rendered-truth verification checks - decision 4
+// Compliance: ADR-016 Locally versioned observation profiles
+// LLM: Read tools/verify/MeduiEvidence.cppm and the pinned evidence.schema.json. Runs on a real device: a vanished
+//      device is a failure, not a skip, and the envelope must still aggregate to pass.
+//
+// `deriveRenderedEvidence()` turns a `RunResult` into MedUI's shared E01 envelope. The pure
+// derivation is covered by a host-only scenario over a hand-built `RunResult`; this one runs the
+// production driver against `generated/screen/endoscope-monitor` on a real Vulkan device and checks
+// the emitted envelope end to end: valid against the pinned `evidence.schema.json`, and aggregating
+// to `pass` through the same E01-E03 list logic `conformance_spec` runs. Labelled `verify`, so it
+// runs on the GPU-capable legs alongside the committed `verify.screen.<id>` gate. A device that has
+// vanished since the bake (which #254 made render) is a failure, not a skip.
 
 import std;
 import speclab;

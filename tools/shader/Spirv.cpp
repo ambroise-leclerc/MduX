@@ -1,20 +1,25 @@
-/**
- * @file Spirv.cpp
- * @brief Implementation of the host-only SPIR-V reflector.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * Two passes. The first indexes every instruction that defines or decorates an id - types,
- * variables, constants, decorations - because SPIR-V permits forward references and a single pass
- * would have to guess. The second interprets that index.
- *
- * Every read goes through `wordAt()`, which is bounds-checked against the module length, and every
- * instruction's declared word count is checked against the words remaining before its operands are
- * touched. That is the one invariant worth stating plainly: this tool is normally fed files a
- * build produced, but it is also the first thing a malformed or truncated file reaches, and it
- * must fail with a diagnostic rather than read past its buffer.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — mdux.tools.spirv
+// Role: Implementation of the host-only SPIR-V reflector.
+// Zone: host-tool | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read Spirv.cppm and tests/shader/SpirvTests.cpp (with SpirvFixtures.hpp) first. Every read must go through
+//      bounds-checked wordAt() and each word count be checked first; a direct index reads past malformed input.
+//
+// Two passes. The first indexes every instruction that defines or decorates an id - types,
+// variables, constants, decorations - because SPIR-V permits forward references and a single pass
+// would have to guess. The second interprets that index.
+//
+// Every read goes through `wordAt()`, which is bounds-checked against the module length, and every
+// instruction's declared word count is checked against the words remaining before its operands are
+// touched. That is the one invariant worth stating plainly: this tool is normally fed files a
+// build produced, but it is also the first thing a malformed or truncated file reaches, and it
+// must fail with a diagnostic rather than read past its buffer.
+
 module;
 
 module mdux.tools.spirv;

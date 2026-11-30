@@ -1,15 +1,21 @@
-/**
- * @file OffscreenTests.cpp
- * @brief Tests for the headless offscreen target: creation, clearing, rendering, readback.
- *
- * This is the first suite in the repository that puts anything on a GPU. What it proves is
- * narrow but load-bearing for everything after it: a `DrawList` built by governed code, handed
- * to the adapter renderer, becomes pixels whose values can be asserted - with no window, no
- * swapchain and no display server anywhere in the path.
- *
- * When no Vulkan device is present the suite's `main` exits 77 and CTest reports *Skipped*, which
- * is deliberately a different outcome from passing. See HeadlessDevice.hpp.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — tests/render
+// Role: Tests for the headless offscreen target: creation, clearing, rendering, readback.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Read include/mdux/render/Offscreen.cppm and src/render/Offscreen.cpp. This proves a governed DrawList becomes
+//      readable pixels with no window; keep includes of vulkan.h before the imports.
+//
+// This is the first suite in the repository that puts anything on a GPU. What it proves is
+// narrow but load-bearing for everything after it: a `DrawList` built by governed code, handed
+// to the adapter renderer, becomes pixels whose values can be asserted - with no window, no
+// swapchain and no display server anywhere in the path.
+//
+// When no Vulkan device is present the suite's `main` exits 77 and CTest reports *Skipped*, which
+// is deliberately a different outcome from passing. See HeadlessDevice.hpp.
+
 #include <cstddef>
 #include <cstdint>
 

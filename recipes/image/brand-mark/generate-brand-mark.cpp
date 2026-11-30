@@ -1,10 +1,16 @@
-/**
- * @file generate-brand-mark.cpp
- * @brief Deterministic source-asset generator for brand-mark.qoi.
- *
- * This is authoring support, not part of any CMake target. Re-run explicitly when the demonstrator
- * mark changes; mdux-imagebake only decodes and validates the resulting QOI file.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-05
+//
+// MduX — recipes/image/brand-mark
+// Role: Deterministic source-asset generator for brand-mark.qoi.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Not a CMake target: rerun by hand, then rebake with mdux-imagebake and commit brand-mark.qoi. Output must stay
+//      deterministic, or the committed image and its report diverge.
+//
+// This is authoring support, not part of any CMake target. Re-run explicitly when the demonstrator
+// mark changes; mdux-imagebake only decodes and validates the resulting QOI file.
+
 #include <array>
 #include <cstdint>
 #include <fstream>

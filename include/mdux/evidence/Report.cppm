@@ -1,58 +1,63 @@
-/**
- * @file Report.cppm
- * @brief Governed-zone bake-report types: the shared shape of every `report.json`.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * Part of MduXCore. Every baker - shaders (issue #13), fonts (#14), `.medui` screens (#15),
- * images (#17), ML models (#18) - emits a report through these types, so an auditor learns one
- * record shape rather than six.
- *
- * A report looks like this:
- *
- * ```json
- * {
- *   "schemaVersion": 1,
- *   "tool": "mdux-fontbake",
- *   "toolVersion": "0.2.0",
- *   "recipe":  { "path": "recipes/font/roboto-ui.toml", "sha256": "…" },
- *   "inputs":  [ { "path": "assets/fonts/Roboto-Regular.ttf", "sha256": "…" } ],
- *   "options": { "…fully resolved, defaults expanded…" },
- *   "outputs": [ { "path": "package.json", "sha256": "…" },
- *                { "path": "atlas.bin",    "sha256": "…" } ]
- * }
- * ```
- *
- * An artifact produced by more than one tool carries one further member, `stages`, naming the tool
- * and version behind each output the registered `tool` did not write. See `ToolStage` and ADR-007
- * decision 4b; it is absent from a single-tool report.
- *
- * ## Two rules that are easy to get wrong
- *
- * **`options` is the fully resolved set, with defaults expanded** - not the recipe's literal
- * contents. Recording only what the recipe said means changing a default silently changes every
- * output while every report still looks unchanged, which is exactly the failure a byte-verified
- * pipeline exists to prevent. validate() cannot detect this for you; it is a discipline each
- * baker owes its own options struct.
- *
- * **Paths are repository-relative, with `/` separators.** An absolute path embeds the machine
- * that produced the artifact and breaks byte-identity between two developers immediately; a
- * backslash breaks it between Windows and Linux. validate() rejects both.
- *
- * ## No commit SHA anywhere in here, on purpose
- *
- * There is deliberately no `toolGitSha` or equivalent field. Baking happens at commit H0;
- * embedding H0 into `report.json` and then committing that file produces a *different* commit H1
- * (its tree now contains a file H0's didn't). CI re-bakes at H1 and gets H1, not H0 - the
- * byte-comparison this whole pipeline exists to run would then fail on every report, always,
- * regardless of whether the artifact itself changed. No commit's tree can correctly name its own
- * hash, because the hash is computed from the already-final tree. `toolVersion` (a deliberately,
- * manually bumped semantic version) is the only "which tooling produced this" identity here, and
- * it has no such problem. See ADR-007, decision 5, for the full writeup - including why this was
- * tried first and reverted, so it doesn't get re-proposed unread.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — mdux.evidence.report
+// Role: Governed-zone bake-report types: the shared shape of every `report.json`.
+// Zone: governed | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read ADR-007 decision 4b for stages. options must remain the fully resolved set with defaults expanded, or a
+//      changed default silently alters artifacts without changing their reports.
+//
+// Part of MduXCore. Every baker - shaders (issue #13), fonts (#14), `.medui` screens (#15),
+// images (#17), ML models (#18) - emits a report through these types, so an auditor learns one
+// record shape rather than six.
+//
+// A report looks like this:
+//
+// ```json
+// {
+//   "schemaVersion": 1,
+//   "tool": "mdux-fontbake",
+//   "toolVersion": "0.2.0",
+//   "recipe":  { "path": "recipes/font/roboto-ui.toml", "sha256": "…" },
+//   "inputs":  [ { "path": "assets/fonts/Roboto-Regular.ttf", "sha256": "…" } ],
+//   "options": { "…fully resolved, defaults expanded…" },
+//   "outputs": [ { "path": "package.json", "sha256": "…" },
+//                { "path": "atlas.bin",    "sha256": "…" } ]
+// }
+// ```
+//
+// An artifact produced by more than one tool carries one further member, `stages`, naming the tool
+// and version behind each output the registered `tool` did not write. See `ToolStage` and ADR-007
+// decision 4b; it is absent from a single-tool report.
+//
+// ## Two rules that are easy to get wrong
+//
+// **`options` is the fully resolved set, with defaults expanded** - not the recipe's literal
+// contents. Recording only what the recipe said means changing a default silently changes every
+// output while every report still looks unchanged, which is exactly the failure a byte-verified
+// pipeline exists to prevent. validate() cannot detect this for you; it is a discipline each
+// baker owes its own options struct.
+//
+// **Paths are repository-relative, with `/` separators.** An absolute path embeds the machine
+// that produced the artifact and breaks byte-identity between two developers immediately; a
+// backslash breaks it between Windows and Linux. validate() rejects both.
+//
+// ## No commit SHA anywhere in here, on purpose
+//
+// There is deliberately no `toolGitSha` or equivalent field. Baking happens at commit H0;
+// embedding H0 into `report.json` and then committing that file produces a *different* commit H1
+// (its tree now contains a file H0's didn't). CI re-bakes at H1 and gets H1, not H0 - the
+// byte-comparison this whole pipeline exists to run would then fail on every report, always,
+// regardless of whether the artifact itself changed. No commit's tree can correctly name its own
+// hash, because the hash is computed from the already-final tree. `toolVersion` (a deliberately,
+// manually bumped semantic version) is the only "which tooling produced this" identity here, and
+// it has no such problem. See ADR-007, decision 5, for the full writeup - including why this was
+// tried first and reverted, so it doesn't get re-proposed unread.
+
 module;
 
 export module mdux.evidence.report;

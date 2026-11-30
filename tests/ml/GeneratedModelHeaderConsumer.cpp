@@ -1,7 +1,13 @@
-/**
- * @file GeneratedModelHeaderConsumer.cpp
- * @brief Compiles and consumes the generated model header fallback.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-31
+//
+// MduX — tests/ml
+// Role: Compiles and consumes the generated model header fallback.
+// Zone: test | Alloc: none | Throws: never
+// LLM: Header half of the pair in GeneratedModelConsumers.hpp. Keep import std and mdux.ml.schema before the include of
+//      model_ecg_demo.hpp, which assumes both; never also import the generated module here.
+
 import std;
 import mdux.ml.schema;
 

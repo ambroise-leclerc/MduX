@@ -1,15 +1,19 @@
-/**
- * @file DrawTests.cpp
- * @brief BDD scenarios for the governed coverage draw path (issue #162).
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone)
- * @compliance ADR-010 No on-device text shaping
- *
- * These run without a GPU, which is the point of the draw path being governed: the record decode
- * and the uv arithmetic are checkable directly, so a failure names the wrong number rather than
- * showing up as a glyph in the wrong place in a rendered frame. `TextPixelTests.cpp` covers what
- * only a render can - that the numbers reach the screen.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-09
+//
+// MduX — tests/text
+// Role: BDD scenarios for the governed coverage draw path (issue #162).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone)
+// Compliance: ADR-010 No on-device text shaping
+// LLM: GPU-free checks of the governed coverage draw path in include/mdux/text/Draw.cppm (record decode, uv math).
+//      Pixel-level truth lives in tests/render/TextPixelTests.cpp; keep this suite numeric.
+//
+// These run without a GPU, which is the point of the draw path being governed: the record decode
+// and the uv arithmetic are checkable directly, so a failure names the wrong number rather than
+// showing up as a glyph in the wrong place in a rendered frame. `TextPixelTests.cpp` covers what
+// only a render can - that the numbers reach the screen.
 
 import std;
 import speclab;

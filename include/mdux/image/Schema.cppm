@@ -1,11 +1,16 @@
-/**
- * @file Schema.cppm
- * @brief Governed baked-image package schema shared by the host baker and runtime.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only)
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-007 Evidence pipeline doctrine
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-05
+//
+// MduX — mdux.image.schema
+// Role: Governed baked-image package schema shared by the host baker and runtime.
+// Zone: governed | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only)
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Shared by mdux-imagebake and the runtime; read tests/image/SchemaTests.cpp. The sidecar name must never collide
+//      with package.json or report.json on case-insensitive filesystems.
+
 module;
 
 export module mdux.image.schema;

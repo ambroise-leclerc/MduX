@@ -1,17 +1,21 @@
-/**
- * @file GoldenTests.cpp
- * @brief BDD scenarios for golden references on safety-critical nodes (issue #196).
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- *
- * The predicate is the whole subject here: which nodes are selected, that a node matching both
- * rules is selected exactly once, and that what a golden pins for dynamic content is where it
- * appears rather than what it says. `accepted-goldens.medui` carries all of that in one screen an
- * author could open, which is why it is a fixture rather than a string literal - #200's
- * `mdux-medui-check` will be pointed at the same corpus.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-17
+//
+// MduX — tests/medui
+// Role: BDD scenarios for golden references on safety-critical nodes (issue #196).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// LLM: Golden-selection predicate for safety-critical nodes (#196) over accepted-goldens.medui. A node matching both
+//      rules is selected once, and a dynamic golden pins position not text; keep fixtures as real files.
+//
+// The predicate is the whole subject here: which nodes are selected, that a node matching both
+// rules is selected exactly once, and that what a golden pins for dynamic content is where it
+// appears rather than what it says. `accepted-goldens.medui` carries all of that in one screen an
+// author could open, which is why it is a fixture rather than a string literal - #200's
+// `mdux-medui-check` will be pointed at the same corpus.
 
 import std;
 import speclab;

@@ -1,7 +1,12 @@
-/**
- * @file Field.cpp
- * @brief Implementation of the fixed-pitch text field.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-06
+//
+// MduX — mdux.medui.field
+// Role: Implementation of the fixed-pitch text field.
+// Zone: governed | Alloc: none | Throws: never
+// LLM: Read Field.cppm and tests/medui/FieldTests.cpp. fieldAccepts() and measureField() are also run by the host
+//      budget stage, so runtime and compiler must keep agreeing on cell geometry.
 
 module;
 

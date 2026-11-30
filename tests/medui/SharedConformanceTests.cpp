@@ -1,34 +1,38 @@
-/**
- * @file SharedConformanceTests.cpp
- * @brief The pinned `Compliatory/MedUI` conformance cases, run against this parser.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- *
- * Every expectation is read from the pinned checkout's `case.json`, never from a copy in this
- * file. A hand-written copy is a second source of truth: the shared contract can change an
- * expected code or position and a copy keeps passing, which is the one thing pinning a contract
- * is supposed to prevent.
- *
- * `MEDUI-DEC-005` says a consumer "must not silently skip a claimed phase". Two rules follow:
- *
- * - CI has the checkout, so a missing one there is a failure rather than a skip. A developer
- *   without it gets a notice on stderr; `CI` in the environment turns that into a hard failure,
- *   so the run that produces evidence can never be vacuous.
- * - A capability named in `medui-conformance.toml` must be one this file can actually observe,
- *   and must be backed by a case that really executed. Claiming a phase with no adapter fails
- *   here instead of passing quietly.
- *
- * Syntax, semantics, layout and safety are observable: `md::parse` answers syntax acceptance,
- * `md::analyze` checks the portable theme-token and per-locale key views in semantic case inputs,
- * `md::resolveLayout` runs the integer-only bounded solver, and `md::validateSafetyAnnotations`
- * applies the `@safety_critical` rules (#196).
- *
- * The safety adapter deliberately does not run semantic analysis first. Those rules are decidable
- * from source alone, the shared case schema carries no inputs for a safety case, and a screen that
- * declares no `surface:` - as `MEDUI-CASE-SAFETY-MISSING-REQUIREMENT` does not - cannot reach the
- * solver at all. Running analyze would add theme and locale findings the case never claimed.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-15
+//
+// MduX — tests/medui
+// Role: The pinned `Compliatory/MedUI` conformance cases, run against this parser.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Runs the pinned MedUI compiler case corpus; read CorpusFixture.hpp and MEDUI-DEC-005. Expectations come only
+//      from case.json, and each capability claimed in medui-conformance.toml must be backed by an executed case.
+//
+// Every expectation is read from the pinned checkout's `case.json`, never from a copy in this
+// file. A hand-written copy is a second source of truth: the shared contract can change an
+// expected code or position and a copy keeps passing, which is the one thing pinning a contract
+// is supposed to prevent.
+//
+// `MEDUI-DEC-005` says a consumer "must not silently skip a claimed phase". Two rules follow:
+//
+// - CI has the checkout, so a missing one there is a failure rather than a skip. A developer
+//   without it gets a notice on stderr; `CI` in the environment turns that into a hard failure,
+//   so the run that produces evidence can never be vacuous.
+// - A capability named in `medui-conformance.toml` must be one this file can actually observe,
+//   and must be backed by a case that really executed. Claiming a phase with no adapter fails
+//   here instead of passing quietly.
+//
+// Syntax, semantics, layout and safety are observable: `md::parse` answers syntax acceptance,
+// `md::analyze` checks the portable theme-token and per-locale key views in semantic case inputs,
+// `md::resolveLayout` runs the integer-only bounded solver, and `md::validateSafetyAnnotations`
+// applies the `@safety_critical` rules (#196).
+//
+// The safety adapter deliberately does not run semantic analysis first. Those rules are decidable
+// from source alone, the shared case schema carries no inputs for a safety case, and a screen that
+// declares no `surface:` - as `MEDUI-CASE-SAFETY-MISSING-REQUIREMENT` does not - cannot reach the
+// solver at all. Running analyze would add theme and locale findings the case never claimed.
 
 import std;
 import speclab;

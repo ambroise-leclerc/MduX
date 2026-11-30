@@ -1,26 +1,30 @@
-/**
- * @file GrammarTests.cpp
- * @brief BDD scenarios for the published `.medui` contract and `--explain` (#263).
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine (canonical JSON, stable output)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- *
- * #263's own words are what these scenarios are for: "a hand-maintained copy would drift, and a
- * grammar that disagrees with the parser is worse than none". A document nothing checks is exactly
- * the artefact that sentence warns about, so every section is held to something.
- *
- * The derived sections are held to the tables they are read from - components to
- * `componentDictionary()`, diagnostics to `registry()`, theme tokens to `themeColors` - which makes
- * drift impossible rather than detectable. The one written section, `productions`, is held to the
- * **implemented front end**: `medui-grammar-examples-match-the-parser` runs `checkScreen()` over
- * every example the document publishes, so a rule that stops describing the parser fails here.
- *
- * The limit is worth stating rather than leaving to be discovered. What that scenario proves is that
- * every published example behaves as published. It does not prove the EBNF text is a *complete*
- * description of the parser, and no test in this file claims to: a production whose rule quietly
- * omitted an alternative would still pass, because nothing exercises the alternative it omitted.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-06
+//
+// MduX — tests/medui
+// Role: BDD scenarios for the published `.medui` contract and `--explain` (#263).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine (canonical JSON, stable output)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Holds docs/medui/grammar.json to the compiler tables and runs checkScreen() on every published example (#263).
+//      Regenerate the grammar with mdux-meduic --grammar; a hand edit fails here by design.
+//
+// #263's own words are what these scenarios are for: "a hand-maintained copy would drift, and a
+// grammar that disagrees with the parser is worse than none". A document nothing checks is exactly
+// the artefact that sentence warns about, so every section is held to something.
+//
+// The derived sections are held to the tables they are read from - components to
+// `componentDictionary()`, diagnostics to `registry()`, theme tokens to `themeColors` - which makes
+// drift impossible rather than detectable. The one written section, `productions`, is held to the
+// **implemented front end**: `medui-grammar-examples-match-the-parser` runs `checkScreen()` over
+// every example the document publishes, so a rule that stops describing the parser fails here.
+//
+// The limit is worth stating rather than leaving to be discovered. What that scenario proves is that
+// every published example behaves as published. It does not prove the EBNF text is a *complete*
+// description of the parser, and no test in this file claims to: a production whose rule quietly
+// omitted an alternative would still pass, because nothing exercises the alternative it omitted.
 
 import std;
 import speclab;

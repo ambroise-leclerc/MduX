@@ -1,7 +1,12 @@
-/**
- * @file MemoryPoolManager.cpp
- * @brief Implementation of static memory pool manager for Vulkan SC
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2025-10-04
+//
+// MduX — mdux.vulkansc.memory
+// Role: Implementation of static memory pool manager for Vulkan SC
+// Zone: adapter | Alloc: unrestricted | Throws: allowed
+// LLM: Allocation is refused once a pool's reservation is exhausted and deallocation throws by design. Keep the budget
+//      arithmetic overflow-safe and cover it in MemoryPoolManagerTests.cpp.
 
 module;
 

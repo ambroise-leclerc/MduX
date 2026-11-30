@@ -1,15 +1,20 @@
-/**
- * @file Semantic.cppm
- * @brief Build-time semantic analysis for parsed `.medui` screens.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- *
- * This stage validates the component dictionary, field value domains, and external names but
- * deliberately does not substitute them. The AST remains the author's unresolved description;
- * later compiler stages receive it only after this result is successful and perform layout and
- * emission against their own governed inputs.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-16
+//
+// MduX — mdux.tools.medui.semantic
+// Role: Build-time semantic analysis for parsed `.medui` screens.
+// Zone: host-tool | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Read the medui-authoring skill and ADR-026 before adding a ComponentRule. Wrong kind (MEDUI-E033) and non-member
+//      (MEDUI-E034) are distinct failures; merging them loses the author's fix hint.
+//
+// This stage validates the component dictionary, field value domains, and external names but
+// deliberately does not substitute them. The AST remains the author's unresolved description;
+// later compiler stages receive it only after this result is successful and perform layout and
+// emission against their own governed inputs.
+
 module;
 
 export module mdux.tools.medui.semantic;

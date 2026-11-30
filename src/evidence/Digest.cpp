@@ -1,16 +1,21 @@
-/**
- * @file Digest.cpp
- * @brief FIPS 180-4 SHA-256 implementation for the governed evidence zone.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * Straight transcription of the FIPS 180-4 compression function - no SIMD, no table
- * generation at runtime, no allocation, no branching on message content. Deliberately
- * unclever: this is code a manufacturer may have to read, and its test vectors are
- * published, so clarity is worth more here than throughput.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — mdux.evidence.digest
+// Role: FIPS 180-4 SHA-256 implementation for the governed evidence zone.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Plain FIPS 180-4 transcription; keep it unclever. Run tests/evidence/DigestTests.cpp after any edit, since a
+//      padding or length-block mistake silently changes every artifact digest.
+//
+// Straight transcription of the FIPS 180-4 compression function - no SIMD, no table
+// generation at runtime, no allocation, no branching on message content. Deliberately
+// unclever: this is code a manufacturer may have to read, and its test vectors are
+// published, so clarity is worth more here than throughput.
+
 module;
 
 module mdux.evidence.digest;

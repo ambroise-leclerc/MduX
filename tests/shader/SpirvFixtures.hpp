@@ -1,16 +1,22 @@
-/**
- * @file SpirvFixtures.hpp
- * @brief A SPIR-V assembler for tests, shared by the reflector and baker suites.
- *
- * Modules are built word by word rather than loaded from committed `.spv` files. That costs this
- * header, and buys three things worth more: a malformed case can be constructed exactly - a
- * truncated instruction is one word count away from a valid one - the tests need no shader
- * compiler to run, and there is no binary in the tree whose provenance a reviewer has to take on
- * trust.
- *
- * A header rather than a module because it is test scaffolding, in the same spirit as
- * MduXTest.hpp: include it after `import std;`.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — tests/shader
+// Role: A SPIR-V assembler for tests, shared by the reflector and baker suites.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Word-by-word SPIR-V assembler shared by SpirvTests.cpp and ShaderBakeTests.cpp; include after import std. Do not
+//      replace it with committed .spv blobs whose defect a reviewer cannot read.
+//
+// Modules are built word by word rather than loaded from committed `.spv` files. That costs this
+// header, and buys three things worth more: a malformed case can be constructed exactly - a
+// truncated instruction is one word count away from a valid one - the tests need no shader
+// compiler to run, and there is no binary in the tree whose provenance a reviewer has to take on
+// trust.
+//
+// A header rather than a module because it is test scaffolding, in the same spirit as
+// MduXTest.hpp: include it after `import std;`.
+
 #pragma once
 
 namespace mdux::test::spirv {

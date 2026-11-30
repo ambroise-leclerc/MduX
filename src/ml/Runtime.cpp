@@ -1,13 +1,18 @@
-/**
- * @file Runtime.cpp
- * @brief Implementation of the fail-closed device-side classifier.
- *
- * @compliance ADR-005 Error handling and exceptions policy (noexcept throughout, no throwing)
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * Read Runtime.cppm's module comment first; in particular, the ordering of the checks in create()
- * is part of the design rather than an accident of how it was written.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — mdux.ml.runtime
+// Role: Implementation of the fail-closed device-side classifier.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-005 Error handling and exceptions policy (noexcept throughout, no throwing)
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read Runtime.cppm first: the check order in create() is the design. Bit-compare goldens with the real kernels;
+//      never short-circuit the self-test for speed (tests/ml/WeightSwapTests.cpp).
+//
+// Read Runtime.cppm's module comment first; in particular, the ordering of the checks in create()
+// is part of the design rather than an accident of how it was written.
+
 module;
 
 module mdux.ml.runtime;

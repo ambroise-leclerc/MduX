@@ -1,19 +1,23 @@
-/**
- * @file AtlasPackerTests.cpp
- * @brief BDD scenarios for the host-only shelf atlas packer (issue #160).
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * The properties asserted here are the ones a committed artifact depends on, and each is checked
- * directly rather than through a digest: dimensions are powers of two, no two glyphs overlap, no
- * glyph escapes the sheet, and the same input produces the same layout however it was ordered on
- * the way in. A digest would pin all four at once and tell you nothing about which had broken.
- *
- * Overlap in particular is worth testing explicitly rather than trusting: a packer that placed two
- * glyphs on top of each other would produce an atlas that looks plausible, packs efficiently, and
- * renders one of the two as garbage.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-08
+//
+// MduX — tests/text
+// Role: BDD scenarios for the host-only shelf atlas packer (issue #160).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read tools/text/AtlasPacker.cppm. Power-of-two size, no overlap, no escape and order independence are each
+//      checked directly; replacing them with a digest hides which property broke.
+//
+// The properties asserted here are the ones a committed artifact depends on, and each is checked
+// directly rather than through a digest: dimensions are powers of two, no two glyphs overlap, no
+// glyph escapes the sheet, and the same input produces the same layout however it was ordered on
+// the way in. A digest would pin all four at once and tell you nothing about which had broken.
+//
+// Overlap in particular is worth testing explicitly rather than trusting: a packer that placed two
+// glyphs on top of each other would produce an atlas that looks plausible, packs efficiently, and
+// renders one of the two as garbage.
 
 import std;
 import speclab;

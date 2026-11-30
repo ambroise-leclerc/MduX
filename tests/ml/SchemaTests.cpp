@@ -1,15 +1,19 @@
-/**
- * @file SchemaTests.cpp
- * @brief BDD scenarios for mdux.ml.schema (issue #57).
- *
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * The rejections are the point. A schema whose validate() only ever succeeds is a comment claiming
- * there are invariants, so every SchemaError below has a case that produces exactly it - and the
- * `static_assert` at namespace scope is the evidence for the header-only `constexpr` claim in the
- * module comment: if validation could not run at compile time, this file would not compile.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-03
+//
+// MduX — tests/ml
+// Role: BDD scenarios for mdux.ml.schema (issue #57).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read include/mdux/ml/Schema.cppm. Every SchemaError needs a case producing exactly it, and the namespace-scope
+//      static_assert is the constexpr-validation evidence; removing it drops that claim.
+//
+// The rejections are the point. A schema whose validate() only ever succeeds is a comment claiming
+// there are invariants, so every SchemaError below has a case that produces exactly it - and the
+// `static_assert` at namespace scope is the evidence for the header-only `constexpr` claim in the
+// module comment: if validation could not run at compile time, this file would not compile.
 
 import std;
 import speclab;

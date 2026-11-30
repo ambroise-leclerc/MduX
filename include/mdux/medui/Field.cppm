@@ -1,133 +1,138 @@
-/**
- * @file Field.cppm
- * @brief The fixed-pitch text field a `TextInput` displays: cells, a caret, and the envelope a
- *        compiler measures both against.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- * @compliance ADR-010 No on-device text shaping (decision 4, as amended by #258 and #260)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- *
- * `mdux.medui.reading`'s sibling, split out for its reason: geometry that can be tested against
- * numbers rather than only against a rendered frame. Both are imported by the device runtime *and*
- * by the host budget stage, which is what makes a compile-time certificate mean anything (ADR-008
- * decision 1 applied to text).
- *
- * ## Why a field is fixed pitch, and why that is not a style choice
- *
- * ADR-010 decision 4 forbids "on-device code that advances a pen by a runtime-computed width", and
- * #258's amendment admits one bounded exception: a *pattern* whose literals, slot positions and
- * glyph count are build-time constants, in which only which digit stands in each slot varies. A
- * `Clock` and a `NumericDisplay` fit that exactly - their patterns are constants and digits share an
- * advance, so every pen position is a constant.
- *
- * A `TextInput` cannot. Its value is a run of characters from an open-ended charset, so a
- * proportional pen would put cell 5 at a position that depends on characters 0 to 4 - the
- * runtime-computed width the decision names. **The field is therefore a grid**: cell *k* is at
- * `k * cellWidth(font)` and nothing about that position depends on the value. What varies is which
- * glyph occupies a cell, which is the same freedom the digit slots already have.
- *
- * The cost is stated rather than hidden: a proportional font drawn on a fixed pitch looks
- * monospaced, with the loose spacing that implies for narrow characters. That is the appearance
- * price of a placement a compiler can certify, and the alternative is not a nicer field - it is a
- * pen this architecture does not admit.
- *
- * ## Where the grid starts, and why that is not the node's edge
- *
- * Cell 0's pen sits `fieldOriginX()` inside the node's left edge, which is zero for most packages
- * and positive when some permitted glyph's bitmap begins *behind* its pen. Five of the committed
- * `dejavu-ui` package's glyphs do - `J`, `T`, `Y`, `_` and `j` - so this is the ordinary case rather
- * than a defensive one.
- *
- * `measureField()` has always reserved that overhang in its width; the placement has to spend it in
- * the same direction or the two describe different rectangles. When they did not, a value beginning
- * with `J` put one pixel of ink left of the node, `mdux.medui.screen`'s own overflow check refused
- * the **whole frame**, and a patient identifier beginning with a common letter blanked the display.
- * That is why the overhang is computed once, by one function, and used by both.
- *
- * ## Why the cell width comes from the font package rather than from the screen
- *
- * `cellWidth()` is the widest advance over the font package's **whole restricted charset**, which is
- * a property of one committed artifact that the compiler and the device both hold. Neither has to be
- * told it, and neither can be told a different one: two sides that derived it from the same bytes
- * derive the same number.
- *
- * A `TextInput`'s `charset:` field could in principle narrow it - a field restricted to digits would
- * fit in a tighter grid than one that admits `@` - and that is deliberately *not* done.
- *
- * The reason changed with #297 and the decision did not, which is worth separating because the old
- * reason is now false. It used to be that a runtime *could not*: the compiled node carried the
- * charset's name and nothing else, so a narrower pitch would have needed a product table shipped
- * beside the screen. The node now carries the resolved set, so this function could take it. It does
- * not, because narrowing buys nothing and costs a dependency:
- *
- * - **The direction is safe as it stands.** The node's set is proved a subset of the font's at
- *   compile time (`MEDUI-E053`), so the font-wide pitch is never *smaller* than a node-wide one
- *   would be. An author who narrows a charset gets a box larger than they strictly need and never
- *   one too small.
- * - **A pitch is a property of one artifact both sides hold.** `cellWidth(font)` has one answer per
- *   font package, derived from the same bytes on the host and on the device, and neither can be told
- *   a different one. Adding the node as a second input gives it an answer per *node* and a way for
- *   two callers to disagree, for a few pixels.
- * - **It would couple what a field may show to where its ink lands.** Widening a `charset:` reads as
- *   a permissions edit; under a narrowed pitch it would move every cell of that field, changing
- *   measured extents and pinned pixels. Those are two independent facts and they stay independent.
- *
- * ## What is bounded, and by what
- *
- * `maxFieldCells` caps the cells one field can draw, so per-node work is a constant a device knows
- * before it runs. A `max_length` past it is refused at compile time rather than clipped, because a
- * clipped field is one that stops showing characters an operator typed.
- *
- * A value longer than the field has cells is `TextTooLong` and **nothing is drawn**. Dropping the
- * tail of a patient identifier shows a shorter, entirely plausible identifier, in a box whose label
- * says what it is, with nothing on screen to say it was cut - the same refusal `recordNumeric()`
- * makes about a value with more digits than its slots, for the same reason.
- *
- * A character the font package's **restricted charset** does not admit is `GlyphNotInPackage`, and
- * the charset is the question rather than the glyph table: `FontPackage::validate()` requires every
- * permitted code point to have a glyph but admits glyphs beyond the charset, and one of those would
- * be a character no cell was ever sized for - `cellWidth()` is the widest advance over the charset.
- * Asking `permits()` is what makes "the restricted charset bounds what can be displayed" a property
- * of the runtime and not only of the compiler.
- *
- * There is no fallback and no substitute: ADR-010 leaves the runtime none, and a `?` in a patient
- * identifier is a different identifier. The compile-time counterpart is the charset check the budget
- * stage already performs, which is what makes this refusal the second line rather than the first.
- *
- * ## The node's own charset, and why it is a second bound rather than the same one
- *
- * A `TextInput`'s `charset:` is enforced here too, since #297. It was not before, and could not be:
- * a compiled node carried the charset's *name* and nothing else, so this module had nothing to
- * compare a character against but the font package, and a field declared `charset: DIGITS` against a
- * font that also admits letters displayed the letter a host sent it. `TextInputSpec::charsetRanges`
- * now carries what that name resolved to, and `narrowed` is that set arriving here.
- *
- * The two bounds answer two different questions and both are asked, in that order:
- *
- * - **`GlyphNotInPackage`** - the font package will not draw this character. A physical limit: there
- *   is no glyph, no fallback (ADR-010 leaves the runtime none), and no cell was ever sized for it.
- * - **`CharacterOutsideFieldCharset`** - the package draws it perfectly well, and *this node never
- *   said it would show it*. A policy limit, and a different fact, which is why it is a different
- *   error rather than the same one reported twice. A caller told "no glyph" would go and re-bake a
- *   font; a caller told this one has a host sending a field data the screen was not designed for.
- *
- * The font's set is asked first because it is the one that admits no argument. A character failing
- * both is reported as the physical limit, which is the more actionable of the two.
- *
- * ## Where a charset violation is meant to be caught, and why it is checked twice
- *
- * Here is the second line, not the first. `TextInputBinding::create()` asks the same question when a
- * value is *bound*, which is where a host can still act on the answer: a refusal there leaves the
- * previous frame on screen and hands the caller a named error. A refusal here rolls back the frame,
- * and `mdux.medui.screen` turns that into a screen that does not render - the right outcome for a
- * disagreement nobody caught earlier, and a poor one to rely on, because a blank display tells an
- * operator less than a stale one does.
- *
- * That is `TextInputBinding`'s existing arrangement for `max_length` and the caret extended to the
- * charset, for its stated reason: one place reports at start-up where a caller can act on it, and
- * one holds when the two disagree.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-06
+//
+// MduX — mdux.medui.field
+// Role: The fixed-pitch text field a `TextInput` displays: cells, a caret, and the envelope a compiler measures both
+//       against.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// Compliance: ADR-010 No on-device text shaping (decision 4, as amended by #258 and #260)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// LLM: Read the ADR-010 decision 4 amendment from #260 first. Cell k sits at k * cellWidth regardless of the value; a
+//      proportional pen here reintroduces on-device layout the ADR forbids.
+//
+// `mdux.medui.reading`'s sibling, split out for its reason: geometry that can be tested against
+// numbers rather than only against a rendered frame. Both are imported by the device runtime *and*
+// by the host budget stage, which is what makes a compile-time certificate mean anything (ADR-008
+// decision 1 applied to text).
+//
+// ## Why a field is fixed pitch, and why that is not a style choice
+//
+// ADR-010 decision 4 forbids "on-device code that advances a pen by a runtime-computed width", and
+// #258's amendment admits one bounded exception: a *pattern* whose literals, slot positions and
+// glyph count are build-time constants, in which only which digit stands in each slot varies. A
+// `Clock` and a `NumericDisplay` fit that exactly - their patterns are constants and digits share an
+// advance, so every pen position is a constant.
+//
+// A `TextInput` cannot. Its value is a run of characters from an open-ended charset, so a
+// proportional pen would put cell 5 at a position that depends on characters 0 to 4 - the
+// runtime-computed width the decision names. **The field is therefore a grid**: cell *k* is at
+// `k * cellWidth(font)` and nothing about that position depends on the value. What varies is which
+// glyph occupies a cell, which is the same freedom the digit slots already have.
+//
+// The cost is stated rather than hidden: a proportional font drawn on a fixed pitch looks
+// monospaced, with the loose spacing that implies for narrow characters. That is the appearance
+// price of a placement a compiler can certify, and the alternative is not a nicer field - it is a
+// pen this architecture does not admit.
+//
+// ## Where the grid starts, and why that is not the node's edge
+//
+// Cell 0's pen sits `fieldOriginX()` inside the node's left edge, which is zero for most packages
+// and positive when some permitted glyph's bitmap begins *behind* its pen. Five of the committed
+// `dejavu-ui` package's glyphs do - `J`, `T`, `Y`, `_` and `j` - so this is the ordinary case rather
+// than a defensive one.
+//
+// `measureField()` has always reserved that overhang in its width; the placement has to spend it in
+// the same direction or the two describe different rectangles. When they did not, a value beginning
+// with `J` put one pixel of ink left of the node, `mdux.medui.screen`'s own overflow check refused
+// the **whole frame**, and a patient identifier beginning with a common letter blanked the display.
+// That is why the overhang is computed once, by one function, and used by both.
+//
+// ## Why the cell width comes from the font package rather than from the screen
+//
+// `cellWidth()` is the widest advance over the font package's **whole restricted charset**, which is
+// a property of one committed artifact that the compiler and the device both hold. Neither has to be
+// told it, and neither can be told a different one: two sides that derived it from the same bytes
+// derive the same number.
+//
+// A `TextInput`'s `charset:` field could in principle narrow it - a field restricted to digits would
+// fit in a tighter grid than one that admits `@` - and that is deliberately *not* done.
+//
+// The reason changed with #297 and the decision did not, which is worth separating because the old
+// reason is now false. It used to be that a runtime *could not*: the compiled node carried the
+// charset's name and nothing else, so a narrower pitch would have needed a product table shipped
+// beside the screen. The node now carries the resolved set, so this function could take it. It does
+// not, because narrowing buys nothing and costs a dependency:
+//
+// - **The direction is safe as it stands.** The node's set is proved a subset of the font's at
+//   compile time (`MEDUI-E053`), so the font-wide pitch is never *smaller* than a node-wide one
+//   would be. An author who narrows a charset gets a box larger than they strictly need and never
+//   one too small.
+// - **A pitch is a property of one artifact both sides hold.** `cellWidth(font)` has one answer per
+//   font package, derived from the same bytes on the host and on the device, and neither can be told
+//   a different one. Adding the node as a second input gives it an answer per *node* and a way for
+//   two callers to disagree, for a few pixels.
+// - **It would couple what a field may show to where its ink lands.** Widening a `charset:` reads as
+//   a permissions edit; under a narrowed pitch it would move every cell of that field, changing
+//   measured extents and pinned pixels. Those are two independent facts and they stay independent.
+//
+// ## What is bounded, and by what
+//
+// `maxFieldCells` caps the cells one field can draw, so per-node work is a constant a device knows
+// before it runs. A `max_length` past it is refused at compile time rather than clipped, because a
+// clipped field is one that stops showing characters an operator typed.
+//
+// A value longer than the field has cells is `TextTooLong` and **nothing is drawn**. Dropping the
+// tail of a patient identifier shows a shorter, entirely plausible identifier, in a box whose label
+// says what it is, with nothing on screen to say it was cut - the same refusal `recordNumeric()`
+// makes about a value with more digits than its slots, for the same reason.
+//
+// A character the font package's **restricted charset** does not admit is `GlyphNotInPackage`, and
+// the charset is the question rather than the glyph table: `FontPackage::validate()` requires every
+// permitted code point to have a glyph but admits glyphs beyond the charset, and one of those would
+// be a character no cell was ever sized for - `cellWidth()` is the widest advance over the charset.
+// Asking `permits()` is what makes "the restricted charset bounds what can be displayed" a property
+// of the runtime and not only of the compiler.
+//
+// There is no fallback and no substitute: ADR-010 leaves the runtime none, and a `?` in a patient
+// identifier is a different identifier. The compile-time counterpart is the charset check the budget
+// stage already performs, which is what makes this refusal the second line rather than the first.
+//
+// ## The node's own charset, and why it is a second bound rather than the same one
+//
+// A `TextInput`'s `charset:` is enforced here too, since #297. It was not before, and could not be:
+// a compiled node carried the charset's *name* and nothing else, so this module had nothing to
+// compare a character against but the font package, and a field declared `charset: DIGITS` against a
+// font that also admits letters displayed the letter a host sent it. `TextInputSpec::charsetRanges`
+// now carries what that name resolved to, and `narrowed` is that set arriving here.
+//
+// The two bounds answer two different questions and both are asked, in that order:
+//
+// - **`GlyphNotInPackage`** - the font package will not draw this character. A physical limit: there
+//   is no glyph, no fallback (ADR-010 leaves the runtime none), and no cell was ever sized for it.
+// - **`CharacterOutsideFieldCharset`** - the package draws it perfectly well, and *this node never
+//   said it would show it*. A policy limit, and a different fact, which is why it is a different
+//   error rather than the same one reported twice. A caller told "no glyph" would go and re-bake a
+//   font; a caller told this one has a host sending a field data the screen was not designed for.
+//
+// The font's set is asked first because it is the one that admits no argument. A character failing
+// both is reported as the physical limit, which is the more actionable of the two.
+//
+// ## Where a charset violation is meant to be caught, and why it is checked twice
+//
+// Here is the second line, not the first. `TextInputBinding::create()` asks the same question when a
+// value is *bound*, which is where a host can still act on the answer: a refusal there leaves the
+// previous frame on screen and hands the caller a named error. A refusal here rolls back the frame,
+// and `mdux.medui.screen` turns that into a screen that does not render - the right outcome for a
+// disagreement nobody caught earlier, and a poor one to rely on, because a blank display tells an
+// operator less than a stale one does.
+//
+// That is `TextInputBinding`'s existing arrangement for `max_length` and the caret extended to the
+// charset, for its stated reason: one place reports at start-up where a caller can act on it, and
+// one holds when the two disagree.
+
 module;
 
 export module mdux.medui.field;

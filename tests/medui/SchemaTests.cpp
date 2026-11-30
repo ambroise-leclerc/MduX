@@ -1,17 +1,21 @@
-/**
- * @file SchemaTests.cpp
- * @brief Scenarios for the governed compiled-screen schema (issue #197).
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- *
- * The `static_assert` below is the point of the file. ADR-012 decision 3 puts
- * `static_assert(package.validate().has_value())` in every generated screen, so "this type can be
- * validated at compile time" is a promise the device build depends on rather than a nicety - and a
- * promise a runtime test cannot check, because a runtime test proves only that it also works at
- * run time. The scenarios that follow cover the rejections, which a `static_assert` cannot express.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-18
+//
+// MduX — tests/medui
+// Role: Scenarios for the governed compiled-screen schema (issue #197).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// LLM: Governed compiled-screen schema (#197); read ADR-012 decision 3. The static_assert(validate()) is the point: if
+//      validate() stops being constexpr, every generated screen fails to compile on device builds.
+//
+// The `static_assert` below is the point of the file. ADR-012 decision 3 puts
+// `static_assert(package.validate().has_value())` in every generated screen, so "this type can be
+// validated at compile time" is a promise the device build depends on rather than a nicety - and a
+// promise a runtime test cannot check, because a runtime test proves only that it also works at
+// run time. The scenarios that follow cover the rejections, which a `static_assert` cannot express.
 
 import std;
 import speclab;

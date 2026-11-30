@@ -1,18 +1,22 @@
-/**
- * @file ManifestContractTests.cpp
- * @brief The pinned `conformance/contracts` consumer-manifest cases, run against MduX's validator.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- *
- * `schemas/consumer-manifest.schema.json` is the parsed shape of a consumer's
- * `medui-conformance.toml`. Every `conformance/contracts` case whose `schema` is `consumer-manifest`
- * carries a `document` and a `valid` flag; MduX's `validateConsumerManifest()` - the same one that
- * gates MduX's own manifest - must accept exactly the documents the contract marks valid. This is
- * what keeps the `profiles` key MduX now writes honest against the contract that defines it.
- *
- * The manifest MduX itself ships is validated by `CorpusFixture::manifest()`, exercised by every
- * other conformance scenario; this file adds the corpus's adversarial documents.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-07
+//
+// MduX — tests/conformance
+// Role: The pinned `conformance/contracts` consumer-manifest cases, run against MduX's validator.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// LLM: Feeds the pinned consumer-manifest cases to validateConsumerManifest(), the same validator gating MduX's own
+//      manifest. Keep one validator; a test-local copy would let medui-conformance.toml drift from the contract.
+//
+// `schemas/consumer-manifest.schema.json` is the parsed shape of a consumer's
+// `medui-conformance.toml`. Every `conformance/contracts` case whose `schema` is `consumer-manifest`
+// carries a `document` and a `valid` flag; MduX's `validateConsumerManifest()` - the same one that
+// gates MduX's own manifest - must accept exactly the documents the contract marks valid. This is
+// what keeps the `profiles` key MduX now writes honest against the contract that defines it.
+//
+// The manifest MduX itself ships is validated by `CorpusFixture::manifest()`, exercised by every
+// other conformance scenario; this file adds the corpus's adversarial documents.
 
 import std;
 import speclab;

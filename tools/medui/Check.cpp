@@ -1,7 +1,12 @@
-/**
- * @file Check.cpp
- * @brief Implementation of the single-file checker.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-22
+//
+// MduX — mdux.tools.medui.check
+// Role: Implementation of the single-file checker.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read tests/medui/CheckTests.cpp first. Skipped stages must emit an MDC0NN note; dropping one makes a partial run
+//      of mdux-medui-check look like a complete clean pass.
 
 module;
 

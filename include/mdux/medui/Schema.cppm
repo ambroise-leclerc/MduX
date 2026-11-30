@@ -1,89 +1,94 @@
-/**
- * @file Schema.cppm
- * @brief Governed-zone compiled-screen types: what a `.medui` screen becomes once the compiler has
- *        resolved it, in the form a device holds it.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- *
- * Part of MduXCore, and canonical: the emitters (#197), the compiler driver (#198) and the
- * allocation-free runtime (#199) import this rather than restating its records. Two files
- * describing the same artifact disagree eventually, and the disagreement surfaces as a
- * byte-comparison failure nobody can localise - the Wave 2 lesson, applied here before there is
- * anything to re-learn it on.
- *
- * Header-only by design; there is no `src/medui/Schema.cpp`. Everything is `constexpr`, because
- * ADR-012 decision 3 puts `static_assert(package.validate().has_value())` in the generated source:
- * a malformed screen has to be a compile error on the device build, not a startup failure in a
- * theatre. `mdux.ml.schema` is the model followed here. `mdux.text.schema`'s `TextPackage`
- * deliberately is not - it owns `std::string` and `std::vector`, so it could not appear in a
- * `static_assert` at all.
- *
- * ## Non-owning, and what that costs the caller
- *
- * Every string is a `std::string_view` and the node list is a `std::span`. The generated
- * translation unit owns the storage, statically, so a `ScreenPackage` is a handful of pointers that
- * costs nothing to copy and needs no lifetime management. The cost is that a host tool assembling a
- * screen cannot use this type as its accumulator - it builds an owning form and takes a view of it.
- * That is the same split `mdux.ml.schema` makes with `mdux-mlbake`, and it is the price of a type a
- * device can hold in `.rodata`.
- *
- * ## The layout is locale-free; the approved package identities are not
- *
- * ADR-011, as amended by #203, carries `textKey` and `colorToken` as **validated names** rather than
- * as glyph runs and RGBA8. The device resolves each against a governed table for the locale it is
- * running - a bounded lookup, not a parse - and the per-locale glyph runs stay in the text package
- * where ADR-010 put them.
- *
- * The screen still carries no locale-selected glyph run, so one layout serves every approved
- * locale. It does carry the identity of every text package the compiler measured: locale, package
- * id and canonical `package.json` digest. A changed translation therefore rewrites this small
- * approval manifest, deliberately - otherwise a different, individually valid package could be
- * substituted after review while every local consistency check still passed.
- *
- * The locale in that record is a *tag*, and `isLocaleTag()` below says what that means (#281).
- * Until then the only rule was non-empty, so `en/US`, `(locale-free)` and a kilobyte of text were
- * all legal approved locales - while consumers had begun deriving filenames and identifiers from
- * the tag. Constraining it here rather than at each consumer makes it a compile error in the
- * generated screen's own `static_assert`, which is the earliest place it can be one.
- *
- * The cost, stated as a cost: one rectangle serves every locale, so it must be the one that
- * survives the widest approved translation. That is what #195 measures, and why the budget below
- * cannot be derived from the node count.
- *
- * ## The colour table, and why its contents are here rather than supplied
- *
- * ADR-011 puts the *resolution* of `Theme.Colors.<Token>` on the device, as a bounded scan of a
- * governed table - TrustSC's `THEME_COLORS` and `resolve_color_token()` are the reference, and both
- * live in its governed crate. So `themeColors`, `ThemeColor` and `resolveColorToken()` are here,
- * beside the package that carries the names: a consumer holding this schema holds the whole
- * device-side contract, and #199 inherits a resolver rather than writing a second one.
- *
- * The table's *contents* are here for the same reason, and it is worth stating because the opposite
- * is defensible in isolation: a palette looks like a product decision, and the theme names semantic
- * analysis validates against are indeed a compiler input (#193). But the parity programme's purpose
- * is that one `.medui` screen means the same thing in both projects, and it does not if a token
- * renders one colour here and another there. TrustSC settles this in its governed crate; MduX
- * matches it entry for entry, and a change to the palette is a change to make in both projects at
- * once.
- *
- * ## What `validate()` checks, and what it deliberately does not
- *
- * It checks what a consumer is entitled to assume without looking: an identified screen, a positive
- * surface, nodes with unique ids and rectangles that lie inside that surface, colour tokens the
- * governed table actually defines, and a budget the index width can address.
- *
- * It does **not** check that the budget is large enough for what the screen draws. That number is
- * not derivable from anything here: a `Label` draws one rectangle per glyph of the widest approved
- * translation, and this package carries no glyph runs by design. The compiler computes the budget
- * from the text packages it measured (#195) and the components' own draw shapes (#17); a rule
- * invented here would be a second, weaker opinion about a number this type only carries. What it
- * *can* say is that a screen with nodes and an empty budget draws nothing, and that a budget past
- * `mdux::draw::maxIndexableVertices` cannot be indexed - both are refused.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-18
+//
+// MduX — mdux.medui.schema
+// Role: Governed-zone compiled-screen types: what a `.medui` screen becomes once the compiler has resolved it, in the
+//       form a device holds it.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// LLM: Read ADR-012 decision 3: generated screens static_assert validate(), so everything stays constexpr and
+//      non-owning. Any owning member breaks every committed screen header at compile time.
+//
+// Part of MduXCore, and canonical: the emitters (#197), the compiler driver (#198) and the
+// allocation-free runtime (#199) import this rather than restating its records. Two files
+// describing the same artifact disagree eventually, and the disagreement surfaces as a
+// byte-comparison failure nobody can localise - the Wave 2 lesson, applied here before there is
+// anything to re-learn it on.
+//
+// Header-only by design; there is no `src/medui/Schema.cpp`. Everything is `constexpr`, because
+// ADR-012 decision 3 puts `static_assert(package.validate().has_value())` in the generated source:
+// a malformed screen has to be a compile error on the device build, not a startup failure in a
+// theatre. `mdux.ml.schema` is the model followed here. `mdux.text.schema`'s `TextPackage`
+// deliberately is not - it owns `std::string` and `std::vector`, so it could not appear in a
+// `static_assert` at all.
+//
+// ## Non-owning, and what that costs the caller
+//
+// Every string is a `std::string_view` and the node list is a `std::span`. The generated
+// translation unit owns the storage, statically, so a `ScreenPackage` is a handful of pointers that
+// costs nothing to copy and needs no lifetime management. The cost is that a host tool assembling a
+// screen cannot use this type as its accumulator - it builds an owning form and takes a view of it.
+// That is the same split `mdux.ml.schema` makes with `mdux-mlbake`, and it is the price of a type a
+// device can hold in `.rodata`.
+//
+// ## The layout is locale-free; the approved package identities are not
+//
+// ADR-011, as amended by #203, carries `textKey` and `colorToken` as **validated names** rather than
+// as glyph runs and RGBA8. The device resolves each against a governed table for the locale it is
+// running - a bounded lookup, not a parse - and the per-locale glyph runs stay in the text package
+// where ADR-010 put them.
+//
+// The screen still carries no locale-selected glyph run, so one layout serves every approved
+// locale. It does carry the identity of every text package the compiler measured: locale, package
+// id and canonical `package.json` digest. A changed translation therefore rewrites this small
+// approval manifest, deliberately - otherwise a different, individually valid package could be
+// substituted after review while every local consistency check still passed.
+//
+// The locale in that record is a *tag*, and `isLocaleTag()` below says what that means (#281).
+// Until then the only rule was non-empty, so `en/US`, `(locale-free)` and a kilobyte of text were
+// all legal approved locales - while consumers had begun deriving filenames and identifiers from
+// the tag. Constraining it here rather than at each consumer makes it a compile error in the
+// generated screen's own `static_assert`, which is the earliest place it can be one.
+//
+// The cost, stated as a cost: one rectangle serves every locale, so it must be the one that
+// survives the widest approved translation. That is what #195 measures, and why the budget below
+// cannot be derived from the node count.
+//
+// ## The colour table, and why its contents are here rather than supplied
+//
+// ADR-011 puts the *resolution* of `Theme.Colors.<Token>` on the device, as a bounded scan of a
+// governed table - TrustSC's `THEME_COLORS` and `resolve_color_token()` are the reference, and both
+// live in its governed crate. So `themeColors`, `ThemeColor` and `resolveColorToken()` are here,
+// beside the package that carries the names: a consumer holding this schema holds the whole
+// device-side contract, and #199 inherits a resolver rather than writing a second one.
+//
+// The table's *contents* are here for the same reason, and it is worth stating because the opposite
+// is defensible in isolation: a palette looks like a product decision, and the theme names semantic
+// analysis validates against are indeed a compiler input (#193). But the parity programme's purpose
+// is that one `.medui` screen means the same thing in both projects, and it does not if a token
+// renders one colour here and another there. TrustSC settles this in its governed crate; MduX
+// matches it entry for entry, and a change to the palette is a change to make in both projects at
+// once.
+//
+// ## What `validate()` checks, and what it deliberately does not
+//
+// It checks what a consumer is entitled to assume without looking: an identified screen, a positive
+// surface, nodes with unique ids and rectangles that lie inside that surface, colour tokens the
+// governed table actually defines, and a budget the index width can address.
+//
+// It does **not** check that the budget is large enough for what the screen draws. That number is
+// not derivable from anything here: a `Label` draws one rectangle per glyph of the widest approved
+// translation, and this package carries no glyph runs by design. The compiler computes the budget
+// from the text packages it measured (#195) and the components' own draw shapes (#17); a rule
+// invented here would be a second, weaker opinion about a number this type only carries. What it
+// *can* say is that a screen with nodes and an empty budget draws nothing, and that a budget past
+// `mdux::draw::maxIndexableVertices` cannot be indexed - both are refused.
+
 module;
 
 export module mdux.medui.schema;

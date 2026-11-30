@@ -1,14 +1,19 @@
-/**
- * @file GeneratedModelTests.cpp
- * @brief Compares both compiled forms of the generated ECG model package (issue #153).
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-008 Zero-SOUP ML inference
- *
- * Compiling the two consumers executes the generated `static_assert`. Linking this test only to
- * MduX::Core is also evidence that consuming the package needs no host-tools parser.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-31
+//
+// MduX — tests/ml
+// Role: Compares both compiled forms of the generated ECG model package (issue #153).
+// Zone: test | Alloc: none | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (governed zone: this suite links MduX::Core only)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Compares the module and header forms of model_ecg_demo field by field; read tools/ml/Emit.cppm. Linking only
+//      MduX::Core is the evidence, so adding a host-tools import here erases it.
+//
+// Compiling the two consumers executes the generated `static_assert`. Linking this test only to
+// MduX::Core is also evidence that consuming the package needs no host-tools parser.
+
 import std;
 import speclab;
 import mdux.ml.schema;

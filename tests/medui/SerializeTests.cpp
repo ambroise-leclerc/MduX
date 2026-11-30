@@ -1,20 +1,24 @@
-/**
- * @file SerializeTests.cpp
- * @brief BDD scenarios for the canonical `.medui` source serializer (issue #325, ADR-023).
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- * @compliance ADR-023 MedUI host editing API and round-trip source contract
- *
- * ADR-023 decision 4's claim is that a round trip through `serializeScreen()` is a fixed point:
- * serializing a second time after reparsing produces the same text as the first serialization, for
- * every construct the grammar admits. That claim is checked here directly, across the whole accepted
- * fixture corpus, rather than asserted for one hand-picked shape.
- *
- * Decision 3's claim is the opposite: the one thing this round trip does *not* preserve is a `//`
- * comment, because the AST never carried one. That is checked too, so the loss stays a documented
- * property of this module rather than something a reader has to take on faith from the ADR text.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-13
+//
+// MduX — tests/medui
+// Role: BDD scenarios for the canonical `.medui` source serializer (issue #325, ADR-023).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// Compliance: ADR-023 MedUI host editing API and round-trip source contract
+// LLM: serializeScreen() round trip (#325, ADR-023): reserializing must be a fixed point over every accepted fixture.
+//      The loss of // comments is asserted on purpose; do not 'fix' it without amending ADR-023.
+//
+// ADR-023 decision 4's claim is that a round trip through `serializeScreen()` is a fixed point:
+// serializing a second time after reparsing produces the same text as the first serialization, for
+// every construct the grammar admits. That claim is checked here directly, across the whole accepted
+// fixture corpus, rather than asserted for one hand-picked shape.
+//
+// Decision 3's claim is the opposite: the one thing this round trip does *not* preserve is a `//`
+// comment, because the AST never carried one. That is checked too, so the loss stays a documented
+// property of this module rather than something a reader has to take on faith from the ADR text.
 
 import std;
 import speclab;

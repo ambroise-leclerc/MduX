@@ -1,17 +1,22 @@
-/**
- * @file Schema.cpp
- * @brief Implementation of the governed text package types.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-005 Error handling and exceptions policy
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-010 No on-device text shaping
- *
- * Every member written here goes through `mdux.evidence.json`'s canonical writer, so a package's
- * bytes are identical on MSVC, libstdc++ and libc++. As with `mdux.shader.schema`, there is not a
- * single floating-point value in the format: a text contract is ids, offsets and sizes, so the
- * `{"bits": N}` float encoding ADR-007 requires never comes up here.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-06
+//
+// MduX — mdux.text.schema
+// Role: Implementation of the governed text package types.
+// Zone: governed | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-005 Error handling and exceptions policy
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-010 No on-device text shaping
+// LLM: Mirror of shader/Schema.cpp for text; read tests/text/SchemaTests.cpp. The hash-without-allocating path must
+//      produce exactly the bytes write() emits, or package digests disagree.
+//
+// Every member written here goes through `mdux.evidence.json`'s canonical writer, so a package's
+// bytes are identical on MSVC, libstdc++ and libc++. As with `mdux.shader.schema`, there is not a
+// single floating-point value in the format: a text contract is ids, offsets and sizes, so the
+// `{"bits": N}` float encoding ADR-007 requires never comes up here.
+
 module;
 
 module mdux.text.schema;

@@ -1,109 +1,114 @@
-/**
- * @file Viewport.cppm
- * @brief Governed-zone streaming-viewport data, composition and expansion: what a `VulkanViewport`'s
- *        live content is shaped like, and how it becomes `DrawList` geometry.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- * @compliance ADR-011 The deterministic `.medui` compile boundary
- * @compliance ADR-012 What a compiled screen emits, and which parts are committed
- * @compliance ADR-022 Streaming viewport data and composition contract
- *
- * #322's contract and #323's expansion, in one module - exactly as `mdux.medui.trace` carries both
- * `SampleRing`'s pure geometry and `recordTrace()`'s `DrawList` expansion for `SignalTrace`. Binding
- * this to a live `ScreenPackage` (`ViewportBinding`, and the `VulkanViewportSpec` case in
- * `render()`) is `mdux.medui.screen`'s, exactly as `SignalBinding` is - this file gains no knowledge
- * of any particular screen, and neither `Schema.cppm` nor the `.medui` compiler gains a line from
- * either issue.
- *
- * ## No schema extension, and why that is the whole answer to bullet 3
- *
- * `VulkanViewportSpec` already carries `streamSource` - the same field `SignalTraceSpec` uses to
- * let a screen name *where* a live stream goes without saying what it is. That is the only
- * compiled field this contract needs. Everything else - the numeric domain, the two-colour ramp,
- * the ring itself - arrives from the caller at run time, in `WaterfallStyle` and `WaterfallGrid`,
- * exactly as `TraceStyle` and `SampleRing` already do for `SignalTrace`.
- *
- * `VulkanViewportSpec` has never carried a colour token, and that is not an oversight this issue
- * corrects. `mdux::medui::fieldColorToken()` (`Screen.cppm`) has no case for it, `tools/medui/Goldens.cpp`
- * already lists it beside `Image` and `Clock` as a component that "declares none at all", and the
- * architecture's own inventory of components that "draw from live data" - `NumericDisplay`,
- * `SignalTrace`, `StatusIndicator`, `Clock`, `TextInput` - does not name it either. A `VulkanViewport`
- * has been the one component whose content was never meant to be `ColorHash`-checkable, for the
- * same reason a live camera feed is not: there is no single governed tint a continuous numeric
- * stream could be reduced to without the reduction itself becoming the thing under test. Adding a
- * `colorToken` now would be the schema extension the epic asks to avoid needing, and it would buy
- * nothing no existing exclusion does not already grant. So this contract adds none, and the
- * two-colour ramp `WaterfallStyle` carries is caller-supplied and unverified - the same status
- * `TraceStyle`'s numeric range already has.
- *
- * ## A ring of rows, not a ring of scalars
- *
- * `mdux.medui.trace`'s `SampleRing` wraps one scalar at a time, which is right for a producer that
- * emits one reading per tick. A waterfall's producer emits a whole row at a time - one spectrum, one
- * sweep - and a per-scalar ring gives a reader no place to learn where a row boundary falls. So
- * `WaterfallGrid` wraps at row granularity: `bins` is the fixed width of every row, declared once
- * when the caller sizes its storage, and `oldestRow`/`rowCount` are `SampleRing`'s `oldest`/`count`
- * moved up one level - the ring cursor is a row index, and `at(row, col)` reads within it exactly as
- * `SampleRing::at()` reads within a scalar ring.
- *
- * ## Composition: the live extent fills the band, exactly as a trace's does
- *
- * `mdux.medui.trace`'s x-axis does not reserve room for the full `maxSamplesPerTrace` and leave the
- * rest blank while a ring is warming up - `columnFor()` spans whichever `ring.count` is current
- * across the whole band, so a three-sample trace already reaches both edges. `waterfallCellRect()`
- * follows the same rule on both axes: a caller passes the *live* `rowCount` and the ring's fixed
- * `bins`, and the grid always tiles the whole band, growing new rows into it exactly as a trace
- * grows new segments into its width. Nothing here reserves a taller band for a ring that has not
- * filled yet, and nothing needs to: an empty grid (`rowCount == 0`) simply expands to nothing, and
- * `mdux.medui.screen`'s `ViewportBinding` decides what an *unbound* node draws - not this module's
- * business, exactly as `SignalBinding` decides what an unbound trace draws.
- *
- * Division is remainder-absorbing: a band whose width is not a multiple of `bins` gives every cell
- * but the last the same size and lets the last one keep whatever is left over, so cells tile the
- * band exactly - no gap, no overflow, and therefore no clip rectangle is needed the way a stroke
- * needs one. Row 0 is the oldest live row and sits at the band's top edge; row `rowCount - 1` is the
- * newest and sits at its bottom. Column 0 is the ring's first bin, at the band's left edge. Both are
- * the same "oldest first, ascending" convention `mdux.medui.trace`'s module comment states for its
- * own axis, generalised to two.
- *
- * ## Colour: a caller-supplied two-tint ramp, never a discrete palette
- *
- * A screen with a governed colour token can only ever show as many tints as it declares, and a
- * continuous numeric stream has no natural finite palette to declare. `waterfallCellColor()`
- * interpolates linearly, per channel, between `WaterfallStyle::lowColor` and `::highColor` - the
- * same "normalise against a caller-declared range, quantise like `medui::quantise()` does" technique
- * `mdux.medui.trace` already uses for its y-axis, applied to colour instead of position. A sample
- * outside `[minimum, maximum]` clamps to whichever rail it overshot, never extrapolating past the
- * ramp's own endpoints - `TraceStyle`'s "a real excursion is shown pinned to its rail, not refused"
- * rule, unchanged.
- *
- * ## Nothing here owns a GPU resource, and nothing needs an adapter lifecycle
- *
- * `recordWaterfall()` needs no Vulkan handle of its own. Every quantity it writes - the cell
- * rectangles, the cell colours - is ordinary `mdux::draw::DrawList` geometry: solid, untextured
- * rectangles the same `addSolidRect()` every other component already calls, through the one pipeline
- * `mdux::render::UiRenderer` already owns. There is no separate GPU-owned texture, no foreign handle,
- * and therefore nothing to synchronise between frames beyond what `DrawList` already guarantees, and
- * nothing to tear down beyond the caller's own ring storage - which outlives the frame exactly as a
- * `SampleRing`'s does. Resizing is `mdux::medui::SurfaceMapping`'s concern (ADR-019): the compiled
- * node's rectangle never changes shape, only the surface's presentation scale, and that is already
- * solved. `mdux-verify-scenario` (#321, ADR-021) fixed the verification story a live stream needs: a
- * static screen gate cannot golden-check a value it does not have, and a dynamic one asserts
- * presence (`mdux::verify::regionPainted()`) rather than an exact tint - the same disposition this
- * contract inherits rather than reargues (PAR-REQ-009).
- *
- * ## Bounds, and the endoscope-monitor arithmetic they were chosen against
- *
- * `maxWaterfallRows` (16) and `maxWaterfallBins` (32) bound the *worst* frame this module will ever
- * accept, exactly as `maxSamplesPerTrace` does for a trace - a constant a device can multiply by its
- * node count before it runs, not a number that moves with a producer's sampling rate. A full-cap
- * grid costs `rows * cols` solid quads, one per cell, with no cap or joint to add: 512 quads is 2048
- * vertices and 3072 indices - **exactly half** of the 4096/6144 the committed `endoscope-monitor`
- * screen declares for its *whole* frame, leaving the other half for every label, field and trace the
- * rest of the screen already carries. Chosen against real arithmetic rather than picked and hoped,
- * the way `mdux.medui.trace`'s own comment insists a budget number should be.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-13
+//
+// MduX — mdux.medui.viewport
+// Role: Governed-zone streaming-viewport data, composition and expansion: what a `VulkanViewport`'s live content is
+//       shaped like, and how it becomes `DrawList` geometry.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// Compliance: ADR-011 The deterministic `.medui` compile boundary
+// Compliance: ADR-012 What a compiled screen emits, and which parts are committed
+// Compliance: ADR-022 Streaming viewport data and composition contract
+// LLM: Read ADR-022 first. This module stays ignorant of any particular screen and adds no schema field; the waterfall
+//      has no colour token, so do not route it through fieldColorToken().
+//
+// #322's contract and #323's expansion, in one module - exactly as `mdux.medui.trace` carries both
+// `SampleRing`'s pure geometry and `recordTrace()`'s `DrawList` expansion for `SignalTrace`. Binding
+// this to a live `ScreenPackage` (`ViewportBinding`, and the `VulkanViewportSpec` case in
+// `render()`) is `mdux.medui.screen`'s, exactly as `SignalBinding` is - this file gains no knowledge
+// of any particular screen, and neither `Schema.cppm` nor the `.medui` compiler gains a line from
+// either issue.
+//
+// ## No schema extension, and why that is the whole answer to bullet 3
+//
+// `VulkanViewportSpec` already carries `streamSource` - the same field `SignalTraceSpec` uses to
+// let a screen name *where* a live stream goes without saying what it is. That is the only
+// compiled field this contract needs. Everything else - the numeric domain, the two-colour ramp,
+// the ring itself - arrives from the caller at run time, in `WaterfallStyle` and `WaterfallGrid`,
+// exactly as `TraceStyle` and `SampleRing` already do for `SignalTrace`.
+//
+// `VulkanViewportSpec` has never carried a colour token, and that is not an oversight this issue
+// corrects. `mdux::medui::fieldColorToken()` (`Screen.cppm`) has no case for it, `tools/medui/Goldens.cpp`
+// already lists it beside `Image` and `Clock` as a component that "declares none at all", and the
+// architecture's own inventory of components that "draw from live data" - `NumericDisplay`,
+// `SignalTrace`, `StatusIndicator`, `Clock`, `TextInput` - does not name it either. A `VulkanViewport`
+// has been the one component whose content was never meant to be `ColorHash`-checkable, for the
+// same reason a live camera feed is not: there is no single governed tint a continuous numeric
+// stream could be reduced to without the reduction itself becoming the thing under test. Adding a
+// `colorToken` now would be the schema extension the epic asks to avoid needing, and it would buy
+// nothing no existing exclusion does not already grant. So this contract adds none, and the
+// two-colour ramp `WaterfallStyle` carries is caller-supplied and unverified - the same status
+// `TraceStyle`'s numeric range already has.
+//
+// ## A ring of rows, not a ring of scalars
+//
+// `mdux.medui.trace`'s `SampleRing` wraps one scalar at a time, which is right for a producer that
+// emits one reading per tick. A waterfall's producer emits a whole row at a time - one spectrum, one
+// sweep - and a per-scalar ring gives a reader no place to learn where a row boundary falls. So
+// `WaterfallGrid` wraps at row granularity: `bins` is the fixed width of every row, declared once
+// when the caller sizes its storage, and `oldestRow`/`rowCount` are `SampleRing`'s `oldest`/`count`
+// moved up one level - the ring cursor is a row index, and `at(row, col)` reads within it exactly as
+// `SampleRing::at()` reads within a scalar ring.
+//
+// ## Composition: the live extent fills the band, exactly as a trace's does
+//
+// `mdux.medui.trace`'s x-axis does not reserve room for the full `maxSamplesPerTrace` and leave the
+// rest blank while a ring is warming up - `columnFor()` spans whichever `ring.count` is current
+// across the whole band, so a three-sample trace already reaches both edges. `waterfallCellRect()`
+// follows the same rule on both axes: a caller passes the *live* `rowCount` and the ring's fixed
+// `bins`, and the grid always tiles the whole band, growing new rows into it exactly as a trace
+// grows new segments into its width. Nothing here reserves a taller band for a ring that has not
+// filled yet, and nothing needs to: an empty grid (`rowCount == 0`) simply expands to nothing, and
+// `mdux.medui.screen`'s `ViewportBinding` decides what an *unbound* node draws - not this module's
+// business, exactly as `SignalBinding` decides what an unbound trace draws.
+//
+// Division is remainder-absorbing: a band whose width is not a multiple of `bins` gives every cell
+// but the last the same size and lets the last one keep whatever is left over, so cells tile the
+// band exactly - no gap, no overflow, and therefore no clip rectangle is needed the way a stroke
+// needs one. Row 0 is the oldest live row and sits at the band's top edge; row `rowCount - 1` is the
+// newest and sits at its bottom. Column 0 is the ring's first bin, at the band's left edge. Both are
+// the same "oldest first, ascending" convention `mdux.medui.trace`'s module comment states for its
+// own axis, generalised to two.
+//
+// ## Colour: a caller-supplied two-tint ramp, never a discrete palette
+//
+// A screen with a governed colour token can only ever show as many tints as it declares, and a
+// continuous numeric stream has no natural finite palette to declare. `waterfallCellColor()`
+// interpolates linearly, per channel, between `WaterfallStyle::lowColor` and `::highColor` - the
+// same "normalise against a caller-declared range, quantise like `medui::quantise()` does" technique
+// `mdux.medui.trace` already uses for its y-axis, applied to colour instead of position. A sample
+// outside `[minimum, maximum]` clamps to whichever rail it overshot, never extrapolating past the
+// ramp's own endpoints - `TraceStyle`'s "a real excursion is shown pinned to its rail, not refused"
+// rule, unchanged.
+//
+// ## Nothing here owns a GPU resource, and nothing needs an adapter lifecycle
+//
+// `recordWaterfall()` needs no Vulkan handle of its own. Every quantity it writes - the cell
+// rectangles, the cell colours - is ordinary `mdux::draw::DrawList` geometry: solid, untextured
+// rectangles the same `addSolidRect()` every other component already calls, through the one pipeline
+// `mdux::render::UiRenderer` already owns. There is no separate GPU-owned texture, no foreign handle,
+// and therefore nothing to synchronise between frames beyond what `DrawList` already guarantees, and
+// nothing to tear down beyond the caller's own ring storage - which outlives the frame exactly as a
+// `SampleRing`'s does. Resizing is `mdux::medui::SurfaceMapping`'s concern (ADR-019): the compiled
+// node's rectangle never changes shape, only the surface's presentation scale, and that is already
+// solved. `mdux-verify-scenario` (#321, ADR-021) fixed the verification story a live stream needs: a
+// static screen gate cannot golden-check a value it does not have, and a dynamic one asserts
+// presence (`mdux::verify::regionPainted()`) rather than an exact tint - the same disposition this
+// contract inherits rather than reargues (PAR-REQ-009).
+//
+// ## Bounds, and the endoscope-monitor arithmetic they were chosen against
+//
+// `maxWaterfallRows` (16) and `maxWaterfallBins` (32) bound the *worst* frame this module will ever
+// accept, exactly as `maxSamplesPerTrace` does for a trace - a constant a device can multiply by its
+// node count before it runs, not a number that moves with a producer's sampling rate. A full-cap
+// grid costs `rows * cols` solid quads, one per cell, with no cap or joint to add: 512 quads is 2048
+// vertices and 3072 indices - **exactly half** of the 4096/6144 the committed `endoscope-monitor`
+// screen declares for its *whole* frame, leaving the other half for every label, field and trace the
+// rest of the screen already carries. Chosen against real arithmetic rather than picked and hoped,
+// the way `mdux.medui.trace`'s own comment insists a budget number should be.
+
 module;
 
 export module mdux.medui.viewport;

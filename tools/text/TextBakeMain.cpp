@@ -1,20 +1,25 @@
-/**
- * @file TextBakeMain.cpp
- * @brief `mdux-textbake` entry point.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-005 Error handling and exceptions policy (host tools may throw)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-010 No on-device text shaping
- *
- * Everything interesting is in `mdux.tools.textbake`; this file is the boundary where a command
- * line becomes a call and a diagnostic list becomes an exit status. Keeping it that thin is what
- * lets the tests drive `run()`, `write()` and `verify()` directly rather than through a process.
- *
- * Paths are resolved against the current working directory, which `mdux_bake_artifact()` sets to
- * `CMAKE_SOURCE_DIR`. That is deliberate and is what makes every path recorded in `report.json`
- * repository-relative rather than a description of the machine that ran the bake.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-02
+//
+// MduX — tools/text
+// Role: `mdux-textbake` entry point.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-005 Error handling and exceptions policy (host tools may throw)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-010 No on-device text shaping
+// LLM: Read tools/shader/ShaderBakeMain.cpp, its intended twin, first. Keep the CLI thin and paths relative to
+//      CMAKE_SOURCE_DIR, since report.json records them and tests call mdux.tools.textbake directly.
+//
+// Everything interesting is in `mdux.tools.textbake`; this file is the boundary where a command
+// line becomes a call and a diagnostic list becomes an exit status. Keeping it that thin is what
+// lets the tests drive `run()`, `write()` and `verify()` directly rather than through a process.
+//
+// Paths are resolved against the current working directory, which `mdux_bake_artifact()` sets to
+// `CMAKE_SOURCE_DIR`. That is deliberate and is what makes every path recorded in `report.json`
+// repository-relative rather than a description of the machine that ran the bake.
+
 import std;
 import mdux.tools.cli;
 import mdux.tools.textbake;

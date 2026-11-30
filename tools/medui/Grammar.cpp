@@ -1,7 +1,13 @@
-/**
- * @file Grammar.cpp
- * @brief Implementation of the machine-readable `.medui` contract and `--explain`.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-06
+//
+// MduX — mdux.tools.medui.grammar
+// Role: Implementation of the machine-readable `.medui` contract and `--explain`.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read tests/medui/GrammarTests.cpp and docs/medui/grammar.json first. Every section must be read off a compiler
+//      table; a hand-written list drifts and docs-lint then fails the build.
+
 module;
 
 module mdux.tools.medui.grammar;

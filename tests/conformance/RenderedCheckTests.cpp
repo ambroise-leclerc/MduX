@@ -1,23 +1,27 @@
-/**
- * @file RenderedCheckTests.cpp
- * @brief The pinned `MEDUI-PROFILE-RENDERED` observation vectors, run against `mdux.verify`.
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-014 What rendered-truth verification checks, and what it cannot
- * @compliance ADR-016 Locally versioned observation profiles
- *
- * `spec/profiles.md` rules R01-R04. Every `conformance/profiles` vector whose
- * `inputs.operation` is `rendered-check` is a portable observation - a golden rectangle, a measured
- * ink rectangle, RGB samples, or packed RGBA8 plus a baseline digest - with a required `outcome`.
- * The adapters below run each vector's public data through the exact predicates `goldenBounds()`,
- * `colorHash()` and `rawImageDigest()` use (`mdux::verify::rectContainedBy` / `inflate` /
- * `couldBeBlend` / `mdux::evidence::sha256`), so a MedUI amendment to a rule's meaning shows up
- * here rather than in a harness copy of the arithmetic.
- *
- * `medui-conformance.toml` claims `MEDUI-PROFILE-RENDERED`, so this must run every one of its
- * vectors: a missing corpus is a hard failure under `CI`, and a claimed rule with no vector fails
- * the coverage check.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-07
+//
+// MduX — tests/conformance
+// Role: The pinned `MEDUI-PROFILE-RENDERED` observation vectors, run against `mdux.verify`.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-014 What rendered-truth verification checks, and what it cannot
+// Compliance: ADR-016 Locally versioned observation profiles
+// LLM: Runs MEDUI-PROFILE-RENDERED R01-R04 through the real mdux::verify predicates (rectContainedBy, inflate,
+//      couldBeBlend). Read ADR-014 first; reimplementing that arithmetic here would mask a rule change.
+//
+// `spec/profiles.md` rules R01-R04. Every `conformance/profiles` vector whose
+// `inputs.operation` is `rendered-check` is a portable observation - a golden rectangle, a measured
+// ink rectangle, RGB samples, or packed RGBA8 plus a baseline digest - with a required `outcome`.
+// The adapters below run each vector's public data through the exact predicates `goldenBounds()`,
+// `colorHash()` and `rawImageDigest()` use (`mdux::verify::rectContainedBy` / `inflate` /
+// `couldBeBlend` / `mdux::evidence::sha256`), so a MedUI amendment to a rule's meaning shows up
+// here rather than in a harness copy of the arithmetic.
+//
+// `medui-conformance.toml` claims `MEDUI-PROFILE-RENDERED`, so this must run every one of its
+// vectors: a missing corpus is a hard failure under `CI`, and a claimed rule with no vector fails
+// the coverage check.
 
 import std;
 import speclab;

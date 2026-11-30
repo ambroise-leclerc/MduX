@@ -1,10 +1,15 @@
-/**
- * @file Qoi.cppm
- * @brief Host-only, dependency-free QOI decoder used by mdux-imagebake.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-05
+//
+// MduX — mdux.tools.qoi
+// Role: Host-only, dependency-free QOI decoder used by mdux-imagebake.
+// Zone: host-tool | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Read Qoi.cpp's decode() before changing limits. The maximum decoded pixel count bounds host memory per image;
+//      raising it without a test lets a crafted header request gigabytes.
+
 module;
 
 export module mdux.tools.qoi;

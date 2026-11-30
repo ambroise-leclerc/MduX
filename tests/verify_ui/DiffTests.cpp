@@ -1,17 +1,23 @@
-/**
- * @file DiffTests.cpp
- * @brief The failure diff image: what it draws, and that what it writes is a PNG.
- *
- * No GPU here. `composeDiff()` takes an array of pixels and `encodePng()` returns bytes, so both are
- * checkable from a framebuffer a test painted itself - the same property ADR-014 decision 1 gives
- * the governed checks, for the same reason.
- *
- * The encoder is checked by **decoding**, not by comparing against a stored byte string. A golden
- * file would pass for a stream that is self-consistently wrong: the point of writing a PNG rather
- * than a private format is that other software reads it, so the assertions here are the ones other
- * software makes - signature, per-chunk CRC, a zlib stream that inflates, and a raster whose filter
- * bytes and pixel values are the ones that went in.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-03
+//
+// MduX — tests/verify_ui
+// Role: The failure diff image: what it draws, and that what it writes is a PNG.
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// LLM: Read tools/verify/Diff.cppm. encodePng() is checked by decoding (signature, CRCs, inflate, filter bytes), never
+//      against stored bytes, which would bless a self-consistent but wrong stream.
+//
+// No GPU here. `composeDiff()` takes an array of pixels and `encodePng()` returns bytes, so both are
+// checkable from a framebuffer a test painted itself - the same property ADR-014 decision 1 gives
+// the governed checks, for the same reason.
+//
+// The encoder is checked by **decoding**, not by comparing against a stored byte string. A golden
+// file would pass for a stream that is self-consistently wrong: the point of writing a PNG rather
+// than a private format is that other software reads it, so the assertions here are the ones other
+// software makes - signature, per-chunk CRC, a zlib stream that inflates, and a raster whose filter
+// bytes and pixel values are the ones that went in.
+
 import std;
 import speclab;
 import mdux.core.units;

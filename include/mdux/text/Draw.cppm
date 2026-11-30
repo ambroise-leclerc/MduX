@@ -1,59 +1,64 @@
-/**
- * @file Draw.cppm
- * @brief Governed-zone coverage draw path: baked glyph runs into `CoverageR8` rectangles.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-010 No on-device text shaping
- *
- * Part of MduXCore. This is the last step of the text pipeline and the one that runs on a device:
- * it takes a run the baker positioned and turns it into rectangles the renderer draws.
- *
- * ## Why this is replay, not layout
- *
- * ADR-010 forbids on-device shaping, layout and font-table parsing. Nothing here does any of
- * those. A run record already carries the glyph and the position the baker computed; this module
- * looks each glyph up in the package's table and emits a rectangle at the coordinates it was
- * given. There is no pen advancing by a computed width, no code-point-to-glyph mapping, and no
- * decision about where anything goes - every such decision was made at build time and is in the
- * bytes.
- *
- * The distinction is worth stating because "draws text" sounds like the thing the ADR forbids.
- * The check is whether a different input could produce a different *layout*: it cannot, because
- * positions are inputs rather than outputs.
- *
- * ## The v1 run record
- *
- * Six bytes, little-endian, as `mdux.text.schema` documents and deliberately does not interpret:
- *
- * | offset | type            | meaning                                              |
- * |--------|-----------------|------------------------------------------------------|
- * | 0      | `std::uint16_t` | index into the font package's glyph table            |
- * | 2      | `std::int16_t`  | x, in pixels, in the run's coordinate frame          |
- * | 4      | `std::int16_t`  | y, in pixels, the glyph's baseline                   |
- *
- * The index is into the *package's* glyph table, not the font's `glyf` table. Those differ - the
- * package holds only the baked charset - and confusing them draws the wrong character, so the
- * record's field is validated against `FontPackage::glyphs.size()` rather than against anything
- * the font would recognise.
- *
- * Little-endian is stated rather than assumed: the sidecar is committed bytes compared across
- * toolchains, so the decode cannot inherit the host's byte order.
- *
- * ## Texture coordinates, and the reason this helper exists at all
- *
- * `DrawList::addRect()` takes its `uv` as a `core::Rect`, which is integer, and copies those
- * integers straight into the vertex's `float u`/`v`. The fragment shader samples with
- * `texture(uAtlas, fragUv)` - a `sampler2D`, so **normalised** coordinates. An integer rectangle
- * can therefore only express 0 and 1: a real slot such as (13, 46, 11x12) would arrive as
- * `u = 13.0` and sample far outside the sheet.
- *
- * So normalising a texel slot against the atlas extent is exactly what this module is for, and
- * `addGlyphRect()` is the only supported way to record a `CoverageR8` rectangle. Calling
- * `addRect()` with `DrawMode::CoverageR8` directly is not an error the type system can catch, but
- * it is one this module exists to make unnecessary.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-09
+//
+// MduX — mdux.text.draw
+// Role: Governed-zone coverage draw path: baked glyph runs into `CoverageR8` rectangles.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (Result-returning, noexcept)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-010 No on-device text shaping
+// LLM: Read ADR-010 and tests/text/DrawTests.cpp. Positions are inputs from the baker; the glyph index is into the
+//      package table, not the font glyf table, and mixing them draws wrong characters.
+//
+// Part of MduXCore. This is the last step of the text pipeline and the one that runs on a device:
+// it takes a run the baker positioned and turns it into rectangles the renderer draws.
+//
+// ## Why this is replay, not layout
+//
+// ADR-010 forbids on-device shaping, layout and font-table parsing. Nothing here does any of
+// those. A run record already carries the glyph and the position the baker computed; this module
+// looks each glyph up in the package's table and emits a rectangle at the coordinates it was
+// given. There is no pen advancing by a computed width, no code-point-to-glyph mapping, and no
+// decision about where anything goes - every such decision was made at build time and is in the
+// bytes.
+//
+// The distinction is worth stating because "draws text" sounds like the thing the ADR forbids.
+// The check is whether a different input could produce a different *layout*: it cannot, because
+// positions are inputs rather than outputs.
+//
+// ## The v1 run record
+//
+// Six bytes, little-endian, as `mdux.text.schema` documents and deliberately does not interpret:
+//
+// | offset | type            | meaning                                              |
+// |--------|-----------------|------------------------------------------------------|
+// | 0      | `std::uint16_t` | index into the font package's glyph table            |
+// | 2      | `std::int16_t`  | x, in pixels, in the run's coordinate frame          |
+// | 4      | `std::int16_t`  | y, in pixels, the glyph's baseline                   |
+//
+// The index is into the *package's* glyph table, not the font's `glyf` table. Those differ - the
+// package holds only the baked charset - and confusing them draws the wrong character, so the
+// record's field is validated against `FontPackage::glyphs.size()` rather than against anything
+// the font would recognise.
+//
+// Little-endian is stated rather than assumed: the sidecar is committed bytes compared across
+// toolchains, so the decode cannot inherit the host's byte order.
+//
+// ## Texture coordinates, and the reason this helper exists at all
+//
+// `DrawList::addRect()` takes its `uv` as a `core::Rect`, which is integer, and copies those
+// integers straight into the vertex's `float u`/`v`. The fragment shader samples with
+// `texture(uAtlas, fragUv)` - a `sampler2D`, so **normalised** coordinates. An integer rectangle
+// can therefore only express 0 and 1: a real slot such as (13, 46, 11x12) would arrive as
+// `u = 13.0` and sample far outside the sheet.
+//
+// So normalising a texel slot against the atlas extent is exactly what this module is for, and
+// `addGlyphRect()` is the only supported way to record a `CoverageR8` rectangle. Calling
+// `addRect()` with `DrawMode::CoverageR8` directly is not an error the type system can catch, but
+// it is one this module exists to make unnecessary.
+
 module;
 
 export module mdux.text.draw;

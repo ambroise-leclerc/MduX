@@ -1,7 +1,13 @@
-/**
- * @file Artifact.cpp
- * @brief Implementation of `verification.json` and the report members it adds.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-02
+//
+// MduX — mdux.tools.verify.artifact
+// Role: Implementation of `verification.json` and the report members it adds.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// LLM: Read Artifact.cppm and tests/verify_ui/ArtifactTests.cpp first. verification.json is the fourth committed file
+//      of a screen bundle; it may only serialize RunResult, never re-run a predicate or embed pixels.
+
 module;
 
 module mdux.tools.verify.artifact;

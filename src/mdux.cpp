@@ -1,10 +1,15 @@
-/**
- * @file mdux.cpp
- * @brief MduX C++23 Module Implementation - Medical Device User eXperience Library
- * 
- * Pure Vulkan complement library implementation for medical device UI.
- * Integrates with existing Vulkan applications without windowing dependencies.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2025-07-27
+//
+// MduX — mdux
+// Role: MduX C++23 Module Implementation - Medical Device User eXperience Library
+// Zone: adapter | Alloc: init-only | Throws: never
+// LLM: Legacy facade predating the trust-zone split; see docs/architecture.md. isDeviceSuitable() only queries the
+//      caller's device, and initialize() must stay idempotent; claim no compliance from these metadata strings.
+//
+// Pure Vulkan complement library implementation for medical device UI.
+// Integrates with existing Vulkan applications without windowing dependencies.
 
 // Global module fragment for implementation
 module;

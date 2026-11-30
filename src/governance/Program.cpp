@@ -1,25 +1,30 @@
-/**
- * @file Program.cpp
- * @brief The lifecycle records - Requirement, Hazard, VerificationCase, ProblemReport,
- *        AuditEvent - and the ComplianceProgram that aggregates and cross-checks them.
- *
- * @compliance ADR-004 Trust zones in C++
- * @compliance ADR-005 Error handling and exceptions policy
- *
- * Two layers of checking live here, and keeping them apart is the whole design:
- *
- * - each record's `validate()` checks only what is knowable from that record alone - an id's
- *   shape, a non-empty field, a well-formed citation key;
- * - `ComplianceProgram::validate()` checks everything that needs the other records - id
- *   uniqueness, requirement coverage, and whether a `controlledBy` or `requirementId` actually
- *   resolves.
- *
- * A per-record validate() that tried to check coverage would have to be handed the collection,
- * at which point it is the aggregate's method with extra steps. The split is also why a record
- * returns a single error while the program returns a list: one record has one first thing wrong
- * with it and the caller fixes that; a program has as many problems as it has, and a release
- * gate needs all of them at once.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-28
+//
+// MduX — mdux.governance
+// Role: The lifecycle records - Requirement, Hazard, VerificationCase, ProblemReport, AuditEvent - and the
+//       ComplianceProgram that aggregates and cross-checks them.
+// Zone: governed | Alloc: unrestricted | Throws: never
+// Compliance: ADR-004 Trust zones in C++
+// Compliance: ADR-005 Error handling and exceptions policy
+// LLM: Per-record validate() checks one record; cross-record coverage lives only in ComplianceProgram::validate(). Keep
+//      that split, and keep returning the full failure list (ComplianceProgramTests.cpp).
+//
+// Two layers of checking live here, and keeping them apart is the whole design:
+//
+// - each record's `validate()` checks only what is knowable from that record alone - an id's
+//   shape, a non-empty field, a well-formed citation key;
+// - `ComplianceProgram::validate()` checks everything that needs the other records - id
+//   uniqueness, requirement coverage, and whether a `controlledBy` or `requirementId` actually
+//   resolves.
+//
+// A per-record validate() that tried to check coverage would have to be handed the collection,
+// at which point it is the aggregate's method with extra steps. The split is also why a record
+// returns a single error while the program returns a list: one record has one first thing wrong
+// with it and the caller fixes that; a program has as many problems as it has, and a release
+// gate needs all of them at once.
+
 module;
 
 module mdux.governance;

@@ -1,11 +1,16 @@
-/**
- * @file MlEmitMain.cpp
- * @brief `mdux-mlemit` entry point.
- *
- * @compliance ADR-004 Trust zones in C++ (host-tools zone)
- * @compliance ADR-007 Evidence pipeline doctrine
- * @compliance ADR-008 Zero-SOUP ML inference
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-08-31
+//
+// MduX — tools/ml
+// Role: `mdux-mlemit` entry point.
+// Zone: host-tool | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host-tools zone)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// Compliance: ADR-008 Zero-SOUP ML inference
+// LLM: Read tools/ml/Emit.cppm and tools/shader/ShaderEmitMain.cpp first. Output paths are build-tree only; pointing
+//      emission into the source tree would commit generated C++ the evidence pipeline never verifies.
+
 import std;
 import mdux.tools.cli;
 import mdux.tools.ml.emit;

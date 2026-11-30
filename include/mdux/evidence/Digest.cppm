@@ -1,22 +1,27 @@
-/**
- * @file Digest.cppm
- * @brief Governed-zone SHA-256: the digest every evidence artifact is identified by.
- *
- * @compliance ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
- * @compliance ADR-005 Error handling and exceptions policy (noexcept throughout, no throwing)
- * @compliance ADR-007 Evidence pipeline doctrine
- *
- * Part of MduXCore. Every `report.json` digest, every `package.json` sidecar reference, and
- * the weight-blob verification in the planned `Classifier1D::create()` (issue #18) resolve to
- * this implementation.
- *
- * Hand-written rather than taken as a dependency, which is the zero-SOUP position. SHA-256 is
- * one of the few algorithms where that is uncontroversial: a fixed specification, ~200 lines,
- * and an official test-vector suite to check against. There is no error path - a hash of any
- * byte sequence is defined - so nothing here returns a Result.
- *
- * No allocation anywhere: the streaming state is a fixed 64-byte block buffer plus eight words.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-07-27
+//
+// MduX — mdux.evidence.digest
+// Role: Governed-zone SHA-256: the digest every evidence artifact is identified by.
+// Zone: governed | Alloc: none | Throws: never
+// Compliance: ADR-004 Trust zones in C++ (governed zone: std only, no Vulkan, no windowing)
+// Compliance: ADR-005 Error handling and exceptions policy (noexcept throughout, no throwing)
+// Compliance: ADR-007 Evidence pipeline doctrine
+// LLM: Check tests/evidence/DigestTests.cpp vectors before editing. Every committed report.json and the ML weight check
+//      resolve to this digest, so any change re-hashes all of generated/.
+//
+// Part of MduXCore. Every `report.json` digest, every `package.json` sidecar reference, and
+// the weight-blob verification in the planned `Classifier1D::create()` (issue #18) resolve to
+// this implementation.
+//
+// Hand-written rather than taken as a dependency, which is the zero-SOUP position. SHA-256 is
+// one of the few algorithms where that is uncontroversial: a fixed specification, ~200 lines,
+// and an official test-vector suite to check against. There is no error path - a hash of any
+// byte sequence is defined - so nothing here returns a Result.
+//
+// No allocation anywhere: the streaming state is a fixed 64-byte block buffer plus eight words.
+
 module;
 
 export module mdux.evidence.digest;

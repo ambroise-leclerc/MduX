@@ -1,17 +1,21 @@
-/**
- * @file DocumentTests.cpp
- * @brief BDD scenarios for the `.medui` AST JSON document view (issue #327, ADR-025).
- *
- * @compliance ADR-004 Trust zones in C++ (host tools zone)
- * @compliance ADR-023 MedUI host editing API and round-trip source contract
- * @compliance ADR-025 MedUI Studio editing and reviewable change proposals
- *
- * The Studio edits a JSON document and the service compiles the source that document serializes to.
- * The claims worth checking are therefore the ones an author relies on without seeing them: the
- * document describes the same screen the source does, a document cannot smuggle a second field in
- * through a name, the comment detector agrees with the lexer about what a comment is, and a change to
- * safety metadata is always reported.
- */
+// SPDX-License-Identifier: EUPL-1.2
+// Author: Ambroise Leclerc
+// Created: 2026-09-14
+//
+// MduX — tests/medui
+// Role: BDD scenarios for the `.medui` AST JSON document view (issue #327, ADR-025).
+// Zone: test | Alloc: unrestricted | Throws: allowed
+// Compliance: ADR-004 Trust zones in C++ (host tools zone)
+// Compliance: ADR-023 MedUI host editing API and round-trip source contract
+// Compliance: ADR-025 MedUI Studio editing and reviewable change proposals
+// LLM: AST JSON document view used by MedUI Studio (#327, ADR-025). A document must not smuggle a second field through
+//      a name, and any safety-metadata change must be reported, or Studio edits bypass review.
+//
+// The Studio edits a JSON document and the service compiles the source that document serializes to.
+// The claims worth checking are therefore the ones an author relies on without seeing them: the
+// document describes the same screen the source does, a document cannot smuggle a second field in
+// through a name, the comment detector agrees with the lexer about what a comment is, and a change to
+// safety metadata is always reported.
 
 import std;
 import speclab;
