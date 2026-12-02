@@ -25,6 +25,12 @@ because the history is unavailable.
 
 ## Unreleased
 
+### Compiler cache: cppmcache 0.5.0 (#414)
+
+- **CI moves from cppmcache 0.4.0 to 0.5.0**: the setup action's commit, the version and the three
+  SHA-256 digests change in `.github/actions/setup-compiler-cache`, and the SOUP register entry
+  becomes `cppmcache-0.5.0`. 0.5.0 adds a remote cache over https, which MduX does not enable.
+
 ### Compiler cache: cppmcache 0.4.0 restores, bounds and saves its own cache (#408)
 
 - **CI moves from cppmcache 0.1.3 to 0.4.0**, and `.github/actions/setup-compiler-cache` is now
