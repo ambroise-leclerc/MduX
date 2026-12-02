@@ -33,8 +33,9 @@ the identifier changes rather than silently meaning a different text.
 ## Authorized-source verification
 
 Clause numbers and headings were checked against the table of contents of a publicly available
-preview of the consolidated edition. **Requirement-level text was not checked**, and a maintainer
-has not yet confirmed that this evidence suffices to close #389's review criterion.
+preview of the consolidated edition. **Requirement-level text was not checked.** The maintainer
+confirmed on 2026-12-02 that this evidence suffices for #389's review criterion; that confirmation
+covers clause numbers and headings only.
 
 | | |
 |---|---|
@@ -42,7 +43,7 @@ has not yet confirmed that this evidence suffices to close #389's review criteri
 | **Scope of review** | Every clause number and heading this directory asserts — §1–§6, and the sub-clauses §5.1–§5.2 and §6.1–§6.13 — against the standard's own table of contents. Not checked: the text under any heading |
 | **Verified** | 2026-12-02 |
 | **Source** | A free 21-page preview PDF published by a standards reseller, containing the consolidated edition's table of contents. Not committed, not quoted — see [ADR-006](../adr/ADR-006-no-reproduction-of-normative-standard-text.md) |
-| **Maintainer confirmation** | Pending — recorded in the pull request that closes #389, and then here |
+| **Maintainer confirmation** | 2026-12-02, for clause numbers and headings only; recorded in the pull request that closes #389 |
 
 The check settled three things this corpus had held as assumptions:
 
