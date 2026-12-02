@@ -106,8 +106,8 @@ because the history is unavailable.
   pause as closed events, both planned and neither present; detection, priority assignment, sound,
   limits, distribution and logging stay with the device.
 - **Clause numbers and headings are checked against the table of contents** of the consolidated
-  edition 2.2 (a free preview); requirement text was not read, and a maintainer's confirmation is
-  pending. No `schemas/` yet: the alarm-condition record lands with the E1 governance type it is
+  edition 2.2 (a free preview); requirement text was not read, and the maintainer confirmed that
+  review on 2026-12-02. No `schemas/` yet: the alarm-condition record lands with the E1 governance type it is
   field-aligned with.
 
 ### Compiler cache: named-module compilations are cached in CI (#392)
