@@ -44,9 +44,9 @@ Valid standard identifiers (closed set — do not invent others):
 - `IEC 62366-1:2015`
 - `IEC 81001-5-1:2021`
 - `IEC 60601-1-8:2006` — the alarm-systems collateral standard (issue #389), naming the base edition
-  as amended in 2012 and 2020. Its structure is not yet verified against an authorized copy, so
-  cite it at top-level clauses only (`§6`, never `§6.x`) until `docs/iec60601-1-8/README.md` records
-  the review.
+  as amended in 2012 and 2020. Clause numbers and headings (§1–§6, §5.1–§5.2, §6.1–§6.13) were
+  checked against the consolidated edition's table of contents; nothing deeper is verified, so do
+  not cite below those, and see `docs/iec60601-1-8/README.md` for the review's status.
 
 Use the exact string verbatim as a module heading, an `AI-Reference.md` row, and any `clause_ref`
 field — the format must match byte-for-byte so `mdux-docs-lint` (issue #25) can check it

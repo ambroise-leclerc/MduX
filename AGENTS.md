@@ -176,8 +176,8 @@ in `include/` or `src/`.
   generated per-clause `AI-Reference.md`/`.json` index, and `schemas/*.json` field-aligned with the
   governance types. `tools/docs-lint/` checks all of it in CI. `docs/iec60601-1-8/` (alarm systems,
   issue #389) is the design input for epic #388's alarm components; it has no `schemas/` yet, its
-  clause structure is not yet verified against an authorized copy, and no alarm mechanism exists in
-  the tree — every pointer in it reads "planned under #388" or "not provided".
+  clause numbers and headings were checked against the table of contents only (a maintainer's
+  confirmation is pending), and no alarm mechanism exists in the tree — every pointer in it reads "planned under #388" or "not provided".
 - `docs/regulatory-compliance.md` — the scope limits this project claims, and the ones it does not.
 - `docs/governance/` — the citation convention, the shared `Justification` schema, the SOUP
   register, and `superseded-documents.md`, which records every point-in-time document that was

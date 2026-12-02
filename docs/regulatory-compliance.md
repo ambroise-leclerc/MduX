@@ -34,7 +34,7 @@ cleared medical device.
   on-screen half of an alarm system: presenting visual alarm signals and delivering acknowledge and
   pause as closed events. Detection, priority assignment, sound, limits, distribution and logging
   stay with the device. **No alarm mechanism exists in the tree today**, and the corpus's clause
-  structure is not yet verified against an authorized copy, so it cites top-level clauses only
+  numbers were checked against the table of contents only, not the requirements' text
   (`docs/iec60601-1-8/README.md`).
 
 ## 2. Artifact mapping

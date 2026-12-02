@@ -100,14 +100,15 @@ because the history is unavailable.
   schemas, and `mdux::governance::kApprovedStandards`. The key names the base edition and stands
   for the text as amended in 2012 and 2020; the corpus README records why an amendment suffix is
   not part of it.
-- **`docs/iec60601-1-8/`** — README, three modules (§1–§3, §4–§5, §6) and the generated
+- **`docs/iec60601-1-8/`** — README, three modules (§1–§3, §4–§5, §6.1–§6.13) and the generated
   `AI-Reference.md`/`.json`, the design input for epic #388's alarm components (E1). It draws the
   boundary per subject: MduX can at most present visual alarm signals and deliver acknowledge and
   pause as closed events, both planned and neither present; detection, priority assignment, sound,
   limits, distribution and logging stay with the device.
-- **The clause structure is not yet verified** against an authorized copy, so only top-level
-  clauses are cited and §6 is divided by subject rather than by sub-clause. No `schemas/` yet: the
-  alarm-condition record lands with the E1 governance type it is field-aligned with.
+- **Clause numbers and headings are checked against the table of contents** of the consolidated
+  edition 2.2 (a free preview); requirement text was not read, and a maintainer's confirmation is
+  pending. No `schemas/` yet: the alarm-condition record lands with the E1 governance type it is
+  field-aligned with.
 
 ### Compiler cache: named-module compilations are cached in CI (#392)
 

@@ -1,7 +1,7 @@
 # IEC 60601-1-8:2006 §4–§5 — General requirements; identification, marking and documents
 
-Clause numbers in this directory are top-level only and not yet verified against an authorized
-copy; see [`README.md`](README.md#authorized-source-verification) for what that restricts.
+Clause numbers and headings in this directory were checked against the standard's table of
+contents; what each clause requires was not. See [`README.md`](README.md#authorized-source-verification).
 
 ## §4 General requirements
 <!-- pointer: Device-level obligations to run alarm design inside the manufacturer's usability and risk processes; MduX has no mechanism and runs neither process for a device. -->
@@ -22,15 +22,31 @@ epic #388's E1 lands, is make the on-screen part of the alarm design a compiled,
 verified artifact that the manufacturer's usability file and risk file can point at as evidence.
 That is **planned**, not present.
 
-## §5 Identification, marking and documents
-<!-- pointer: Marking and the accompanying documents describe the device's alarm behaviour; MduX provides no mechanism, and E1's documentation will describe the component, never the device. -->
+## §5 ME equipment identification, marking and documents
+<!-- pointer: Marking and accompanying documents describe the device's alarm behaviour, which only the manufacturer knows; MduX provides no mechanism at this level. -->
 
-This clause concerns what the manufacturer tells the operator about the alarm system: how it is
-marked on the equipment, and what the instructions for use and technical description say about
-priorities, signals, inactivation, limits and presets.
+The clause concerns what the manufacturer tells the operator about the alarm system: how it is
+marked on the equipment, and what the accompanying documents say. It has two sub-clauses, covered
+below.
 
-MduX provides no mechanism for this clause, and none is planned. The accompanying documents
-describe the device's alarm behaviour, which only the manufacturer knows. When E1 lands, MduX's
-own documentation will describe what the alarm components draw and which events they emit — an
-input the manufacturer may draw on when writing those documents, and not a substitute for any part
-of them.
+## §5.1 Indicator lights and controls
+<!-- pointer: Marking of physical indicator lights and controls is the device's; on-screen equivalents would be drawn by E1's planned components, not provided today. -->
+
+This sub-clause is understood to concern how the indicator lights and controls of an alarm system
+are marked, and so what an operator can rely on a marking to mean.
+
+MduX provides no mechanism for marking a physical light or control. For an on-screen alarm signal
+or an on-screen acknowledge or pause control, the equivalent labelling would be part of the
+presentation E1 plans, and is **planned under #388**, not present. Whether a drawn element is held
+to a requirement written for an indicator light is the manufacturer's judgement.
+
+## §5.2 Accompanying documents
+<!-- pointer: The documents describe the device's alarm behaviour; MduX provides no mechanism, and E1's documentation would describe the component, never the device. -->
+
+This sub-clause is understood to concern what the instructions for use and the technical
+description must say about priorities, signals, inactivation, limits and presets.
+
+MduX provides no mechanism, and none is planned. The accompanying documents describe the device's
+alarm behaviour, which only the manufacturer knows. When E1 lands, MduX's own documentation would
+describe what the alarm components draw and which events they emit — an input the manufacturer may
+draw on when writing those documents, and not a substitute for any part of them.

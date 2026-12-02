@@ -1,9 +1,9 @@
 # IEC 60601-1-8:2006 §1–§3 — Scope, normative references, terms and definitions
 
-Clause numbers in this directory are top-level only and not yet verified against an authorized
-copy; see [`README.md`](README.md#authorized-source-verification) for what that restricts.
+Clause numbers and headings in this directory were checked against the standard's table of
+contents; what each clause requires was not. See [`README.md`](README.md#authorized-source-verification).
 
-## §1 Scope
+## §1 Scope, object and related standards
 <!-- pointer: MduX can at most present visual alarm signals and carry acknowledge/pause intent, both planned under #388 (E1) and absent today; the rest of the alarm chain is the device's. -->
 
 IEC 60601-1-8 is a collateral standard to the general safety standard for medical electrical
