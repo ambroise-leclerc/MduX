@@ -138,14 +138,24 @@ with tempfile.TemporaryDirectory(prefix="mdux-preview-test-") as work:
             with oversized_recipe.open("wb") as output:
                 output.truncate(128 * 1024 * 1024 + 1)
             assert call("compile", {**request, "recipe": "recipes/screen/oversized.toml"})[0] == 413
-            # Both HTTP workers enter together; parsing a large comment holds the backend gate.
-            barrier = threading.Barrier(2)
-            def overlapping(_):
-                barrier.wait(timeout=10)
-                return call("compile", {**request, "source": source + "\n//" + "x" * 2000000})[0]
-            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-                outcomes = list(pool.map(overlapping, range(2)))
-            assert sorted(outcomes) == [200, 503], outcomes
+            # Two HTTP workers enter together; parsing a large comment holds the backend gate. The
+            # gate is taken only once a whole body has arrived, so whether two uploads overlap at it
+            # depends on scheduling (#410). The property under test is therefore stated per round and
+            # the busy path is required to appear within a bounded number of rounds: every outcome is
+            # 200 or 503, the gate never refuses both (one compile always runs), and 503 shows up.
+            busy_seen = False
+            for attempt in range(30):
+                barrier = threading.Barrier(2)
+                def overlapping(_):
+                    barrier.wait(timeout=10)
+                    return call("compile", {**request, "source": source + "\n//" + "x" * 2000000})[0]
+                with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                    outcomes = sorted(pool.map(overlapping, range(2)))
+                assert outcomes in ([200, 200], [200, 503]), outcomes
+                if outcomes == [200, 503]:
+                    busy_seen = True
+                    break
+            assert busy_seen, "the busy path (503 PRV007) was never exercised in 30 rounds"
         fixture = {
             "readings": {"insufflation-pressure": 123},
             "statuses": {}, "fields": {},
