@@ -1,4 +1,4 @@
-# IEC 60601-1-8:2006 — alarm systems, top-level clauses only, structure not yet verified
+# IEC 60601-1-8:2006 — alarm systems, clause structure checked against the table of contents
 
 New content, following the same convention as [`docs/iec81001/`](../iec81001/) and
 [`docs/iec62366/`](../iec62366/): [`docs/governance/citation-convention.md`](../governance/citation-convention.md)'s
@@ -32,36 +32,44 @@ the identifier changes rather than silently meaning a different text.
 
 ## Authorized-source verification
 
-**Not yet performed.** The clause structure below has not been checked against an authorized copy
-of the standard, and this directory says so rather than implying otherwise.
+Clause numbers and headings were checked against the table of contents of a publicly available
+preview of the consolidated edition. **Requirement-level text was not checked**, and a maintainer
+has not yet confirmed that this evidence suffices to close #389's review criterion.
 
 | | |
 |---|---|
-| **Standard** | IEC 60601-1-8:2006 + AMD1:2012 + AMD2:2020 (consolidated edition 2.2, as understood; the edition itself is part of what the review confirms) |
-| **Scope of review** | Pending: every clause number and heading this directory asserts, against the standard's own table of contents |
-| **Verified** | Not yet |
-| **Reviewer** | Not yet — a maintainer records completion in the pull request that closes #389, and then here |
-| **Source** | To be a lawfully accessible, authorized copy held by the maintainer. Never committed, uploaded or quoted — see [ADR-006](../adr/ADR-006-no-reproduction-of-normative-standard-text.md) |
+| **Standard** | IEC 60601-1-8 Edition 2.2, 2020-07, consolidated version: IEC 60601-1-8:2006-10 + AMD1:2012-11 + AMD2:2020-07 CSV(en), ISBN 978-2-8322-8720-0 |
+| **Scope of review** | Every clause number and heading this directory asserts — §1–§6, and the sub-clauses §5.1–§5.2 and §6.1–§6.13 — against the standard's own table of contents. Not checked: the text under any heading |
+| **Verified** | 2026-12-02 |
+| **Source** | A free 21-page preview PDF published by a standards reseller, containing the consolidated edition's table of contents. Not committed, not quoted — see [ADR-006](../adr/ADR-006-no-reproduction-of-normative-standard-text.md) |
+| **Maintainer confirmation** | Pending — recorded in the pull request that closes #389, and then here |
 
-Until that review is recorded, three restrictions hold, and they are the reason this directory looks
-the way it does:
+The check settled three things this corpus had held as assumptions:
 
-1. **Only top-level clauses are cited.** Every heading carries `§1` to `§6` and nothing deeper. No
-   `§6.x` or `§6.x.y` citation appears anywhere in this directory, because sub-clause numbers
-   written from memory are exactly what #113 and #114 had to correct in two earlier corpora.
-2. **The top-level structure itself is provisional.** It is recorded below as *understood*, not as
-   confirmed: §1 scope, §2 normative references, §3 terms and definitions, §4 general
-   requirements, §5 identification, marking and documents, §6 alarm systems, followed by
-   informative annexes this corpus does not cite.
-3. **The alarm-system clause is divided by subject, not by number.** [`03-alarm-systems.md`](03-alarm-systems.md)
-   has one section per subject the standard is known to address — priority, visual and auditory
-   signals, inactivation states, limits and presets, distributed systems, logging — and every one
-   of those sections indexes as `§6`. When the review fixes the sub-clause numbers, the headings
-   gain them and the generated index follows.
+1. **The edition.** The preview is edition 2.2, the consolidation of the 2006 base edition with
+   both amendments, which is the text the identifier above stands for.
+2. **The top-level structure.** §1 scope, object and related standards; §2 normative references; §3
+   terms and definitions; §4 general requirements; §5 ME equipment identification, marking and
+   documents; §6 alarm systems. Informative and normative annexes follow, which this corpus does
+   not cite.
+3. **The shape of §6.** It has thirteen sub-clauses. The first draft of this corpus divided §6 by
+   subject because it could not number them, and the subjects it chose did not line up: it merged
+   *alarm system security* with *alarm condition system logging*, which are separate clauses, and
+   it had no home for *disclosures for intelligent alarm system*, *alarm reset*, *non-latching and
+   latching alarm signals* or *alarm system functions*. [`03-alarm-systems.md`](03-alarm-systems.md)
+   now has one section per sub-clause.
 
-When the review is done, replace this section with the record table the other corpora carry
-([`docs/iec81001/README.md`](../iec81001/README.md#authorized-source-verification) is the model),
-list anything the review corrected, and drop "not yet verified" from the title.
+### What is still not asserted
+
+What any clause requires. This corpus states clause numbers, headings and what MduX does or does
+not provide against them; where it describes a clause's subject it says "understood to", because
+it did not read the text. No sub-clause deeper than those listed is cited, and the
+informative annexes are not cited at all. It reproduces no normative text and paraphrases none
+closely, so it is not a substitute for the standard and cannot be read as one.
+
+When a maintainer has confirmed the review, replace the last row of the table with the reviewer's
+record in the form [`docs/iec81001/README.md`](../iec81001/README.md#authorized-source-verification)
+uses, and drop "understood to" from any section the full text was read for.
 
 ## What this is, and is not
 
@@ -107,9 +115,9 @@ per-activity mapping.
 
 | File | Clause(s) | Covers |
 |---|---|---|
-| [`01-scope-and-terms.md`](01-scope-and-terms.md) | §1–§3 | Scope, normative references, terms; relationship to IEC 62366-1 and ISO 14971 |
-| [`02-general-requirements-and-documents.md`](02-general-requirements-and-documents.md) | §4–§5 | General requirements; identification, marking and documents |
-| [`03-alarm-systems.md`](03-alarm-systems.md) | §6 | Alarm systems, by subject — the clause E1 is designed against |
+| [`01-scope-and-terms.md`](01-scope-and-terms.md) | §1–§3 | Scope, object and related standards; normative references; terms; relationship to IEC 62366-1 and ISO 14971 |
+| [`02-general-requirements-and-documents.md`](02-general-requirements-and-documents.md) | §4–§5 | General requirements; ME equipment identification, marking and documents (§5.1, §5.2) |
+| [`03-alarm-systems.md`](03-alarm-systems.md) | §6 | Alarm systems, §6.1 to §6.13 — the clause E1 is designed against |
 
 ## Schemas
 
@@ -130,9 +138,7 @@ same rows in machine-readable form, validated against
 [`../governance/schemas/clause-index.schema.json`](../governance/schemas/clause-index.schema.json).
 
 One row shows `—` in the clause column, deliberately: it indexes the relationship to IEC 62366-1
-and ISO 14971, which is a relationship between standards rather than a clause of this one. Every
-row of [`03-alarm-systems.md`](03-alarm-systems.md) shows `§6`, which is the restriction above made
-visible rather than a loss of precision in the generator.
+and ISO 14971, which is a relationship between standards rather than a clause of this one.
 
 No normative text is reproduced or closely paraphrased here, so this corpus is not a substitute
 for the standard and cannot be read as one.

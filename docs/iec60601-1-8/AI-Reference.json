@@ -4,9 +4,9 @@
   "rows": [
     {
       "clause": "§1",
-      "title": "Scope",
+      "title": "Scope, object and related standards",
       "file": "01-scope-and-terms.md",
-      "anchor": "1-scope",
+      "anchor": "1-scope-object-and-related-standards",
       "pointer": "MduX can at most present visual alarm signals and carry acknowledge/pause intent, both planned under #388 (E1) and absent today; the rest of the alarm chain is the device's.",
       "justifications": []
     },
@@ -44,74 +44,130 @@
     },
     {
       "clause": "§5",
-      "title": "Identification, marking and documents",
+      "title": "ME equipment identification, marking and documents",
       "file": "02-general-requirements-and-documents.md",
-      "anchor": "5-identification-marking-and-documents",
-      "pointer": "Marking and the accompanying documents describe the device's alarm behaviour; MduX provides no mechanism, and E1's documentation will describe the component, never the device.",
+      "anchor": "5-me-equipment-identification-marking-and-documents",
+      "pointer": "Marking and accompanying documents describe the device's alarm behaviour, which only the manufacturer knows; MduX provides no mechanism at this level.",
       "justifications": []
     },
     {
-      "clause": "§6",
-      "title": "Alarm condition priority",
+      "clause": "§5.1",
+      "title": "Indicator lights and controls",
+      "file": "02-general-requirements-and-documents.md",
+      "anchor": "51-indicator-lights-and-controls",
+      "pointer": "Marking of physical indicator lights and controls is the device's; on-screen equivalents would be drawn by E1's planned components, not provided today.",
+      "justifications": []
+    },
+    {
+      "clause": "§5.2",
+      "title": "Accompanying documents",
+      "file": "02-general-requirements-and-documents.md",
+      "anchor": "52-accompanying-documents",
+      "pointer": "The documents describe the device's alarm behaviour; MduX provides no mechanism, and E1's documentation would describe the component, never the device.",
+      "justifications": []
+    },
+    {
+      "clause": "§6.1",
+      "title": "Alarm condition",
       "file": "03-alarm-systems.md",
-      "anchor": "alarm-condition-priority",
-      "pointer": "Planned under #388 (E1) as a closed priority set the .medui compiler checks; assigning a priority to a condition stays with the manufacturer. Not provided today.",
+      "anchor": "61-alarm-condition",
+      "pointer": "Planned under #388 (E1) as a closed priority set the .medui compiler checks; determining a condition and assigning its priority stay with the manufacturer. Not provided today.",
       "justifications": []
     },
     {
-      "clause": "§6",
-      "title": "Visual alarm signals",
+      "clause": "§6.2",
+      "title": "Disclosures for intelligent alarm system",
       "file": "03-alarm-systems.md",
-      "anchor": "visual-alarm-signals",
-      "pointer": "Planned under #388 (E1): priority coded by colour, shape and text together, with defined flashing and a layering rule that nothing covers an alarm. Not provided today.",
+      "anchor": "62-disclosures-for-intelligent-alarm-system",
+      "pointer": "Not provided: an intelligent alarm system is device logic, and what must be disclosed about it is the manufacturer's to document; MduX has no such logic.",
       "justifications": []
     },
     {
-      "clause": "§6",
+      "clause": "§6.3",
+      "title": "Generation of alarm signals",
+      "file": "03-alarm-systems.md",
+      "anchor": "63-generation-of-alarm-signals",
+      "pointer": "Visual signals are planned under #388 (E1), coded by colour, shape and text together with defined flashing; auditory signals are not provided and not planned.",
+      "justifications": []
+    },
+    {
+      "clause": "§6.4",
+      "title": "Disclosure of delays",
+      "file": "03-alarm-systems.md",
+      "anchor": "64-disclosure-of-delays",
+      "pointer": "Not provided: the delays between an alarm condition and its signal are measured and disclosed by the device's manufacturer, since only the whole pipeline can be measured.",
+      "justifications": []
+    },
+    {
+      "clause": "§6.5",
+      "title": "Alarm presets",
+      "file": "03-alarm-systems.md",
+      "anchor": "65-alarm-presets",
+      "pointer": "Not provided: storing, selecting and restoring alarm presets is device behaviour, and clinical defaults remain the manufacturer's.",
+      "justifications": []
+    },
+    {
+      "clause": "§6.6",
+      "title": "Alarm limit",
+      "file": "03-alarm-systems.md",
+      "anchor": "66-alarm-limit",
+      "pointer": "Not provided by E1; a paired limit editor is proposed separately under #388 as E6, and limit values and their clinical defaults remain the manufacturer's.",
+      "justifications": []
+    },
+    {
+      "clause": "§6.7",
+      "title": "Alarm system security",
+      "file": "03-alarm-systems.md",
+      "anchor": "67-alarm-system-security",
+      "pointer": "Not provided: restricting who may change alarm settings is a device access-control policy with no MduX mechanism; the security process it belongs to is in docs/iec81001/.",
+      "justifications": []
+    },
+    {
+      "clause": "§6.8",
       "title": "Alarm signal inactivation states",
       "file": "03-alarm-systems.md",
-      "anchor": "alarm-signal-inactivation-states",
+      "anchor": "68-alarm-signal-inactivation-states",
       "pointer": "Planned under #388 (E1): acknowledge and audio pause become closed events delivered to the host, which owns the alarm state they change. Not provided today.",
       "justifications": []
     },
     {
-      "clause": "§6",
-      "title": "Auditory alarm signals",
+      "clause": "§6.9",
+      "title": "Alarm reset",
       "file": "03-alarm-systems.md",
-      "anchor": "auditory-alarm-signals",
-      "pointer": "Not provided and not planned: epic #388 lists audio as an explicit non-goal, so sound generation is the host's; E1 only emits the events that request it.",
+      "anchor": "69-alarm-reset",
+      "pointer": "Not provided and not yet named by E1, which lists acknowledge and audio pause only; whether a reset event is carried is an open E1 decision.",
       "justifications": []
     },
     {
-      "clause": "§6",
-      "title": "Alarm limits and presets",
+      "clause": "§6.10",
+      "title": "Non-latching and latching alarm signals",
       "file": "03-alarm-systems.md",
-      "anchor": "alarm-limits-and-presets",
-      "pointer": "Not provided by E1; a paired limit editor is proposed separately under #388 as E6, and clinical defaults remain the manufacturer's.",
+      "anchor": "610-non-latching-and-latching-alarm-signals",
+      "pointer": "Not provided: whether a signal latches is device state; E1 would draw whichever state the host reports and never infer it.",
       "justifications": []
     },
     {
-      "clause": "§6",
-      "title": "Alarm condition detection and delays",
+      "clause": "§6.11",
+      "title": "Distributed alarm system and distributed information systems about alarm conditions",
       "file": "03-alarm-systems.md",
-      "anchor": "alarm-condition-detection-and-delays",
-      "pointer": "Not provided: detecting an alarm condition and bounding the delay before its signal are device responsibilities with no MduX mechanism.",
+      "anchor": "611-distributed-alarm-system-and-distributed-information-systems-about-alarm-conditions",
+      "pointer": "Not provided: alarms delivered to remote equipment or networks are a device and system concern; MduX has no network code.",
       "justifications": []
     },
     {
-      "clause": "§6",
-      "title": "Distributed alarm systems",
+      "clause": "§6.12",
+      "title": "Alarm condition system logging",
       "file": "03-alarm-systems.md",
-      "anchor": "distributed-alarm-systems",
-      "pointer": "Not provided: alarms delivered to remote equipment or networks are a device and system concern with no MduX mechanism.",
+      "anchor": "612-alarm-condition-system-logging",
+      "pointer": "Not provided: a record of alarm conditions and operator responses is a device record; E1's planned events would be inputs the host can log, not a log.",
       "justifications": []
     },
     {
-      "clause": "§6",
-      "title": "Alarm system logging and security",
+      "clause": "§6.13",
+      "title": "Alarm system functions",
       "file": "03-alarm-systems.md",
-      "anchor": "alarm-system-logging-and-security",
-      "pointer": "Not provided: recording alarm events and protecting alarm settings from unauthorised change are device responsibilities with no MduX mechanism.",
+      "anchor": "613-alarm-system-functions",
+      "pointer": "Not provided: the clause describes the alarm system as a whole, of which MduX could at most be the on-screen part, planned under #388 and absent today.",
       "justifications": []
     }
   ]
