@@ -63,5 +63,15 @@ sidecar = "runs.bin"
 # `STR-EM-FREEZE` is the `freeze` Button's label (#318). It is an ordinary `Button` - an open
 # `source:` name, not a closed `SystemEvent` - so nothing outside the host knows what "FREEZE"
 # does; the screen owns only where the control is and what it says.
-keys   = ["STR-EM-TITLE", "STR-EM-CLASS-0", "STR-EM-CLASS-1", "STR-EM-CLASS-2", "STR-EM-CLASS-3", "STR-EM-HALT", "STR-EM-FREEZE"]
-values = ["Endoscope Monitor", "Class 0", "Class 1", "Class 2", "Class 3", "HALT", "FREEZE"]
+keys   = ["STR-EM-TITLE", "STR-EM-CLASS-0", "STR-EM-CLASS-1", "STR-EM-CLASS-2", "STR-EM-CLASS-3", "STR-EM-HALT", "STR-EM-FREEZE", "STR-EM-NOTICE"]
+values = ["Endoscope Monitor", "Class 0", "Class 1", "Class 2", "Class 3", "HALT", "FREEZE", "Check the insufflation tubing and its connection to the unit before restarting."]
+
+# Build-time line breaking (#402, F9). `STR-EM-NOTICE` is a message longer than one line, drawn by the
+# `notice-panel` screen. It is broken here, in the baker, at spaces and after hyphens, into lines no
+# wider than 480px that sit 20px apart; the breaks are committed in `runs.bin` as glyph records with a
+# per-line `y`, so the device draws them like any other run and does no line breaking (ADR-010). A word
+# wider than the line fails the bake rather than being split. Every other key stays on one line.
+[wrap]
+lineAdvance = 20
+keys        = ["STR-EM-NOTICE"]
+maxWidths   = [440]

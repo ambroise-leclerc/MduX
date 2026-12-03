@@ -1,0 +1,101 @@
+{
+  "inputs": [
+    {
+      "path": "recipes/screen/notice-panel/NoticePanel.medui",
+      "sha256": "a4f83bd975c4693cc395e3d7eea6cae2ef3d17148e739a344bd9389e35f77103"
+    },
+    {
+      "path": "generated/font/dejavu-ui/package.json",
+      "sha256": "f853b595980dafa689694c0dfcfc2969cfd4ee6914e27b45a4c4eeec17be2d10"
+    },
+    {
+      "path": "generated/text/endoscope-monitor-en-us/package.json",
+      "sha256": "71fceb50334bd32b054c1b144b96c4551099f145163b1a14221f4da599db4fe0"
+    },
+    {
+      "path": "generated/text/endoscope-monitor-en-us/runs.bin",
+      "sha256": "e6b732cbb41a8f303a990cd75fd9fddbd50b80cba34b7d6fea78297b06f21ffd"
+    },
+    {
+      "path": "generated/text/endoscope-monitor-fr-fr/package.json",
+      "sha256": "55593be13f80d1d5ab4cb171cfbc3e691e4f3fa949fa2dae7005c542300ae9a3"
+    },
+    {
+      "path": "generated/text/endoscope-monitor-fr-fr/runs.bin",
+      "sha256": "7715c833293cd35971ac62ab40b7c5c323b74a8650aa7ff059d3bf5a7da62e7c"
+    },
+    {
+      "path": "generated/text/endoscope-monitor-ru-ru/package.json",
+      "sha256": "4cb5abff6109660db08096cf2d16ff885eb2e68bbbccbb01e93e5db82e94cd4c"
+    },
+    {
+      "path": "generated/text/endoscope-monitor-ru-ru/runs.bin",
+      "sha256": "de00d8a9ec3db934be6a18db40b51905a39a40f733c68bdee357f5ea8743291e"
+    },
+    {
+      "path": "generated/text/endoscope-monitor-vi-vn/package.json",
+      "sha256": "3afb1a9d2fccf9a76fe572b9e61852f12a2e998565d7283b26892681fa798ba0"
+    },
+    {
+      "path": "generated/text/endoscope-monitor-vi-vn/runs.bin",
+      "sha256": "d1a925c2dcf81c49ab4be74da97930ffdd9cb934def7e5cf2d18b0b86870e308"
+    }
+  ],
+  "options": {
+    "budget": {
+      "maxCommands": 16,
+      "maxIndices": 768,
+      "maxVertices": 512
+    },
+    "dynamicText": [],
+    "fontPackage": "generated/font/dejavu-ui/package.json",
+    "id": "notice-panel",
+    "imagePackages": [],
+    "numericTemplates": [],
+    "source": "recipes/screen/notice-panel/NoticePanel.medui",
+    "surfaceHeight": 64,
+    "surfaceWidth": 480,
+    "textPackages": [
+      "generated/text/endoscope-monitor-en-us/package.json",
+      "generated/text/endoscope-monitor-fr-fr/package.json",
+      "generated/text/endoscope-monitor-ru-ru/package.json",
+      "generated/text/endoscope-monitor-vi-vn/package.json"
+    ],
+    "verification": {
+      "locales": [
+        "en-US",
+        "fr-FR",
+        "ru-RU",
+        "vi-VN"
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "path": "goldens.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "package.json",
+      "sha256": "caaeaaee201eea5b0f8da31f3f2b7ffb7390cf5018b931d2305247a63f8e4f57"
+    },
+    {
+      "path": "verification.json",
+      "sha256": "e000a4a266bef4d02da3d6224c433ae1c8d784b8e73f6822d938dbb4f632f8e7"
+    }
+  ],
+  "recipe": {
+    "path": "recipes/screen/notice-panel.toml",
+    "sha256": "864dd5058ae8a9da2ac178c7d7285c793b55f987a99f8ea401223a325dfe0861"
+  },
+  "schemaVersion": 1,
+  "stages": [
+    {
+      "output": "verification.json",
+      "tool": "mdux-verify-bake",
+      "toolVersion": "0.8.0"
+    }
+  ],
+  "tool": "mdux-meduic",
+  "toolVersion": "0.8.0"
+}

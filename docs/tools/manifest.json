@@ -154,6 +154,35 @@
             "mdux-meduic",
             "mdux-verify-bake"
           ]
+        },
+        {
+          "id": "notice-panel",
+          "kind": "screen",
+          "outputs": [
+            "goldens.json",
+            "package.json",
+            "report.json",
+            "verification.json"
+          ],
+          "recipe": "recipes/screen/notice-panel.toml",
+          "sources": [
+            "generated/font/dejavu-ui/package.json",
+            "generated/shader/mdux-ui/package.json",
+            "generated/shader/mdux-ui/shaders.spv",
+            "generated/text/endoscope-monitor-en-us/package.json",
+            "generated/text/endoscope-monitor-en-us/runs.bin",
+            "generated/text/endoscope-monitor-fr-fr/package.json",
+            "generated/text/endoscope-monitor-fr-fr/runs.bin",
+            "generated/text/endoscope-monitor-ru-ru/package.json",
+            "generated/text/endoscope-monitor-ru-ru/runs.bin",
+            "generated/text/endoscope-monitor-vi-vn/package.json",
+            "generated/text/endoscope-monitor-vi-vn/runs.bin",
+            "recipes/screen/notice-panel/NoticePanel.medui"
+          ],
+          "toolchain": [
+            "mdux-meduic",
+            "mdux-verify-bake"
+          ]
         }
       ],
       "diagnosticCodes": [
@@ -689,7 +718,9 @@
         "TXT025",
         "TXT026",
         "TXT027",
-        "TXT028"
+        "TXT028",
+        "TXT029",
+        "TXT030"
       ],
       "entryPoint": "tools/text/TextBakeMain.cpp",
       "grammar": "shared-bake-verify",
@@ -753,6 +784,35 @@
             "generated/text/endoscope-monitor-vi-vn/package.json",
             "generated/text/endoscope-monitor-vi-vn/runs.bin",
             "recipes/screen/endoscope-monitor/EndoscopeMonitor.medui"
+          ],
+          "toolchain": [
+            "mdux-meduic",
+            "mdux-verify-bake"
+          ]
+        },
+        {
+          "id": "notice-panel",
+          "kind": "screen",
+          "outputs": [
+            "goldens.json",
+            "package.json",
+            "report.json",
+            "verification.json"
+          ],
+          "recipe": "recipes/screen/notice-panel.toml",
+          "sources": [
+            "generated/font/dejavu-ui/package.json",
+            "generated/shader/mdux-ui/package.json",
+            "generated/shader/mdux-ui/shaders.spv",
+            "generated/text/endoscope-monitor-en-us/package.json",
+            "generated/text/endoscope-monitor-en-us/runs.bin",
+            "generated/text/endoscope-monitor-fr-fr/package.json",
+            "generated/text/endoscope-monitor-fr-fr/runs.bin",
+            "generated/text/endoscope-monitor-ru-ru/package.json",
+            "generated/text/endoscope-monitor-ru-ru/runs.bin",
+            "generated/text/endoscope-monitor-vi-vn/package.json",
+            "generated/text/endoscope-monitor-vi-vn/runs.bin",
+            "recipes/screen/notice-panel/NoticePanel.medui"
           ],
           "toolchain": [
             "mdux-meduic",

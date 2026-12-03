@@ -324,6 +324,32 @@ is what makes a rendered mismatch *diagnostic*.
   will use the shared `cli::Diagnostic` envelope (ADR-007, #118) with a `TXT` /
   `MED` code prefix and a `fixHint` pointing at the atlas recipe.
 
+- **Amended by #402 (F9): line breaking is a build-time act, in the baker.** A message longer
+  than one line is broken by `mdux-textbake` from a `[wrap]` table (`lineAdvance`, and the
+  widest line per key) and committed as ordinary glyph records whose `y` differs per line. The
+  v1 record already carried `y`, so the format, the governed runtime and `mdux.text.draw` are
+  unchanged: the runtime draws each record where it says and does no line breaking, no measuring
+  and no reflow.
+  - *Algorithm.* A deliberately small subset of UAX #14: a break is allowed after a run of
+    U+0020 and after a hyphen-minus that is followed by a letter or digit; nothing else. Lines are
+    filled greedily from the left, trailing spaces are dropped, each line restarts its pen at 0. A
+    word wider than its line is a build error (`TXT030`); it is never split, truncated or
+    ellipsised. Scripts that need other break rules (no spaces, mandatory breaks, bidirectional
+    text) are outside the v1 repertoire and refused as before.
+  - *Determinism.* The inputs are the recipe, the committed font package's advances and its
+    kerning, in code-point order; the arithmetic is integer, with the rounding `positionRun()`
+    already places glyphs with. No locale data, no dictionary and no host library is consulted, so
+    the same recipe gives the same bytes on every toolchain, which `ctest -L evidence` asserts.
+  - *Budgets.* `checkTextBudgets()` measures a multi-line run's ink against the node's width and
+    height in every approved locale, and records the line count (distinct baselines) beside the
+    extent. An overflow is `MEDUI-E050` whatever the node: the compiler has no truncation and no
+    ellipsis, so there is no overflow policy to declare and none is offered. A per-node policy for
+    non-critical text that tolerates overflow would need a runtime clip and is not provided.
+  - *Limit found while verifying.* A glyph whose outermost bitmap column holds only a very faint
+    coverage (3/255) can vanish after blending and make `InkContainment` report a one-pixel
+    shortfall at a line's extreme edge. The committed notice's break width was chosen so no such
+    glyph sits at an edge; the verifier was not changed.
+
 ## References
 
 - [ADR-004](ADR-004-trust-zones-in-cpp.md) — trust zones; the mechanism that makes a

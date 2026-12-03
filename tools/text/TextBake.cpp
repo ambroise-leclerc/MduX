@@ -83,6 +83,9 @@ constexpr std::string_view runTooWide              = "TXT025";
 constexpr std::string_view unsupportedRepertoire   = "TXT026";
 constexpr std::string_view runOriginNegative       = "TXT027";
 constexpr std::string_view recipeFormAmbiguous     = "TXT028";
+// Build-time line breaking (#402).
+constexpr std::string_view recipeWrapMalformed     = "TXT029";
+constexpr std::string_view wordTooWide             = "TXT030";
 
 void report(std::vector<cli::Diagnostic>& diagnostics, std::string file, std::size_t line,
              std::string_view code, std::string message, std::string fixHint = {}) {
@@ -199,6 +202,19 @@ json::Value Recipe::toOptions() const {
         // before reading either.
         static_cast<void>(options.set("font", json::Value::string(fontPackage)));
         static_cast<void>(options.set("strings", json::Value::integer(static_cast<std::int64_t>(strings.size()))));
+        if (wrap.has_value()) {
+            // Emitted only when present, so a recipe without `[wrap]` keeps the report it had.
+            // The widths are recorded: they are what decided where every line broke.
+            static_cast<void>(options.set("lineAdvance", json::Value::integer(wrap->lineAdvance)));
+            std::vector<json::Value> wrapped;
+            for (std::size_t i = 0; i < wrap->keys.size(); ++i) {
+                json::Value entry = json::Value::emptyObject();
+                static_cast<void>(entry.set("key", json::Value::string(wrap->keys[i])));
+                static_cast<void>(entry.set("maxWidth", json::Value::integer(wrap->maxWidths[i])));
+                wrapped.push_back(std::move(entry));
+            }
+            static_cast<void>(options.set("wrap", json::Value::array(std::move(wrapped))));
+        }
     }
     if (font.has_value()) {
         // Every resolved knob, because ADR-007's rule is that a silently changed default must not
@@ -412,6 +428,69 @@ namespace {
 }
 
 /**
+ * @brief Reads an optional `[wrap]` table: `lineAdvance` (px), and parallel `keys` / `maxWidths`.
+ *
+ * Every key must name a `[strings]` key, and a width and the line advance must be positive. A
+ * misspelt key is refused rather than ignored: ignoring it would bake a string on one line that the
+ * author believed was wrapped, which is the silent failure this table exists to prevent.
+ */
+[[nodiscard]] bool parseWrap(const toml::Document& document, Recipe& recipe, std::string_view recipePath,
+                             std::vector<cli::Diagnostic>& diagnostics) {
+    const toml::Table* table = document.table("wrap");
+    if (table == nullptr) {
+        return true;
+    }
+    WrapSpec spec;
+    std::vector<std::string> keys;
+    std::vector<std::int64_t> widths;
+    try {
+        const std::int64_t advance = table->require("lineAdvance").asInteger();
+        if (advance <= 0 || advance > 1024) {
+            report(diagnostics, std::string{recipePath}, 0, recipeWrapMalformed,
+                   std::format("[wrap] lineAdvance is {}, which is not in 1..1024", advance));
+            return false;
+        }
+        spec.lineAdvance = static_cast<std::int32_t>(advance);
+        keys             = table->require("keys").asStringArray();
+        for (const toml::Value& v : table->require("maxWidths").asArray()) {
+            widths.push_back(v.asInteger());
+        }
+    } catch (const toml::TomlError& error) {
+        report(diagnostics, std::string{recipePath}, error.line(), recipeWrapMalformed, error.what(),
+               "[wrap] needs 'lineAdvance' and parallel 'keys' and 'maxWidths' arrays.");
+        return false;
+    }
+    if (keys.empty() || keys.size() != widths.size()) {
+        report(diagnostics, std::string{recipePath}, 0, recipeWrapMalformed,
+               std::format("[wrap] has {} keys and {} maxWidths", keys.size(), widths.size()),
+               "The two arrays are parallel and non-empty.");
+        return false;
+    }
+    for (std::size_t i = 0; i < keys.size(); ++i) {
+        const bool known = std::ranges::any_of(recipe.strings, [&](const TextString& s) { return s.key == keys[i]; });
+        if (!known) {
+            report(diagnostics, std::string{recipePath}, 0, recipeWrapMalformed,
+                   std::format("[wrap] names '{}', which is not a [strings] key", keys[i]));
+            return false;
+        }
+        if (std::ranges::count(keys, keys[i]) != 1) {
+            report(diagnostics, std::string{recipePath}, 0, recipeWrapMalformed,
+                   std::format("[wrap] names the key '{}' twice", keys[i]));
+            return false;
+        }
+        if (widths[i] <= 0 || widths[i] > std::numeric_limits<std::int16_t>::max()) {
+            report(diagnostics, std::string{recipePath}, 0, recipeWrapMalformed,
+                   std::format("[wrap] maxWidth for '{}' is {}, which is not in 1..32767", keys[i], widths[i]));
+            return false;
+        }
+        spec.keys.push_back(keys[i]);
+        spec.maxWidths.push_back(static_cast<std::int32_t>(widths[i]));
+    }
+    recipe.wrap = std::move(spec);
+    return true;
+}
+
+/**
  * @brief Reads a text recipe's `[strings]` table and its `[package] font` key into `recipe`.
  *
  * Both are optional together and required together. A recipe with neither is the S1 shape - a
@@ -488,7 +567,7 @@ namespace {
         }
         recipe.strings.push_back(TextString{.key = keys[i], .text = values[i]});
     }
-    return true;
+    return parseWrap(document, recipe, recipePath, diagnostics);
 }
 
 }  // namespace
@@ -1168,7 +1247,121 @@ constexpr std::array<RepertoireRange, 9> v1Repertoire{{
     });
 }
 
+/// Whether a hyphen followed by `point` is a break opportunity: only before a letter or a digit.
+/// ASCII is tested exactly; outside it every code point of the v1 repertoire at or above U+00C0 is a
+/// letter except the two Latin-1 operators, and U+00A0..U+00BF are punctuation and symbols.
+[[nodiscard]] constexpr bool startsWord(char32_t point) noexcept {
+    if (point < 0x80) {
+        return (point >= U'0' && point <= U'9') || (point >= U'A' && point <= U'Z') || (point >= U'a' && point <= U'z');
+    }
+    return point >= 0x00C0 && point != 0x00D7 && point != 0x00F7;
+}
+
+/**
+ * @brief Splits a string into lines no wider than `maxWidth` pixels (#402, F9).
+ *
+ * The rule is a deliberately small subset of UAX #14 and is the whole algorithm:
+ *
+ *  1. A break is allowed after a run of U+0020 spaces and after U+002D (hyphen-minus) when a
+ *     letter or digit follows. Nothing else is a break opportunity: no mid-word break, no
+ *     hyphenation, no no-break handling beyond U+00A0 simply not being a space.
+ *  2. Lines are filled greedily: a chunk joins the current line when the line, ending at the
+ *     chunk's last visible glyph, still fits. Spaces at a line's end are dropped, never drawn.
+ *  3. A chunk that does not fit on a line by itself is a build error. It is never split, truncated
+ *     or ellipsised: a clinical word with a hole in it is worse than a stopped build.
+ *
+ * It is integer arithmetic over the committed font package's advances and kerning, in code-point
+ * order, so the same inputs give the same bytes on every toolchain (ADR-007). Width is the larger of the pen advance and the ink span, measured with
+ * the same rounding `positionRun()` places glyphs with.
+ */
+[[nodiscard]] std::optional<std::vector<std::pair<std::size_t, std::size_t>>>
+breakLines(const fontpkg::FontPackage& font, const std::vector<char32_t>& points, std::int32_t maxWidth,
+           std::string_view key, std::string_view recipePath, std::vector<cli::Diagnostic>& diagnostics) {
+    // How wide [begin, end) is as a line: the larger of the pen after its last glyph and the span of
+    // the ink its glyph bitmaps paint, both in pixels. The ink term is what the text budget measures a
+    // box against, so a glyph overhanging its advance cannot make an accepted line fail that check. A
+    // glyph the font lacks counts as zero: positionRun() refuses it with its own diagnostic.
+    const auto widthPx = [&](std::size_t begin, std::size_t end) {
+        std::int64_t pen = 0;
+        std::int64_t inkLeft{0};
+        std::int64_t inkRight{0};
+        bool         inked{false};
+        for (std::size_t i = begin; i < end; ++i) {
+            const fontpkg::GlyphRecord* glyph = font.find(points[i]);
+            if (glyph != nullptr) {
+                if (!glyph->isBlank() && pen >= 0) {
+                    const std::int64_t x = toPixels(pen, font.pixelSize, font.unitsPerEm) + glyph->bitmapOriginX;
+                    inkLeft              = inked ? std::min(inkLeft, x) : x;
+                    inkRight             = inked ? std::max(inkRight, x + glyph->width) : x + glyph->width;
+                    inked                = true;
+                }
+                pen += glyph->advanceWidth;
+            }
+            if (i + 1 < end) {
+                pen += font.kerningFor(points[i], points[i + 1]);
+            }
+        }
+        const std::int64_t advance = pen < 0 ? std::int64_t{0} : toPixels(pen, font.pixelSize, font.unitsPerEm);
+        return std::max(advance, inked ? inkRight - inkLeft : std::int64_t{0});
+    };
+
+    struct Chunk {
+        std::size_t begin;
+        std::size_t visibleEnd;  // one past the last non-space code point
+        std::size_t end;         // one past the trailing spaces
+    };
+    std::vector<Chunk> chunks;
+    std::size_t i = 0;
+    if (!points.empty() && points[0] == U' ') {
+        // Indentation is not something this breaker can honour: it would either be dropped, changing
+        // the text, or kept on a line it did not choose. Refused so the author removes it.
+        report(diagnostics, std::string{recipePath}, 0, recipeWrapMalformed,
+               std::format("the wrapped value for '{}' begins with a space", key),
+               "A wrapped string may not start with spaces; remove them, or leave the key out of [wrap].");
+        return std::nullopt;
+    }
+    while (i < points.size()) {
+        const std::size_t begin = i;
+        while (i < points.size() && points[i] != U' ') {
+            const bool hyphenBreak = points[i] == U'-' && i > begin && i + 1 < points.size() && startsWord(points[i + 1]);
+            ++i;
+            if (hyphenBreak) {
+                break;
+            }
+        }
+        const std::size_t visibleEnd = i;
+        while (i < points.size() && points[i] == U' ') {
+            ++i;
+        }
+        chunks.push_back(Chunk{begin, visibleEnd, i});
+    }
+    if (chunks.empty()) {
+        return std::vector<std::pair<std::size_t, std::size_t>>{{std::size_t{0}, points.size()}};
+    }
+
+    std::vector<std::pair<std::size_t, std::size_t>> lines;
+    std::size_t first = 0;
+    while (first < chunks.size()) {
+        if (widthPx(chunks[first].begin, chunks[first].visibleEnd) > maxWidth) {
+            report(diagnostics, std::string{recipePath}, 0, wordTooWide,
+                   std::format("in the value for '{}', the word at code point {} needs {}px and the line is {}px",
+                               key, chunks[first].begin, widthPx(chunks[first].begin, chunks[first].visibleEnd), maxWidth),
+                   "A word is never split or truncated. Widen the box, or use a shorter word in this locale.");
+            return std::nullopt;
+        }
+        std::size_t last = first;
+        while (last + 1 < chunks.size() && widthPx(chunks[first].begin, chunks[last + 1].visibleEnd) <= maxWidth) {
+            ++last;
+        }
+        lines.emplace_back(chunks[first].begin, chunks[last].visibleEnd);
+        first = last + 1;
+    }
+    return lines;
+}
+
 [[nodiscard]] std::optional<std::vector<std::byte>> positionRun(const fontpkg::FontPackage& font, const TextString& entry,
+                                                                 const std::optional<std::int32_t>& wrapWidth,
+                                                                 std::int32_t lineAdvance,
                                                                  std::string_view recipePath,
                                                                  std::vector<cli::Diagnostic>& diagnostics) {
     const auto points = decodeUtf8(entry.text);
@@ -1180,9 +1373,33 @@ constexpr std::array<RepertoireRange, 9> v1Repertoire{{
 
     std::vector<std::byte> records;
     records.reserve(points->size() * text::recordSize);
-    std::int64_t pen = 0;  // font units
 
-    for (std::size_t i = 0; i < points->size(); ++i) {
+    // One half-open range of code points per line. Without a wrap width this is the whole string
+    // and the loop below is what it always was.
+    std::vector<std::pair<std::size_t, std::size_t>> lines;
+    if (wrapWidth.has_value()) {
+        auto broken = breakLines(font, *points, *wrapWidth, entry.key, recipePath, diagnostics);
+        if (!broken.has_value()) {
+            return std::nullopt;
+        }
+        lines = std::move(*broken);
+    } else {
+        lines.emplace_back(std::size_t{0}, points->size());
+    }
+
+    for (std::size_t lineIndex = 0; lineIndex < lines.size(); ++lineIndex) {
+    const std::int64_t lineY = static_cast<std::int64_t>(lineIndex) * lineAdvance;
+    if (lineY > std::numeric_limits<std::int16_t>::max()) {
+        report(diagnostics, std::string{recipePath}, 0, runTooWide,
+               std::format("the value for '{}' reaches y={}px, past the {}px a v1 record can hold", entry.key, lineY,
+                           std::numeric_limits<std::int16_t>::max()),
+               "Shorten the string or the line advance.");
+        return std::nullopt;
+    }
+    std::int64_t pen = 0;  // font units, restarted on every line
+    const auto [lineBegin, lineEnd] = lines[lineIndex];
+
+    for (std::size_t i = lineBegin; i < lineEnd; ++i) {
         const char32_t point = (*points)[i];
 
         // Asked before `find()`, on purpose. A code point outside the model is refused whether or
@@ -1243,12 +1460,13 @@ constexpr std::array<RepertoireRange, 9> v1Repertoire{{
         // y is the baseline, and it is zero for every record this baker writes: a run's own origin
         // is its baseline, and where the run sits on a screen is the emitter's decision, applied as
         // `originY` at draw time. A baker that baked a y offset in would be deciding layout.
-        appendRecord(records, packageIndex, static_cast<std::int16_t>(x), std::int16_t{0});
+        appendRecord(records, packageIndex, static_cast<std::int16_t>(x), static_cast<std::int16_t>(lineY));
 
         pen += glyph->advanceWidth;
-        if (i + 1 < points->size()) {
+        if (i + 1 < lineEnd) {
             pen += font.kerningFor(point, (*points)[i + 1]);
         }
+    }
     }
     return records;
 }
@@ -1284,7 +1502,14 @@ std::optional<BakeOutputs> run(const Recipe& recipe, std::string_view recipePath
     package.sidecarPath = recipe.sidecar;
 
     for (const TextString& entry : recipe.strings) {
-        auto records = positionRun(font->package, entry, recipePath, diagnostics);
+        std::optional<std::int32_t> wrapWidth;
+        if (recipe.wrap.has_value()) {
+            const auto found = std::ranges::find(recipe.wrap->keys, entry.key);
+            if (found != recipe.wrap->keys.end()) {
+                wrapWidth = recipe.wrap->maxWidths[static_cast<std::size_t>(found - recipe.wrap->keys.begin())];
+            }
+        }
+        auto records = positionRun(font->package, entry, wrapWidth, recipe.wrap.has_value() ? recipe.wrap->lineAdvance : 0, recipePath, diagnostics);
         if (!records.has_value()) {
             return std::nullopt;
         }

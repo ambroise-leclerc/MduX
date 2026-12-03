@@ -239,6 +239,10 @@ struct TextMeasurement {
     std::string textKey;
     std::string locale;
     TextExtent  extent{};
+    /// The most lines any approved locale's run for this key occupies (#402): one for every
+    /// single-line text, which is every text before F9. Lines are the distinct baselines in the run's
+    /// records - a count the baker's build-time breaking produced, never one computed on a device.
+    std::int64_t lines{1};
 };
 
 /**

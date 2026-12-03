@@ -45,12 +45,18 @@
       "byteOffset": 348,
       "id": "STR-EM-FREEZE",
       "sha256": "3c080315d58b490f5eccb3fe39f9b7d17466bd8b80cdd856be26e048b9c22a7f"
+    },
+    {
+      "byteLength": 528,
+      "byteOffset": 378,
+      "id": "STR-EM-NOTICE",
+      "sha256": "732ccc5ed978e234f738ac07e2f0976c813cdc640fdb1afba8fb4c7d644ba68d"
     }
   ],
   "schemaVersion": 1,
   "sidecar": {
-    "byteLength": 378,
+    "byteLength": 906,
     "path": "runs.bin",
-    "sha256": "ed62f1e96298a3d3b55a32ba24606cff7076e53058295f53ae289a85a5292ccf"
+    "sha256": "7715c833293cd35971ac62ab40b7c5c323b74a8650aa7ff059d3bf5a7da62e7c"
   }
 }
