@@ -183,7 +183,7 @@ private:
                 }
                 annotations.push_back(std::move(*annotation));
             }
-            return parseNodeInto(screen.nodes, std::move(annotations), /*insideRow=*/false);
+            return parseNodeInto(screen.nodes, std::move(annotations), Nesting{});
         }
         if (!at(TokenKind::Identifier)) {
             report(Code::UnexpectedToken,
@@ -199,7 +199,7 @@ private:
         if (word == "surface") {
             return parseSurface(screen);
         }
-        return parseNodeInto(screen.nodes, {}, /*insideRow=*/false);
+        return parseNodeInto(screen.nodes, {}, Nesting{});
     }
 
     bool parseLayout(ast::Screen& screen) {
@@ -286,8 +286,24 @@ private:
         return annotation;
     }
 
+    /// Where a node sits: how many containers enclose it, and whether one of them is a Row.
+    struct Nesting {
+        std::size_t containers{0};
+        bool        insideRow{false};
+    };
+
+    /// The most containers one node may be inside (A2-DRAFT-A6). Layout is solved in one recursive
+    /// pass over a tree this deep, so the bound is what keeps that pass, and every later walk,
+    /// finite for any source.
+    static constexpr std::size_t maxContainerDepth = 4;
+
+    /// `Row` is the pinned container; `Column`, `Grid` and `Overlay` are local extensions.
+    [[nodiscard]] static bool isContainer(std::string_view component) noexcept {
+        return component == "Row" || component == "Column" || component == "Grid" || component == "Overlay";
+    }
+
     bool parseNodeInto(std::vector<ast::Node>& into, std::vector<ast::Annotation> annotations,
-                       bool insideRow) {
+                       Nesting nesting) {
         if (rejectIfForbidden()) {
             return false;
         }
@@ -301,13 +317,28 @@ private:
         node.position = ast::Position{.line = component->line, .column = component->column};
         node.annotations = std::move(annotations);
 
-        const bool isRow = node.component == "Row";
-        if (isRow && insideRow) {
+        const bool isRow       = node.component == "Row";
+        const bool container   = isContainer(node.component);
+        if (isRow && nesting.insideRow) {
             // ADR-011 decision 5: a solver restriction, not a budget one. The hint says so, and
-            // deliberately does not borrow the budget argument, which does not apply here.
+            // deliberately does not borrow the budget argument, which does not apply here. A Row
+            // anywhere under a Row is refused, not only a direct child, so the pinned rule keeps
+            // its meaning now that a Row can hold a Column.
             diagnostics_.push_back(diagnose(
                 Code::NestedRow, file_, node.position.line, node.position.column,
                 "a Row cannot contain another Row"));
+        }
+        Nesting inner = nesting;
+        if (container) {
+            inner.containers = nesting.containers + 1;
+            inner.insideRow  = nesting.insideRow || isRow;
+            if (inner.containers > maxContainerDepth) {
+                diagnostics_.push_back(diagnose(
+                    Code::UnexpectedToken, file_, node.position.line, node.position.column,
+                    std::format("'{}' nests containers {} deep; at most {} are allowed",
+                                node.component, inner.containers, maxContainerDepth),
+                    "flatten the screen: layout is solved in one pass over a tree of bounded depth"));
+            }
         }
 
         if (expect(TokenKind::LBrace, "'{' after the component name") == nullptr) {
@@ -319,25 +350,31 @@ private:
                 recover();
                 continue;
             }
-            // A nested component inside a Row is `Identifier {`; a field is `Identifier :`.
-            if (isRow && at(TokenKind::Identifier) && peekIsBrace()) {
-                if (!parseNodeInto(node.children, {}, /*insideRow=*/true)) {
+            // A nested component inside a container is `Identifier {`; a field is `Identifier :`.
+            if (container && at(TokenKind::Identifier) && peekIsBrace()) {
+                if (inner.containers > maxContainerDepth) {
+                    // Already reported at the container; stop descending so a hostile source
+                    // cannot make the parser recurse deeper than the bound.
+                    recover();
+                    continue;
+                }
+                if (!parseNodeInto(node.children, {}, inner)) {
                     recover();
                 }
                 continue;
             }
             if (at(TokenKind::At)) {
-                // Only a Row has children. The unannotated branch above already enforced that;
-                // this one did not, so `Card { @x Label { } }` was accepted and - worse -
+                // Only a container has children. The unannotated branch above already enforced
+                // that; this one did not, so `Card { @x Label { } }` was accepted and - worse -
                 // `Card { @x Row { } }` placed a Row at depth two with no MEDUI-E015, because the
                 // annotated path also passed insideRow=false. Reported independently by three
                 // reviewers on #209, and the AST contract in Ast.cppm says children is non-empty
-                // only for Row, which #194's single-pass solver relies on.
-                if (!isRow) {
+                // only for a container, which the layout solver relies on.
+                if (!container) {
                     report(Code::UnexpectedToken,
                            std::format("'{}' cannot contain another component", node.component),
-                           "only a Row holds child components; move this out, or make the parent "
-                           "a Row");
+                           "only a container (Row, Column, Grid or Overlay) holds child "
+                           "components; move this out, or make the parent a container");
                     recover();
                     continue;
                 }
@@ -348,8 +385,8 @@ private:
                     if (!annotation) { bad = true; break; }
                     childAnnotations.push_back(std::move(*annotation));
                 }
-                if (bad || !parseNodeInto(node.children, std::move(childAnnotations),
-                                          /*insideRow=*/true)) {
+                if (bad || inner.containers > maxContainerDepth
+                    || !parseNodeInto(node.children, std::move(childAnnotations), inner)) {
                     recover();
                 }
                 continue;

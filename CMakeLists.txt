@@ -591,6 +591,17 @@ mdux_compile_screen(
         generated/font/dejavu-ui/atlas.bin
 )
 
+# A screen of nested containers (issue #400, A6): a Column holding a Grid and an Overlay. It exists
+# to carry the local-extension containers (A2-DRAFT-A6) over the whole path - solved, baked,
+# byte-compared and rendered - and draws no text, so it names only the brand-mark image.
+mdux_compile_screen(
+    ID container-layout
+    RECIPE recipes/screen/container-layout.toml
+    SOURCES
+        generated/image/brand-mark/package.json
+        generated/image/brand-mark/pixels.rgba
+)
+
 # ...and the generated C++ for it (issue #201). Build-tree only, never committed. This is the last
 # link in the chain the epic set out to build: a `.medui` file becomes a committed artifact, the
 # artifact becomes `constexpr` C++, and a pixel test links that C++ and renders it - so the first

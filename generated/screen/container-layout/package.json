@@ -1,0 +1,127 @@
+{
+  "approvedImagePackages": [
+    {
+      "height": 72,
+      "packageId": "brand-mark",
+      "packageSha256": "f778b0361c8fd93b577094e505a328115f6d306451da0648c7e63d81e722eb22",
+      "width": 240
+    }
+  ],
+  "approvedTextPackages": [],
+  "budget": {
+    "maxCommands": 16,
+    "maxIndices": 768,
+    "maxVertices": 512
+  },
+  "id": "container-layout",
+  "kind": "screen",
+  "nodes": [
+    {
+      "bounds": {
+        "height": 384,
+        "width": 512,
+        "x": 8,
+        "y": 8
+      },
+      "id": "panel-background",
+      "kind": "Panel",
+      "spec": {
+        "colorToken": "Theme.Colors.TopbarBackground"
+      }
+    },
+    {
+      "bounds": {
+        "height": 168,
+        "width": 512,
+        "x": 8,
+        "y": 8
+      },
+      "id": "tiles-background",
+      "kind": "Panel",
+      "spec": {
+        "colorToken": "Theme.Colors.Neutral"
+      }
+    },
+    {
+      "bounds": {
+        "height": 72,
+        "width": 240,
+        "x": 14,
+        "y": 8
+      },
+      "id": "tile-a",
+      "kind": "Image",
+      "spec": {
+        "source": "brand-mark"
+      }
+    },
+    {
+      "bounds": {
+        "height": 72,
+        "width": 240,
+        "x": 274,
+        "y": 8
+      },
+      "id": "tile-b",
+      "kind": "Image",
+      "spec": {
+        "source": "brand-mark"
+      }
+    },
+    {
+      "bounds": {
+        "height": 72,
+        "width": 240,
+        "x": 14,
+        "y": 96
+      },
+      "id": "tile-c",
+      "kind": "Image",
+      "spec": {
+        "source": "brand-mark"
+      }
+    },
+    {
+      "bounds": {
+        "height": 100,
+        "width": 300,
+        "x": 114,
+        "y": 184
+      },
+      "id": "badge-background",
+      "kind": "Panel",
+      "spec": {
+        "colorToken": "Theme.Colors.Nominal"
+      }
+    },
+    {
+      "bounds": {
+        "height": 72,
+        "width": 240,
+        "x": 174,
+        "y": 212
+      },
+      "id": "badge-back",
+      "kind": "Image",
+      "spec": {
+        "source": "brand-mark"
+      }
+    },
+    {
+      "bounds": {
+        "height": 72,
+        "width": 240,
+        "x": 130,
+        "y": 190
+      },
+      "id": "badge-mark",
+      "kind": "Image",
+      "spec": {
+        "source": "brand-mark"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "surfaceHeight": 400,
+  "surfaceWidth": 528
+}

@@ -99,8 +99,9 @@ needs are in [`dictionary-extension/`](dictionary-extension/README.md).
 
 | Entry | Draft record | Upstream state | Introduced by |
 |---|---|---|---|
-
-There are none: every entry in the dictionary is defined by the pinned release.
+| `Column` | [A2-DRAFT-A6](dictionary-extension/A2-DRAFT-A6-layout.md) | drafted, not filed | A6 (#400) |
+| `Grid` | [A2-DRAFT-A6](dictionary-extension/A2-DRAFT-A6-layout.md) | drafted, not filed | A6 (#400) |
+| `Overlay` | [A2-DRAFT-A6](dictionary-extension/A2-DRAFT-A6-layout.md) | drafted, not filed | A6 (#400) |
 
 ## Review disposition
 

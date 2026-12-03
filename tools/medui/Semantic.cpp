@@ -35,6 +35,31 @@ constexpr std::array rowFields{field("id", true, Identifier),
                                field("height", true, Size),
                                field("spacing", false, Size),
                                field("background", false, ColorToken)};
+// Local extensions (A2-DRAFT-A6): containers that nest. A container has no `position`, so it is
+// always in flow; its children may be positioned, as a Row's may.
+constexpr std::array columnFields{field("id", true, Identifier),
+                                  field("width", true, Size),
+                                  field("height", true, Size),
+                                  field("spacing", false, Size),
+                                  field("background", false, ColorToken),
+                                  field("align", false, AlignName),
+                                  field("distribute", false, DistributeName),
+                                  field("requirement", false, String)};
+constexpr std::array gridFields{field("id", true, Identifier),
+                                field("width", true, Size),
+                                field("height", true, Size),
+                                field("columns", true, Number),
+                                field("spacing", false, Size),
+                                field("background", false, ColorToken),
+                                field("align", false, AlignName),
+                                field("requirement", false, String)};
+constexpr std::array overlayFields{field("id", true, Identifier),
+                                   field("width", true, Size),
+                                   field("height", true, Size),
+                                   field("background", false, ColorToken),
+                                   field("align", false, AlignName),
+                                   field("valign", false, VerticalAlignName),
+                                   field("requirement", false, String)};
 constexpr std::array criticalButtonFields{field("id", true, Identifier),
                                           field("requirement", true, String),
                                           field("width", true, Size),
@@ -104,9 +129,12 @@ constexpr std::array textInputFields{field("id", true, Identifier),
                                      field("charset", false, Identifier),
                                      field("requirement", false, String)};
 
-constexpr std::array<ComponentRule, 11> componentRules{
+constexpr std::array<ComponentRule, 14> componentRules{
     {
      {"Row", rowFields},
+     {"Column", columnFields},
+     {"Grid", gridFields},
+     {"Overlay", overlayFields},
      {"CriticalButton", criticalButtonFields},
      {"Button", buttonFields},
      {"VulkanViewport", viewportFields},
@@ -165,6 +193,9 @@ constexpr std::array<ComponentRule, 11> componentRules{
             return value.kind == ast::ValueKind::Number && value.number > 0;
         case ClockFormatName:
         case SystemEventName:
+        case AlignName:
+        case DistributeName:
+        case VerticalAlignName:
             // Kind only. Membership is a separate check, so that a non-member is reported as one
             // rather than as a value of the wrong kind.
             return value.kind == ast::ValueKind::Identifier;
@@ -179,6 +210,12 @@ constexpr std::array<ComponentRule, 11> componentRules{
             return mdux::medui::clockFormatFromWire(text).has_value();
         case SystemEventName:
             return mdux::medui::systemEventFromWire(text).has_value();
+        case AlignName:
+            return text == "Start" || text == "Center" || text == "End";
+        case DistributeName:
+            return text == "Start" || text == "Center" || text == "End" || text == "SpaceBetween";
+        case VerticalAlignName:
+            return text == "Top" || text == "Center" || text == "Bottom";
         default:
             return true;
     }
@@ -191,6 +228,12 @@ constexpr std::array<ComponentRule, 11> componentRules{
             return "TimeSeconds, DateTimeSeconds";
         case SystemEventName:
             return "NoOp, TriggerHalt";
+        case AlignName:
+            return "Start, Center, End";
+        case DistributeName:
+            return "Start, Center, End, SpaceBetween";
+        case VerticalAlignName:
+            return "Top, Center, Bottom";
         default:
             return {};
     }
@@ -220,6 +263,9 @@ constexpr std::array<ComponentRule, 11> componentRules{
             return "a positive integer";
         case ClockFormatName:
         case SystemEventName:
+        case AlignName:
+        case DistributeName:
+        case VerticalAlignName:
             return "a named value";
     }
     return "the field's declared value domain";

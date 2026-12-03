@@ -751,17 +751,13 @@ bool needsTextBudget(const ast::Screen& screen) {
         return false;
     };
 
-    for (const ast::Node& node : screen.nodes) {
-        if (carriesMeasurableText(node)) {
-            return true;
-        }
-        for (const ast::Node& child : node.children) {
-            if (carriesMeasurableText(child)) {
-                return true;
-            }
-        }
-    }
-    return false;
+    // Containers nest (A2-DRAFT-A6), so the walk is recursive; the parser bounds its depth.
+    const auto any = [&carriesMeasurableText](const auto& self, std::span<const ast::Node> nodes) -> bool {
+        return std::ranges::any_of(nodes, [&](const ast::Node& node) {
+            return carriesMeasurableText(node) || self(self, node.children);
+        });
+    };
+    return any(any, screen.nodes);
 }
 
 }  // namespace mdux::tools::medui

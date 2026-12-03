@@ -102,6 +102,28 @@
     {
       "bakes": [
         {
+          "id": "container-layout",
+          "kind": "screen",
+          "outputs": [
+            "goldens.json",
+            "package.json",
+            "report.json",
+            "verification.json"
+          ],
+          "recipe": "recipes/screen/container-layout.toml",
+          "sources": [
+            "generated/image/brand-mark/package.json",
+            "generated/image/brand-mark/pixels.rgba",
+            "generated/shader/mdux-ui/package.json",
+            "generated/shader/mdux-ui/shaders.spv",
+            "recipes/screen/container-layout/ContainerLayout.medui"
+          ],
+          "toolchain": [
+            "mdux-meduic",
+            "mdux-verify-bake"
+          ]
+        },
+        {
           "id": "endoscope-monitor",
           "kind": "screen",
           "outputs": [
@@ -643,6 +665,28 @@
     },
     {
       "bakes": [
+        {
+          "id": "container-layout",
+          "kind": "screen",
+          "outputs": [
+            "goldens.json",
+            "package.json",
+            "report.json",
+            "verification.json"
+          ],
+          "recipe": "recipes/screen/container-layout.toml",
+          "sources": [
+            "generated/image/brand-mark/package.json",
+            "generated/image/brand-mark/pixels.rgba",
+            "generated/shader/mdux-ui/package.json",
+            "generated/shader/mdux-ui/shaders.spv",
+            "recipes/screen/container-layout/ContainerLayout.medui"
+          ],
+          "toolchain": [
+            "mdux-meduic",
+            "mdux-verify-bake"
+          ]
+        },
         {
           "id": "endoscope-monitor",
           "kind": "screen",

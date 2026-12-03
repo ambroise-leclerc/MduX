@@ -136,6 +136,12 @@ template <typename Enum, typename Name>
             return "ClockFormatName";
         case FieldDomain::SystemEventName:
             return "SystemEventName";
+        case FieldDomain::AlignName:
+            return "AlignName";
+        case FieldDomain::DistributeName:
+            return "DistributeName";
+        case FieldDomain::VerticalAlignName:
+            return "VerticalAlignName";
     }
     return {};
 }
@@ -171,6 +177,12 @@ template <typename Enum, typename Name>
             return "a member of namedValues.format";
         case FieldDomain::SystemEventName:
             return "a member of namedValues.on_press";
+        case FieldDomain::AlignName:
+            return "a member of namedValues.align";
+        case FieldDomain::DistributeName:
+            return "a member of namedValues.distribute";
+        case FieldDomain::VerticalAlignName:
+            return "a member of namedValues.valign";
     }
     return {};
 }
@@ -272,6 +284,65 @@ constexpr std::string_view rowNested = "Screen Banded {\n"
 
 constexpr std::array                                       rowAccepts{rowAccept};
 constexpr std::array<std::pair<std::string_view, Code>, 1> rowRejects{{{rowNested, Code::NestedRow}}};
+
+constexpr std::string_view containerAccept = "Screen Nested {\n"
+                                             "    layout: Vertical { spacing: 0px; padding: 0px; }\n"
+                                             "    Column {\n"
+                                             "        id: panel;\n"
+                                             "        width: Fill;\n"
+                                             "        height: 200px;\n"
+                                             "        spacing: 4px;\n"
+                                             "        align: Center;\n"
+                                             "        Grid {\n"
+                                             "            id: tiles;\n"
+                                             "            width: Fill;\n"
+                                             "            height: 100px;\n"
+                                             "            columns: 2;\n"
+                                             "            Label {\n"
+                                             "                id: first;\n"
+                                             "                width: Fill;\n"
+                                             "                height: Fill;\n"
+                                             "                text: t(\"STR-LABEL\");\n"
+                                             "                color: Theme.Colors.Title;\n"
+                                             "            }\n"
+                                             "        }\n"
+                                             "    }\n"
+                                             "}\n";
+
+// Row inside a Column inside a Row: the pinned rule is about any Row under a Row, not only a child.
+constexpr std::string_view containerRowUnderRow = "Screen Nested {\n"
+                                                  "    layout: Vertical { spacing: 0px; padding: 0px; }\n"
+                                                  "    Row {\n"
+                                                  "        id: outer;\n"
+                                                  "        height: 72px;\n"
+                                                  "        Column {\n"
+                                                  "            id: middle;\n"
+                                                  "            width: 100px;\n"
+                                                  "            height: 40px;\n"
+                                                  "            Row {\n"
+                                                  "                id: inner;\n"
+                                                  "                height: 20px;\n"
+                                                  "            }\n"
+                                                  "        }\n"
+                                                  "    }\n"
+                                                  "}\n";
+
+constexpr std::string_view containerTooDeep = "Screen Nested {\n"
+                                              "    layout: Vertical { spacing: 0px; padding: 0px; }\n"
+                                              "    Column { id: a; width: Fill; height: 90px;\n"
+                                              "     Column { id: b; width: Fill; height: 80px;\n"
+                                              "      Column { id: c; width: Fill; height: 70px;\n"
+                                              "       Column { id: d; width: Fill; height: 60px;\n"
+                                              "        Column { id: e; width: Fill; height: 50px; }\n"
+                                              "       }\n"
+                                              "      }\n"
+                                              "     }\n"
+                                              "    }\n"
+                                              "}\n";
+
+constexpr std::array                                       containerAccepts{containerAccept};
+constexpr std::array<std::pair<std::string_view, Code>, 2> containerRejects{
+    {{containerRowUnderRow, Code::NestedRow}, {containerTooDeep, Code::UnexpectedToken}}};
 
 constexpr std::string_view annotationAccept = "Screen Traced {\n"
                                               "    layout: Vertical { spacing: 0px; padding: 0px; }\n"
@@ -455,7 +526,7 @@ constexpr std::array<std::pair<std::string_view, Code>, 1> fieldRejects{{{fieldN
 constexpr std::array<std::pair<std::string_view, Code>, 1> colorRejects{{{colorUnknown, Code::UnknownColorToken}}};
 constexpr std::array<std::pair<std::string_view, Code>, 0> noRejects{};
 
-constexpr std::array<Production, 20> productions{
+constexpr std::array<Production, 21> productions{
     {{.name    = "screen",
       .rule    = "screen = \"Screen\" identifier \"{\" { screen-member } \"}\" ;",
       .note    = "The whole file is one screen. Its name is CamelCase; the recipe records the pairing "
@@ -470,19 +541,29 @@ constexpr std::array<Production, 20> productions{
       .accepts = surfaceAccepts,
       .rejects = surfaceRejects},
      {.name    = "component",
-      .rule    = "component = leaf-component | row ;",
-      .note    = "Only a Row takes children. Every other component is a leaf, which is why this is an "
-                 "alternation rather than one recursive rule - a rule that let any component nest "
-                 "would describe a language this parser rejects.",
+      .rule    = "component = leaf-component | row | container ;",
+      .note    = "Only a container takes children: Row, and the local extensions Column, Grid and "
+                 "Overlay. Every other component is a leaf, which is why this is an alternation "
+                 "rather than one recursive rule - a rule that let any component nest would "
+                 "describe a language this parser rejects.",
       .accepts = componentAccepts,
       .rejects = componentRejects},
      {.name    = "row",
       .rule    = "row = \"Row\" \"{\" { field | row-child } \"}\" ;",
-      .note    = "A single-level horizontal group, flattened at compile time. Its children are leaf "
-                 "components and may be annotated; a Row inside a Row is refused rather than "
-                 "flattened, because the solver has no second axis to give it.",
+      .note    = "A horizontal group, flattened at compile time. Its children may be annotated; a Row "
+                 "anywhere under a Row is refused rather than flattened, because the pinned "
+                 "contract has no nested Row. A Row may hold a Column, Grid or Overlay.",
       .accepts = rowAccepts,
       .rejects = rowRejects},
+     {.name    = "container",
+      .rule    = "container = ( \"Column\" | \"Grid\" | \"Overlay\" ) \"{\" { field | row-child } \"}\" ;",
+      .note    = "Local extensions (A2-DRAFT-A6), solved at compile time to absolute rectangles with "
+                 "integer arithmetic: a Column stacks its children, a Grid places them in `columns` "
+                 "equal cells, an Overlay places them over one box. They nest to four containers "
+                 "deep, and `align`/`distribute`/`valign` take logical `Start`/`End`, never "
+                 "left/right. Not part of the pinned contract, so never a conformance claim.",
+      .accepts = containerAccepts,
+      .rejects = containerRejects},
      {.name    = "annotation",
       .rule    = "annotation = \"@\" identifier [ \"(\" annotation-argument { \",\" annotation-argument } \")\" ] ;",
       .note    = "Precedes the node it annotates. @safety_critical(cv_check: [...]) is the one "
@@ -659,6 +740,18 @@ constexpr std::array<Production, 20> productions{
     json::Value section = json::Value::emptyObject();
     put(section, "format", spellings(members<mdux::medui::ClockFormat>(wire)));
     put(section, "on_press", spellings(members<mdux::medui::SystemEvent>(wire)));
+    // Local extensions (A2-DRAFT-A6): sets only this compiler defines, listed because an author
+    // needs them in the same place as the contract's.
+    const auto literals = [](std::initializer_list<std::string_view> names) {
+        std::vector<json::Value> rows;
+        for (const std::string_view name : names) {
+            rows.push_back(text(name));
+        }
+        return json::Value::array(std::move(rows));
+    };
+    put(section, "align", literals({"Start", "Center", "End"}));
+    put(section, "distribute", literals({"Start", "Center", "End", "SpaceBetween"}));
+    put(section, "valign", literals({"Top", "Center", "Bottom"}));
     return section;
 }
 

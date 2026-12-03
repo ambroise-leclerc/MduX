@@ -1,0 +1,76 @@
+Screen ContainerLayout {
+    layout: Vertical { spacing: 8px; padding: 8px; }
+    surface: 528px, 400px;
+
+    // A Column holding a two-column Grid and an Overlay: the nested layout of A2-DRAFT-A6, solved at
+    // build time. Images are exact-size (S1 performs no runtime scaling), so every Image is the
+    // brand mark's own 240x72 and the containers are sized around it. It draws backgrounds and
+    // images and no text, so it needs no text package.
+    Column {
+        id: panel;
+        width: Fill;
+        height: Fill;
+        spacing: 8px;
+        background: Theme.Colors.TopbarBackground;
+        align: Center;
+
+        // Cells are (512 - 8) / 2 = 252px wide and (168 - 8) / 2 = 80px high; `align: Center`
+        // centres each 240px image in its cell.
+        Grid {
+            id: tiles;
+            width: Fill;
+            height: 168px;
+            columns: 2;
+            spacing: 8px;
+            background: Theme.Colors.Neutral;
+            align: Center;
+
+            Image {
+                id: tile-a;
+                width: 240px;
+                height: 72px;
+                source: img("brand-mark");
+            }
+
+            Image {
+                id: tile-b;
+                width: 240px;
+                height: 72px;
+                source: img("brand-mark");
+            }
+
+            Image {
+                id: tile-c;
+                width: 240px;
+                height: 72px;
+                source: img("brand-mark");
+            }
+        }
+
+        // Children of an Overlay overlap by design: `badge-back` is placed End/Bottom, and
+        // `badge-mark` is pinned over it at an absolute position inside the Overlay.
+        Overlay {
+            id: badge;
+            width: 300px;
+            height: 100px;
+            align: End;
+            valign: Bottom;
+            background: Theme.Colors.Nominal;
+
+            Image {
+                id: badge-back;
+                width: 240px;
+                height: 72px;
+                source: img("brand-mark");
+            }
+
+            Image {
+                id: badge-mark;
+                width: 240px;
+                height: 72px;
+                position: 130px, 190px;
+                source: img("brand-mark");
+            }
+        }
+    }
+}

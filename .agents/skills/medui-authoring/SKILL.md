@@ -194,8 +194,18 @@ Screen NeuroSense500 {
   way stays portable in both directions - which is the reason to write it this way.
 - `position` requires fixed `width` and `height`; `Fill` is flow-only, and combining them is a
   compile error in the reference implementation (#194 owns this check in MduX).
-- `Row { id; height; background?; spacing? }` is a single-level horizontal group, flattened at
-  compile time — it cannot nest another `Row`.
+- `Row { id; height; background?; spacing? }` is a horizontal group, flattened at compile time — a
+  `Row` anywhere under another `Row` is `MEDUI-E015`.
+- **Local-extension containers** (A2-DRAFT-A6, never part of a conformance claim): `Column`,
+  `Grid` and `Overlay` nest, to four containers deep, and are solved at compile time to absolute
+  rectangles with integer arithmetic. `align` (`Start | Center | End`), `distribute`
+  (`Start | Center | End | SpaceBetween`, a Column's free space) and `valign`
+  (`Top | Center | Bottom`, an Overlay) use **logical** edges, never left/right. A `Grid` takes
+  `columns: N` and fills equal cells row by row. Children of an `Overlay` overlap by design;
+  overlap anywhere else is `MEDUI-E051`. A container with `background:` emits a synthetic
+  `<id>-background` node, which `@safety_critical` on the container names for a golden (for `Bounds` only, children paint over the background; and a
+  container annotated without a `background:` is `MEDUI-E012`). `recipes/screen/container-layout/`
+  is the committed example.
 - Text is **always** `t("STR-KEY")` against an approved text package. Hardcoded strings are a
   compile error by design — the compiler validates every key against **every** approved locale and
   rejects a component whose bounds are narrower than the widest approved translation.
@@ -207,6 +217,9 @@ Screen NeuroSense500 {
 | Component | Required fields | Optional fields |
 |---|---|---|
 | `Row` | `id`, `height` | `spacing`, `background` |
+| `Column` *(local extension)* | `id`, `width`, `height` | `spacing`, `background`, `align`, `distribute`, `requirement` |
+| `Grid` *(local extension)* | `id`, `width`, `height`, `columns` | `spacing`, `background`, `align`, `requirement` |
+| `Overlay` *(local extension)* | `id`, `width`, `height` | `background`, `align`, `valign`, `requirement` |
 | `CriticalButton` | `id`, `requirement`, `width`, `height`, `label`, `color`, `on_press` | `position` |
 | `Button` | `id`, `width`, `height`, `label`, `color`, `source` | `position`, `requirement` |
 | `VulkanViewport` | `id`, `width`, `height`, `stream_source` | `position` |

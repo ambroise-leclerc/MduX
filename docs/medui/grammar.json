@@ -33,6 +33,136 @@
           "required": true
         },
         {
+          "domain": "Size",
+          "name": "width",
+          "required": true
+        },
+        {
+          "domain": "Size",
+          "name": "height",
+          "required": true
+        },
+        {
+          "domain": "Size",
+          "name": "spacing",
+          "required": false
+        },
+        {
+          "domain": "ColorToken",
+          "name": "background",
+          "required": false
+        },
+        {
+          "domain": "AlignName",
+          "name": "align",
+          "required": false
+        },
+        {
+          "domain": "DistributeName",
+          "name": "distribute",
+          "required": false
+        },
+        {
+          "domain": "String",
+          "name": "requirement",
+          "required": false
+        }
+      ],
+      "name": "Column"
+    },
+    {
+      "fields": [
+        {
+          "domain": "Identifier",
+          "name": "id",
+          "required": true
+        },
+        {
+          "domain": "Size",
+          "name": "width",
+          "required": true
+        },
+        {
+          "domain": "Size",
+          "name": "height",
+          "required": true
+        },
+        {
+          "domain": "Number",
+          "name": "columns",
+          "required": true
+        },
+        {
+          "domain": "Size",
+          "name": "spacing",
+          "required": false
+        },
+        {
+          "domain": "ColorToken",
+          "name": "background",
+          "required": false
+        },
+        {
+          "domain": "AlignName",
+          "name": "align",
+          "required": false
+        },
+        {
+          "domain": "String",
+          "name": "requirement",
+          "required": false
+        }
+      ],
+      "name": "Grid"
+    },
+    {
+      "fields": [
+        {
+          "domain": "Identifier",
+          "name": "id",
+          "required": true
+        },
+        {
+          "domain": "Size",
+          "name": "width",
+          "required": true
+        },
+        {
+          "domain": "Size",
+          "name": "height",
+          "required": true
+        },
+        {
+          "domain": "ColorToken",
+          "name": "background",
+          "required": false
+        },
+        {
+          "domain": "AlignName",
+          "name": "align",
+          "required": false
+        },
+        {
+          "domain": "VerticalAlignName",
+          "name": "valign",
+          "required": false
+        },
+        {
+          "domain": "String",
+          "name": "requirement",
+          "required": false
+        }
+      ],
+      "name": "Overlay"
+    },
+    {
+      "fields": [
+        {
+          "domain": "Identifier",
+          "name": "id",
+          "required": true
+        },
+        {
           "domain": "String",
           "name": "requirement",
           "required": true
@@ -622,10 +752,33 @@
     {
       "form": "a member of namedValues.on_press",
       "name": "SystemEventName"
+    },
+    {
+      "form": "a member of namedValues.align",
+      "name": "AlignName"
+    },
+    {
+      "form": "a member of namedValues.distribute",
+      "name": "DistributeName"
+    },
+    {
+      "form": "a member of namedValues.valign",
+      "name": "VerticalAlignName"
     }
   ],
   "language": "medui",
   "namedValues": {
+    "align": [
+      "Start",
+      "Center",
+      "End"
+    ],
+    "distribute": [
+      "Start",
+      "Center",
+      "End",
+      "SpaceBetween"
+    ],
     "format": [
       "TimeSeconds",
       "DateTimeSeconds"
@@ -633,6 +786,11 @@
     "on_press": [
       "NoOp",
       "TriggerHalt"
+    ],
+    "valign": [
+      "Top",
+      "Center",
+      "Bottom"
     ]
   },
   "productions": [
@@ -669,7 +827,7 @@
         "Screen WithLabel {\n    layout: Vertical { spacing: 0px; padding: 0px; }\n    Label {\n        id: title;\n        width: 120px;\n        height: 20px;\n        text: t(\"STR-TITLE\");\n        color: Theme.Colors.Title;\n    }\n}\n"
       ],
       "name": "component",
-      "note": "Only a Row takes children. Every other component is a leaf, which is why this is an alternation rather than one recursive rule - a rule that let any component nest would describe a language this parser rejects.",
+      "note": "Only a container takes children: Row, and the local extensions Column, Grid and Overlay. Every other component is a leaf, which is why this is an alternation rather than one recursive rule - a rule that let any component nest would describe a language this parser rejects.",
       "rejects": [
         {
           "code": "MEDUI-E011",
@@ -680,14 +838,14 @@
           "source": "Screen WithLabel {\n    layout: Vertical { spacing: 0px; padding: 0px; }\n    Label {\n        id: title;\n        width: 120px;\n        height: 20px;\n        color: Theme.Colors.Title;\n    }\n}\n"
         }
       ],
-      "rule": "component = leaf-component | row ;"
+      "rule": "component = leaf-component | row | container ;"
     },
     {
       "accepts": [
         "Screen Banded {\n    layout: Vertical { spacing: 0px; padding: 0px; }\n    Row {\n        id: topbar;\n        height: 72px;\n        Label {\n            id: title;\n            width: 120px;\n            height: 20px;\n            text: t(\"STR-TITLE\");\n            color: Theme.Colors.Title;\n        }\n    }\n}\n"
       ],
       "name": "row",
-      "note": "A single-level horizontal group, flattened at compile time. Its children are leaf components and may be annotated; a Row inside a Row is refused rather than flattened, because the solver has no second axis to give it.",
+      "note": "A horizontal group, flattened at compile time. Its children may be annotated; a Row anywhere under a Row is refused rather than flattened, because the pinned contract has no nested Row. A Row may hold a Column, Grid or Overlay.",
       "rejects": [
         {
           "code": "MEDUI-E015",
@@ -695,6 +853,24 @@
         }
       ],
       "rule": "row = \"Row\" \"{\" { field | row-child } \"}\" ;"
+    },
+    {
+      "accepts": [
+        "Screen Nested {\n    layout: Vertical { spacing: 0px; padding: 0px; }\n    Column {\n        id: panel;\n        width: Fill;\n        height: 200px;\n        spacing: 4px;\n        align: Center;\n        Grid {\n            id: tiles;\n            width: Fill;\n            height: 100px;\n            columns: 2;\n            Label {\n                id: first;\n                width: Fill;\n                height: Fill;\n                text: t(\"STR-LABEL\");\n                color: Theme.Colors.Title;\n            }\n        }\n    }\n}\n"
+      ],
+      "name": "container",
+      "note": "Local extensions (A2-DRAFT-A6), solved at compile time to absolute rectangles with integer arithmetic: a Column stacks its children, a Grid places them in `columns` equal cells, an Overlay places them over one box. They nest to four containers deep, and `align`/`distribute`/`valign` take logical `Start`/`End`, never left/right. Not part of the pinned contract, so never a conformance claim.",
+      "rejects": [
+        {
+          "code": "MEDUI-E015",
+          "source": "Screen Nested {\n    layout: Vertical { spacing: 0px; padding: 0px; }\n    Row {\n        id: outer;\n        height: 72px;\n        Column {\n            id: middle;\n            width: 100px;\n            height: 40px;\n            Row {\n                id: inner;\n                height: 20px;\n            }\n        }\n    }\n}\n"
+        },
+        {
+          "code": "MEDUI-E010",
+          "source": "Screen Nested {\n    layout: Vertical { spacing: 0px; padding: 0px; }\n    Column { id: a; width: Fill; height: 90px;\n     Column { id: b; width: Fill; height: 80px;\n      Column { id: c; width: Fill; height: 70px;\n       Column { id: d; width: Fill; height: 60px;\n        Column { id: e; width: Fill; height: 50px; }\n       }\n      }\n     }\n    }\n}\n"
+        }
+      ],
+      "rule": "container = ( \"Column\" | \"Grid\" | \"Overlay\" ) \"{\" { field | row-child } \"}\" ;"
     },
     {
       "accepts": [
