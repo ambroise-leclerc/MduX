@@ -62,7 +62,9 @@ with tempfile.TemporaryDirectory(prefix="mdux-proposal-test-") as work:
 
     # The served checkout: a real repository, so its refs, index and status can be compared later.
     root = work / "repo"
-    shutil.copytree(Path(repo) / "recipes/screen", root / "recipes/screen")
+    # The catalog lists recipes alphabetically and these scenarios are written around the endoscope
+    # monitor being the first, so the container-layout screen (#400) is left out of the copy.
+    shutil.copytree(Path(repo) / "recipes/screen", root / "recipes/screen", ignore=shutil.ignore_patterns("container-layout*"))
     shutil.copytree(Path(repo) / "generated", root / "generated")
     broken = root / "recipes/screen/broken.toml"
     broken.write_text((root / recipe).read_text().replace(source_path, "recipes/screen/broken.medui"))

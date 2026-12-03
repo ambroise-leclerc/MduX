@@ -30,7 +30,9 @@ with tempfile.TemporaryDirectory(prefix="mdux-preview-test-") as work:
     token_path.write_text(token)
     # Copy input fixtures: the service must never change the working repository.
     root = work / "repo"
-    shutil.copytree(Path(repo) / "recipes/screen", root / "recipes/screen")
+    # The catalog lists recipes alphabetically and these scenarios are written around the endoscope
+    # monitor being the first, so the container-layout screen (#400) is left out of the copy.
+    shutil.copytree(Path(repo) / "recipes/screen", root / "recipes/screen", ignore=shutil.ignore_patterns("container-layout*"))
     shutil.copytree(Path(repo) / "generated", root / "generated")
     env = dict(os.environ)
     if mode == "no-device":
