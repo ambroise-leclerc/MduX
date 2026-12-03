@@ -553,6 +553,34 @@ mdux_bake_artifact(
         shaders.spv
 )
 
+# A Tier 1 locale: Russian, which puts Cyrillic through the path (#401).
+mdux_bake_artifact(
+    KIND text
+    ID endoscope-monitor-ru-ru
+    TOOL mdux-textbake
+    RECIPE recipes/text/endoscope-monitor-ru-ru.toml
+    SOURCES
+        generated/font/dejavu-ui/package.json
+    OUTPUTS
+        package.json
+        report.json
+        runs.bin
+)
+
+# A Tier 1 locale: Vietnamese, whose letters carry stacked marks as precomposed glyphs (#401).
+mdux_bake_artifact(
+    KIND text
+    ID endoscope-monitor-vi-vn
+    TOOL mdux-textbake
+    RECIPE recipes/text/endoscope-monitor-vi-vn.toml
+    SOURCES
+        generated/font/dejavu-ui/package.json
+    OUTPUTS
+        package.json
+        report.json
+        runs.bin
+)
+
 # The first compiled screen (issue #198). Registered through mdux_compile_screen(), which is a thin
 # front for mdux_bake_artifact() - a screen earns the same build-tree bake, the same -update target
 # and the same evidence.screen.<id> byte comparison as a font or a shader, because nothing about a
@@ -581,6 +609,10 @@ mdux_compile_screen(
         # locales' runs, so a change to either must re-bake it (#318).
         generated/text/endoscope-monitor-fr-fr/package.json
         generated/text/endoscope-monitor-fr-fr/runs.bin
+        generated/text/endoscope-monitor-ru-ru/package.json
+        generated/text/endoscope-monitor-ru-ru/runs.bin
+        generated/text/endoscope-monitor-vi-vn/package.json
+        generated/text/endoscope-monitor-vi-vn/runs.bin
         generated/image/brand-mark/package.json
         generated/image/brand-mark/pixels.rgba
         # The atlas, for the same reason applied to the second stage (#254): `loadLocale()` reads

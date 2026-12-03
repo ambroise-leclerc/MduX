@@ -144,6 +144,10 @@
             "generated/text/endoscope-monitor-en-us/runs.bin",
             "generated/text/endoscope-monitor-fr-fr/package.json",
             "generated/text/endoscope-monitor-fr-fr/runs.bin",
+            "generated/text/endoscope-monitor-ru-ru/package.json",
+            "generated/text/endoscope-monitor-ru-ru/runs.bin",
+            "generated/text/endoscope-monitor-vi-vn/package.json",
+            "generated/text/endoscope-monitor-vi-vn/runs.bin",
             "recipes/screen/endoscope-monitor/EndoscopeMonitor.medui"
           ],
           "toolchain": [
@@ -618,6 +622,38 @@
           "toolchain": [
             "mdux-textbake"
           ]
+        },
+        {
+          "id": "endoscope-monitor-ru-ru",
+          "kind": "text",
+          "outputs": [
+            "package.json",
+            "report.json",
+            "runs.bin"
+          ],
+          "recipe": "recipes/text/endoscope-monitor-ru-ru.toml",
+          "sources": [
+            "generated/font/dejavu-ui/package.json"
+          ],
+          "toolchain": [
+            "mdux-textbake"
+          ]
+        },
+        {
+          "id": "endoscope-monitor-vi-vn",
+          "kind": "text",
+          "outputs": [
+            "package.json",
+            "report.json",
+            "runs.bin"
+          ],
+          "recipe": "recipes/text/endoscope-monitor-vi-vn.toml",
+          "sources": [
+            "generated/font/dejavu-ui/package.json"
+          ],
+          "toolchain": [
+            "mdux-textbake"
+          ]
         }
       ],
       "diagnosticCodes": [
@@ -708,6 +744,10 @@
             "generated/text/endoscope-monitor-en-us/runs.bin",
             "generated/text/endoscope-monitor-fr-fr/package.json",
             "generated/text/endoscope-monitor-fr-fr/runs.bin",
+            "generated/text/endoscope-monitor-ru-ru/package.json",
+            "generated/text/endoscope-monitor-ru-ru/runs.bin",
+            "generated/text/endoscope-monitor-vi-vn/package.json",
+            "generated/text/endoscope-monitor-vi-vn/runs.bin",
             "recipes/screen/endoscope-monitor/EndoscopeMonitor.medui"
           ],
           "toolchain": [

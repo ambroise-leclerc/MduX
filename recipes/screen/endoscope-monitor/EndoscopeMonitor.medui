@@ -37,7 +37,7 @@ Screen EndoscopeMonitor {
         // approved locale, because a compiled screen is locale-free (ADR-011 as amended by #203).
         Label {
             id: screen-title;
-            width: 246px;
+            width: 242px;
             height: 72px;
             text: t("STR-EM-TITLE");
             color: Theme.Colors.Title;
@@ -122,14 +122,15 @@ Screen EndoscopeMonitor {
         // `Œ` is now the widest glyph), which is what the budget stage checks this box against - and
         // it fails the build if a wider font is ever baked under the same id. The box was 200px
         // while the font drew ASCII alone; #318 widened it to 214px and took the room from the
-        // title beside it.
+        // title beside it. The Tier 1 scripts (#401) made a wider glyph the widest, and 218px is what
+        // twelve cells and the caret column then need; the title gave up another four.
         //
         // Display and caret only in this repository's own runs; the assembled monitor loop (#318)
         // routes keystrokes through a `FieldEditor` bound to this node, and the host owns the
         // keyboard on a real device.
         TextInput {
             id: patient-id;
-            width: 214px;
+            width: 218px;
             height: 72px;
             source: "PATIENT_ID";
             max_length: 12;

@@ -1,0 +1,56 @@
+{
+  "atlas": "dejavu-ui",
+  "id": "endoscope-monitor-ru-ru",
+  "kind": "text",
+  "locale": "ru-RU",
+  "runs": [
+    {
+      "byteLength": 102,
+      "byteOffset": 0,
+      "id": "STR-EM-TITLE",
+      "sha256": "d6210ca290cc89794703ad73507e491b4e41b885a199aab8778993fbd2459d23"
+    },
+    {
+      "byteLength": 42,
+      "byteOffset": 102,
+      "id": "STR-EM-CLASS-0",
+      "sha256": "7c118d1a488b89e64cffc5301b931e359202d41f80dcbe884635f0a3be5c2398"
+    },
+    {
+      "byteLength": 42,
+      "byteOffset": 144,
+      "id": "STR-EM-CLASS-1",
+      "sha256": "f2a76bfd6f2d4692d1a4d545dac2829140b14a226a8c8d22c2c4f78e611d51c2"
+    },
+    {
+      "byteLength": 42,
+      "byteOffset": 186,
+      "id": "STR-EM-CLASS-2",
+      "sha256": "3752b0feae0e36a5eabf8c7917e5397c777b102088a5c528eff20acd6fdb920e"
+    },
+    {
+      "byteLength": 42,
+      "byteOffset": 228,
+      "id": "STR-EM-CLASS-3",
+      "sha256": "e6d902e36719b88bd39be56bb62162a52497b66a8ed186540f04e8ae037ec272"
+    },
+    {
+      "byteLength": 24,
+      "byteOffset": 270,
+      "id": "STR-EM-HALT",
+      "sha256": "097e206e502dff4754290884dd505a4d1823df7e9f52810220566b3c5186cb58"
+    },
+    {
+      "byteLength": 54,
+      "byteOffset": 294,
+      "id": "STR-EM-FREEZE",
+      "sha256": "31893ede747b985a47a5ec966fd6139b4639f2ff8b2325f33949311cbd8e0c2a"
+    }
+  ],
+  "schemaVersion": 1,
+  "sidecar": {
+    "byteLength": 348,
+    "path": "runs.bin",
+    "sha256": "4f0a483497489dab647ab46e6abd5030f987a362e8e6fd06d3fd9b6dd1a571bf"
+  }
+}

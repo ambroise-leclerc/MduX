@@ -72,7 +72,7 @@ pixelSize = 16
 # the same as a font a manufacturer approved for that locale. `fr-FR` was added by #318, together
 # with the `latin1-accented` charset range its text package needs.
 [locales]
-ids = ["en-US", "fr-FR"]
+ids = ["en-US", "fr-FR", "vi-VN", "ru-RU"]
 
 # The character set, as parallel arrays of scalars.
 #
@@ -81,10 +81,12 @@ ids = ["en-US", "fr-FR"]
 # shape recipes/model/ecg-demo.toml uses for its layers. The baker rejects a length mismatch by
 # name rather than truncating to the shortest array.
 [charset]
-names           = ["basic-latin-printable", "latin1-accented", "latin-extended-a-oe"]
-# Decimal, not hex: mdux.tools.toml's subset has no hexadecimal literals, and it says so rather
-# than guessing. 32..126 is U+0020..U+007E (space to tilde); 171..255 is U+00AB..U+00FF (the
-# guillemets « », the degree/section signs and the accented Latin-1 letters with the cedilla);
-# 338..339 is U+0152..U+0153 (OE / oe).
-firstCodePoints = [32, 171, 338]
-lastCodePoints  = [126, 255, 339]
+# Tier 1 (#401): basic Latin, Latin-1, the whole of Latin Extended-A, the Romanian comma-below
+# letters, the Vietnamese horns and Latin Extended Additional, Greek, and the Cyrillic of Russian and
+# Ukrainian. Every range is one DejaVu Sans maps, and the baker fails the bake on a code point the font
+# does not, so the list is checked rather than hoped. A stacked-mark letter such as `ẫ` is a
+# precomposed glyph here (a composite the baker flattens on the host), so no mark positioning is
+# needed to draw it; combining sequences are not in the set.
+names           = ["basic-latin-printable", "latin1-accented", "latin-extended-a", "latin-extended-b-o-horn", "latin-extended-b-u-horn", "latin-extended-b-comma-below", "latin-extended-additional", "greek-alpha-tonos", "greek-epsilon-to-iota-tonos", "greek-omicron-tonos", "greek-upsilon-tonos-to-rho", "greek-sigma-to-omega-tonos", "cyrillic-core", "cyrillic-ghe-upturn"]
+firstCodePoints = [32, 171, 256, 416, 431, 536, 7840, 902, 904, 908, 910, 931, 1024, 1168]
+lastCodePoints  = [126, 255, 383, 417, 432, 539, 7929, 902, 906, 908, 929, 974, 1119, 1169]

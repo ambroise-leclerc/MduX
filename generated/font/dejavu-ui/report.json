@@ -19,16 +19,73 @@
         "name": "latin1-accented"
       },
       {
-        "first": 338,
-        "last": 339,
-        "name": "latin-extended-a-oe"
+        "first": 256,
+        "last": 383,
+        "name": "latin-extended-a"
+      },
+      {
+        "first": 416,
+        "last": 417,
+        "name": "latin-extended-b-o-horn"
+      },
+      {
+        "first": 431,
+        "last": 432,
+        "name": "latin-extended-b-u-horn"
+      },
+      {
+        "first": 536,
+        "last": 539,
+        "name": "latin-extended-b-comma-below"
+      },
+      {
+        "first": 7840,
+        "last": 7929,
+        "name": "latin-extended-additional"
+      },
+      {
+        "first": 902,
+        "last": 902,
+        "name": "greek-alpha-tonos"
+      },
+      {
+        "first": 904,
+        "last": 906,
+        "name": "greek-epsilon-to-iota-tonos"
+      },
+      {
+        "first": 908,
+        "last": 908,
+        "name": "greek-omicron-tonos"
+      },
+      {
+        "first": 910,
+        "last": 929,
+        "name": "greek-upsilon-tonos-to-rho"
+      },
+      {
+        "first": 931,
+        "last": 974,
+        "name": "greek-sigma-to-omega-tonos"
+      },
+      {
+        "first": 1024,
+        "last": 1119,
+        "name": "cyrillic-core"
+      },
+      {
+        "first": 1168,
+        "last": 1169,
+        "name": "cyrillic-ghe-upturn"
       }
     ],
     "id": "dejavu-ui",
     "locale": "",
     "locales": [
       "en-US",
-      "fr-FR"
+      "fr-FR",
+      "vi-VN",
+      "ru-RU"
     ],
     "pixelSize": 16,
     "sidecar": "atlas.bin",
@@ -37,16 +94,16 @@
   "outputs": [
     {
       "path": "package.json",
-      "sha256": "36db1eed9e397ebf057f703116f683a5b47dd6d5e8ac9b39a2445cdc42b139e7"
+      "sha256": "f853b595980dafa689694c0dfcfc2969cfd4ee6914e27b45a4c4eeec17be2d10"
     },
     {
       "path": "atlas.bin",
-      "sha256": "2165bb30ffcf5ef98e33961a15f559f349cdd64dd80486984edbe0cebb3a14fc"
+      "sha256": "eff48bdf3b53a8e1511f74748e502082c1530889f0d2752d61f61ee2c64f9965"
     }
   ],
   "recipe": {
     "path": "recipes/font/dejavu-ui.toml",
-    "sha256": "b8dc825cc820d41deb0fcd0d359de8a4f5ee9460d75b230fca991c95b74742ff"
+    "sha256": "355b7fa8026bc6ea50483e994f7d4082656b91de11da980693661545391bc992"
   },
   "schemaVersion": 1,
   "tool": "mdux-textbake",

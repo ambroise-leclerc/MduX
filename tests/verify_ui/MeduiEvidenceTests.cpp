@@ -99,19 +99,19 @@ const mdux::spec::Register endoscopeMonitorEmitsAValidPassingEnvelope{
                           return;
                       }
 
-                      // Per approved locale (en-US and fr-FR since #318): 3 Bounds + 2 ColorHash +
-                      // 3 InkContainment map, and 3 LocalizedTextPresence outcomes are
+                      // Per approved locale (en-US, fr-FR, vi-VN and ru-RU since #318 and #401): 3 Bounds
+                      // + 2 ColorHash + 3 InkContainment map, and 3 LocalizedTextPresence outcomes are
                       // implementation-local (mdux.local/ink-coverage) and excluded. The screen
-                      // gained a text-bearing Clock and Button, and the second locale doubles every
-                      // scope - so 16 mapped obligations and 6 excluded across the two scopes.
-                      checks.expect(derived->excludedOutcomes == 6,
-                                    std::format("6 implementation-local outcomes excluded, saw {}", derived->excludedOutcomes));
+                      // gained a text-bearing Clock and Button, and each locale adds one scope - so
+                      // 32 mapped obligations and 12 excluded across the four scopes.
+                      checks.expect(derived->excludedOutcomes == 12,
+                                    std::format("12 implementation-local outcomes excluded, saw {}", derived->excludedOutcomes));
 
                       const json::Value& envelope     = derived->envelope;
                       const json::Value* obligations  = envelope.find("obligations");
                       const json::Value* rows         = envelope.find("rows");
-                      checks.expect(obligations != nullptr && rows != nullptr && obligations->elements().size() == 16 && rows->elements().size() == 16,
-                                    std::format("16 obligations and 16 rows, saw {} / {}",
+                      checks.expect(obligations != nullptr && rows != nullptr && obligations->elements().size() == 32 && rows->elements().size() == 32,
+                                    std::format("32 obligations and 32 rows, saw {} / {}",
                                                 obligations != nullptr ? obligations->elements().size() : 0,
                                                 rows != nullptr ? rows->elements().size() : 0));
 

@@ -17,6 +17,16 @@
       "locale": "fr-FR",
       "packageId": "endoscope-monitor-fr-fr",
       "packageSha256": "f9abfd5a63e940443bd8f9a4c64003e84355d2be4173d9ffbb5634212bf99bc8"
+    },
+    {
+      "locale": "ru-RU",
+      "packageId": "endoscope-monitor-ru-ru",
+      "packageSha256": "d5ace4bbf95b78a56ab0e83eea745ebf79bdf3691e766a9298fedb4c45812166"
+    },
+    {
+      "locale": "vi-VN",
+      "packageId": "endoscope-monitor-vi-vn",
+      "packageSha256": "2e35d1506acfc5bd8ee62c00ed900969c932c1bd0dc8609f7089df8a34d9d28d"
     }
   ],
   "budget": {
@@ -56,7 +66,7 @@
     {
       "bounds": {
         "height": 72,
-        "width": 246,
+        "width": 242,
         "x": 240,
         "y": 0
       },
@@ -71,7 +81,7 @@
       "bounds": {
         "height": 72,
         "width": 110,
-        "x": 486,
+        "x": 482,
         "y": 0
       },
       "id": "wall-clock",
@@ -84,7 +94,7 @@
       "bounds": {
         "height": 72,
         "width": 120,
-        "x": 596,
+        "x": 592,
         "y": 0
       },
       "id": "freeze",
@@ -99,7 +109,7 @@
       "bounds": {
         "height": 72,
         "width": 160,
-        "x": 716,
+        "x": 712,
         "y": 0
       },
       "id": "emergency-halt",
@@ -115,7 +125,7 @@
       "bounds": {
         "height": 72,
         "width": 190,
-        "x": 876,
+        "x": 872,
         "y": 0
       },
       "id": "classifier-state",
@@ -140,8 +150,8 @@
     {
       "bounds": {
         "height": 72,
-        "width": 214,
-        "x": 1066,
+        "width": 218,
+        "x": 1062,
         "y": 0
       },
       "id": "patient-id",
