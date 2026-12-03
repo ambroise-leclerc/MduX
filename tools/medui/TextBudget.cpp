@@ -201,12 +201,16 @@ constexpr std::array dynamicFields{
 /// baker writes in non-decreasing order, one value per line (#402). An empty run is one line.
 [[nodiscard]] std::int64_t countLines(std::span<const std::byte> records) {
     std::int64_t lines{0};
-    std::optional<std::int16_t> previous;
+    std::optional<std::int64_t> previous;
     for (std::size_t offset = 0; offset + mdux::text::draw::recordSize <= records.size(); offset += mdux::text::draw::recordSize) {
         const auto placement = mdux::text::draw::decodeRecord(records.subspan(offset, mdux::text::draw::recordSize));
-        if (placement.has_value() && (!previous.has_value() || *previous != placement->y)) {
+        if (!placement.has_value()) {
+            continue;
+        }
+        const std::int64_t baseline = std::int64_t{placement->y};
+        if (!previous.has_value() || *previous != baseline) {
             ++lines;
-            previous = placement->y;
+            previous = baseline;
         }
     }
     return std::max<std::int64_t>(lines, 1);
