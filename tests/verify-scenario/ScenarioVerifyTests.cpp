@@ -73,13 +73,15 @@ const mdux::spec::Register committedBundleVerifies{
                       checks.expect(result.state == vs::RunState::Passed,
                                     std::format("the committed bundle verifies (state {})", static_cast<int>(result.state)));
                       checks.expect(result.diagnostics.empty(), std::format("no diagnostics, first '{}'", result.diagnostics.empty() ? "" : result.diagnostics.front().message));
-                      checks.expect(result.renderCount == 4, std::format("two captures times two locales rendered, got {}", result.renderCount));
+                      checks.expect(result.renderCount == 8, std::format("two captures times four locales rendered, got {}", result.renderCount));
                       checks.expect(result.outcomes.size() == result.obligations.size(),
                                     std::format("{} outcomes for {} obligations", result.outcomes.size(), result.obligations.size()));
 
-                      const bool scopesCovered = std::ranges::any_of(result.obligations, [](const vs::Obligation& o) { return o.scope == "en-US"; })
-                                              && std::ranges::any_of(result.obligations, [](const vs::Obligation& o) { return o.scope == "fr-FR"; });
-                      checks.expect(scopesCovered, "both approved locales are covered");
+                      bool scopesCovered = true;
+                      for (const std::string_view locale : {"en-US", "fr-FR", "vi-VN", "ru-RU"}) {
+                          scopesCovered = scopesCovered && std::ranges::any_of(result.obligations, [locale](const vs::Obligation& o) { return o.scope == locale; });
+                      }
+                      checks.expect(scopesCovered, "every approved locale is covered, the Tier 1 ones included (#401)");
 
                       const auto rendered = [](const vs::Obligation& o, std::string_view node, std::string_view check) {
                           return o.kind == vs::ObligationKind::Rendered && o.nodeId == node && o.check == check;

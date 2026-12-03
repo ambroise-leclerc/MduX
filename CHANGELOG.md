@@ -25,6 +25,22 @@ because the history is unavailable.
 
 ## Unreleased
 
+### Fonts: Tier 1 scripts and two new locales (#401, F2, partial)
+
+- **`dejavu-ui` now approves 573 glyphs**: all of Latin Extended-A, the Romanian comma-below and
+  Vietnamese horn letters, Latin Extended Additional (the precomposed Vietnamese letters), Greek and
+  the Cyrillic block of Russian and Ukrainian. The only font is DejaVu Sans, redistributed unmodified
+  under its existing free licence; **no proprietary or restrictively licensed font is used**, and the
+  issue now states that as a requirement.
+- **Two locales approved end to end**: `vi-VN` and `ru-RU`, each a committed, byte-compared text
+  package, rendered and verified in the endoscope-monitor screen and scenario (four locales now).
+  Their strings are demonstrator drafts **not reviewed by a native reader** (said in each recipe).
+- **Not done, and still open on #401**: GPOS mark positioning, several sizes and weights,
+  multi-page atlases, static-text subsetting and bake-time fallback chains. Stacked Vietnamese marks
+  work because DejaVu has them as precomposed glyphs, not because marks are positioned.
+- The monitor's `patient-id` field grew to 218px and the title gave up 4px: twelve cells of the new
+  widest glyph need it.
+
 ### Layout: nested containers, Grid, Overlay and logical edges (#400, A6)
 
 - **`Column`, `Grid` and `Overlay` are new `.medui` containers**, and they nest to four deep. All

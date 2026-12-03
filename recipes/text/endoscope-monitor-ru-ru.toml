@@ -1,0 +1,24 @@
+# The endoscope monitor's text in Russian (Cyrillic) - a Tier 1 locale added by #401.
+#
+# ## Review status
+#
+# These strings were drafted for the demonstrator and have NOT been reviewed by a native reader or a
+# domain expert. They exist to exercise the Cyrillic coverage end to end (bake, budget, rendered verification); a
+# product would replace them with reviewed wording before showing them to an operator. Nothing here
+# is a clinical claim: the `STR-EM-CLASS-*` keys stay "Класс N" for the reason the English keys stay
+# "Class N" (the demonstrator model has synthetic weights and no clinical validity).
+#
+# One recipe per locale, measured against the committed DejaVu Sans atlas (see
+# `endoscope-monitor-en-us.toml` for the evidence update loop and why a fixpoint is required).
+
+[package]
+id      = "endoscope-monitor-ru-ru"
+atlas   = "dejavu-ui"
+locale  = "ru-RU"
+
+font    = "generated/font/dejavu-ui/package.json"
+sidecar = "runs.bin"
+
+[strings]
+keys   = ["STR-EM-TITLE", "STR-EM-CLASS-0", "STR-EM-CLASS-1", "STR-EM-CLASS-2", "STR-EM-CLASS-3", "STR-EM-HALT", "STR-EM-FREEZE"]
+values = ["Монитор эндоскопа", "Класс 0", "Класс 1", "Класс 2", "Класс 3", "СТОП", "СТОП-КАДР"]

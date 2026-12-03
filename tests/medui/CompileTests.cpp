@@ -246,9 +246,9 @@ const mdux::spec::Register compileCarriesApprovedPackageIdentity{
                       checks.expect(read.ok(), std::format("the compiled package reads back, first diagnostic '{}'", firstCode(read.diagnostics)));
                       if (read.ok()) {
                           const ms::ScreenPackage package = read.document.package();
-                          checks.expect(package.approvedTextPackages.size() == 2,
-                                        std::format("two locales are approved (#318), got {}", package.approvedTextPackages.size()));
-                          if (package.approvedTextPackages.size() == 2) {
+                          checks.expect(package.approvedTextPackages.size() == 4,
+                                        std::format("four locales are approved (#318, #401), got {}", package.approvedTextPackages.size()));
+                          if (package.approvedTextPackages.size() == 4) {
                               const ms::TextPackageApproval& approval = package.approvedTextPackages.front();
                               const std::string              textJson = contentsOf(repoRoot() / "generated/text/endoscope-monitor-en-us/package.json");
                               checks.expect(approval.locale == "en-US", std::format("the locale is en-US, got '{}'", approval.locale));
@@ -267,7 +267,7 @@ const mdux::spec::Register compileCarriesApprovedPackageIdentity{
                                   checks.expect(binding.has_value(), "the compiler digest and runtime digest agree on the committed package");
                               }
 
-                              const ms::TextPackageApproval& french     = package.approvedTextPackages.back();
+                              const ms::TextPackageApproval& french     = package.approvedTextPackages[1];
                               const std::string              frenchJson = contentsOf(repoRoot() / "generated/text/endoscope-monitor-fr-fr/package.json");
                               checks.expect(french.locale == "fr-FR", std::format("the second locale is fr-FR, got '{}'", french.locale));
                               checks.expect(french.packageId == "endoscope-monitor-fr-fr",
@@ -441,6 +441,11 @@ const mdux::spec::Register aCharsetNameIsResolvedIntoTheCompiledNode{
                       // keys, so an unused package satisfies the wiring check.
                       copy("generated/text/endoscope-monitor-fr-fr/package.json");
                       copy("generated/text/endoscope-monitor-fr-fr/runs.bin");
+                      // ...and for vi-VN and ru-RU, the Tier 1 locales it approves since #401.
+                      copy("generated/text/endoscope-monitor-vi-vn/package.json");
+                      copy("generated/text/endoscope-monitor-vi-vn/runs.bin");
+                      copy("generated/text/endoscope-monitor-ru-ru/package.json");
+                      copy("generated/text/endoscope-monitor-ru-ru/runs.bin");
 
                       const std::filesystem::path source = root.path() / "recipes/screen/badge/Badge.medui";
                       std::filesystem::create_directories(source.parent_path());
@@ -483,7 +488,7 @@ const mdux::spec::Register aCharsetNameIsResolvedIntoTheCompiledNode{
                                              "\n"
                                              "[text]\n"
                                              "fontPackage = \"generated/font/dejavu-ui/package.json\"\n"
-                                             "packages    = [\"generated/text/endoscope-monitor-en-us/package.json\", \"generated/text/endoscope-monitor-fr-fr/package.json\"]\n",
+                                             "packages    = [\"generated/text/endoscope-monitor-en-us/package.json\", \"generated/text/endoscope-monitor-fr-fr/package.json\", \"generated/text/endoscope-monitor-vi-vn/package.json\", \"generated/text/endoscope-monitor-ru-ru/package.json\"]\n",
                                              firsts,
                                              lasts);
                       };
@@ -573,6 +578,11 @@ const mdux::spec::Register aRefusedScreenStillYieldsItsIr{
                       // keys, so an unused package satisfies the wiring check.
                       copy("generated/text/endoscope-monitor-fr-fr/package.json");
                       copy("generated/text/endoscope-monitor-fr-fr/runs.bin");
+                      // ...and for vi-VN and ru-RU, the Tier 1 locales it approves since #401.
+                      copy("generated/text/endoscope-monitor-vi-vn/package.json");
+                      copy("generated/text/endoscope-monitor-vi-vn/runs.bin");
+                      copy("generated/text/endoscope-monitor-ru-ru/package.json");
+                      copy("generated/text/endoscope-monitor-ru-ru/runs.bin");
 
                       const std::filesystem::path source = root.path() / "recipes/screen/too-narrow/TooNarrow.medui";
                       std::filesystem::create_directories(source.parent_path());
@@ -605,7 +615,7 @@ const mdux::spec::Register aRefusedScreenStillYieldsItsIr{
                                                      "\n"
                                                      "[text]\n"
                                                      "fontPackage = \"generated/font/dejavu-ui/package.json\"\n"
-                                                     "packages    = [\"generated/text/endoscope-monitor-en-us/package.json\", \"generated/text/endoscope-monitor-fr-fr/package.json\"]\n";
+                                                     "packages    = [\"generated/text/endoscope-monitor-en-us/package.json\", \"generated/text/endoscope-monitor-fr-fr/package.json\", \"generated/text/endoscope-monitor-vi-vn/package.json\", \"generated/text/endoscope-monitor-ru-ru/package.json\"]\n";
 
                       const auto recipe = md::parseRecipe(recipeText, "recipes/screen/too-narrow.toml", diagnostics);
                       if (!recipe.has_value()) {
@@ -692,6 +702,11 @@ const mdux::spec::Register aTextInputOnlyScreenCompiles{
                       // keys, so an unused package satisfies the wiring check.
                       copy("generated/text/endoscope-monitor-fr-fr/package.json");
                       copy("generated/text/endoscope-monitor-fr-fr/runs.bin");
+                      // ...and for vi-VN and ru-RU, the Tier 1 locales it approves since #401.
+                      copy("generated/text/endoscope-monitor-vi-vn/package.json");
+                      copy("generated/text/endoscope-monitor-vi-vn/runs.bin");
+                      copy("generated/text/endoscope-monitor-ru-ru/package.json");
+                      copy("generated/text/endoscope-monitor-ru-ru/runs.bin");
 
                       const std::filesystem::path source = root.path() / "recipes/screen/entry-only/EntryOnly.medui";
                       std::filesystem::create_directories(source.parent_path());
@@ -725,7 +740,7 @@ const mdux::spec::Register aTextInputOnlyScreenCompiles{
                                                      "\n"
                                                      "[text]\n"
                                                      "fontPackage = \"generated/font/dejavu-ui/package.json\"\n"
-                                                     "packages    = [\"generated/text/endoscope-monitor-en-us/package.json\", \"generated/text/endoscope-monitor-fr-fr/package.json\"]\n";
+                                                     "packages    = [\"generated/text/endoscope-monitor-en-us/package.json\", \"generated/text/endoscope-monitor-fr-fr/package.json\", \"generated/text/endoscope-monitor-vi-vn/package.json\", \"generated/text/endoscope-monitor-ru-ru/package.json\"]\n";
 
                       const auto recipe = md::parseRecipe(recipeText, "recipes/screen/entry-only.toml", diagnostics);
                       checks.expect(recipe.has_value(), "the recipe parses");

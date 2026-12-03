@@ -384,15 +384,17 @@ const mdux::spec::Register committedPackageParses{
                       }
                       state.package = std::move(*package);
                   })
-            .Then("it carries printable-ASCII and the Latin-1 accented set (#318), with tabular digits",
+            .Then("it carries the Tier 1 repertoire (#318, #401), with tabular digits",
                   [](CommittedPackageParsesState& state) {
                       mdux::spec::Checks checks;
                       const auto&        package = *state.package;
                       checks.expect(package.id == "dejavu-ui", "id");
-                      // 95 printable ASCII (U+0020..U+007E) + 85 of U+00AB..U+00FF + OE/oe. The
-                      // exact total is pinned so a font swap that quietly dropped a composite is
+                      // 95 printable ASCII + 85 of U+00AB..U+00FF + Latin Extended-A (128) + the
+                      // Vietnamese horns and Romanian comma-below letters (8) + Latin Extended
+                      // Additional (90) + Greek (49 with the tonos letters) + Cyrillic (96 + 2).
+                      // The exact total is pinned so a font swap that quietly dropped a composite is
                       // visible in the diff.
-                      checks.expect(package.glyphs.size() == 182, std::format("182 glyphs, got {}", package.glyphs.size()));
+                      checks.expect(package.glyphs.size() == 573, std::format("573 glyphs, got {}", package.glyphs.size()));
                       // Every code point in each approved range, not just the ends: a package
                       // missing an interior one could still pass an endpoint check.
                       bool     everyPointPresent = true;
@@ -407,13 +409,19 @@ const mdux::spec::Register committedPackageParses{
                       };
                       require(U' ', U'~');
                       require(U'«', U'ÿ');
-                      require(U'Œ', U'œ');
+                      require(U'Ā', U'ſ');
+                      require(U'Ạ', U'ỹ');
+                      require(U'Α', U'Ρ');
+                      require(U'Σ', U'ω');
+                      require(U'Ѐ', U'џ');
                       checks.expect(everyPointPresent,
                                     everyPointPresent ? "every approved point is permitted and baked"
                                                       : std::format("U+{:04X} is missing", static_cast<std::uint32_t>(firstMissing)));
                       checks.expect(package.permits(U'é') && package.find(U'é') != nullptr,
                                     "a composite accented letter is now baked (#318)");
-                      checks.expect(!package.permits(U'Ā'), "a letter outside the approved ranges is still refused");
+                      checks.expect(!package.permits(U'א'), "a letter outside the approved ranges is still refused");
+                      checks.expect(package.permits(U'ẫ') && package.permits(U'я') && package.permits(U'ă'),
+                                    "a stacked-mark Vietnamese letter, a Cyrillic one and a Romanian one are baked");
                       // The tabular rule already passed inside validate(); this pins the value so a
                       // future font swap that quietly broke it is visible in the diff.
                       const auto* zero = package.find(U'0');

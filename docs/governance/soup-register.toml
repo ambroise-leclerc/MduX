@@ -152,6 +152,11 @@ The license's naming restriction binds modified versions. MduX does not modify t
 not engaged; a future change that subsets or edits the .ttf before committing would engage it and
 would need the file renamed. License text: recipes/font/dejavu-ui/LICENSE-DejaVu.txt, which
 is the upstream file byte for byte; provenance is in recipes/font/dejavu-ui/README.md.
+
+Since #401 the approved charset spans Latin, Greek and Cyrillic (573 glyphs), all rasterised from
+this one font. Policy for any font added later: only free licences compatible with redistributing
+the baked atlas in this repository (SIL OFL, Bitstream Vera/DejaVu, public domain); a proprietary,
+EULA-bound or non-redistributable font is not used, whatever its coverage.
 """
 
 [[entries]]

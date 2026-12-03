@@ -127,7 +127,7 @@ constexpr core::ColorRgba8 background{.r = 0, .g = 0, .b = 0, .a = 255};
 /// artifact bakes rather than from three numbers copied out of it.
 constexpr medui::ScreenPackage compiled = medui::generated::screen_endoscope_monitor::package();
 static_assert(compiled.validate().has_value(), "the committed screen's generated form validates");
-static_assert(compiled.approvedTextPackages.size() == 2, "the committed screen approves two locale packages (#318)");
+static_assert(compiled.approvedTextPackages.size() == 4, "the committed screen approves four locale packages (#318, #401)");
 static_assert(compiled.approvedTextPackages[0].locale == "en-US", "the emitted approval keeps its locale");
 static_assert(compiled.approvedTextPackages[0].packageId == "endoscope-monitor-en-us", "the emitted approval keeps its package id");
 static_assert(compiled.approvedTextPackages[1].locale == "fr-FR", "the second emitted approval is fr-FR");

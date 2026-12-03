@@ -120,7 +120,7 @@
       "kind": "pointer",
       "pointer": {
         "transition": "Down",
-        "x": 656,
+        "x": 652,
         "y": 36
       }
     },
@@ -128,7 +128,7 @@
       "kind": "pointer",
       "pointer": {
         "transition": "Up",
-        "x": 656,
+        "x": 652,
         "y": 36
       }
     },
@@ -159,7 +159,7 @@
       "kind": "pointer",
       "pointer": {
         "transition": "Down",
-        "x": 796,
+        "x": 792,
         "y": 36
       }
     },
@@ -167,7 +167,7 @@
       "kind": "pointer",
       "pointer": {
         "transition": "Up",
-        "x": 796,
+        "x": 792,
         "y": 36
       }
     },

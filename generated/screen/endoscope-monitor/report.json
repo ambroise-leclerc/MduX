@@ -2,11 +2,11 @@
   "inputs": [
     {
       "path": "recipes/screen/endoscope-monitor/EndoscopeMonitor.medui",
-      "sha256": "5a2086b9ef140b0fd8f19689cf784d72cb1a070c931db49ebe14fde02b80a3ef"
+      "sha256": "1f7c9c13af6d4d2d9c14fb638d1d3909ac3421ba1757cbfc8d6b329a48ffeb30"
     },
     {
       "path": "generated/font/dejavu-ui/package.json",
-      "sha256": "36db1eed9e397ebf057f703116f683a5b47dd6d5e8ac9b39a2445cdc42b139e7"
+      "sha256": "f853b595980dafa689694c0dfcfc2969cfd4ee6914e27b45a4c4eeec17be2d10"
     },
     {
       "path": "generated/text/endoscope-monitor-en-us/package.json",
@@ -23,6 +23,22 @@
     {
       "path": "generated/text/endoscope-monitor-fr-fr/runs.bin",
       "sha256": "ed62f1e96298a3d3b55a32ba24606cff7076e53058295f53ae289a85a5292ccf"
+    },
+    {
+      "path": "generated/text/endoscope-monitor-ru-ru/package.json",
+      "sha256": "d5ace4bbf95b78a56ab0e83eea745ebf79bdf3691e766a9298fedb4c45812166"
+    },
+    {
+      "path": "generated/text/endoscope-monitor-ru-ru/runs.bin",
+      "sha256": "4f0a483497489dab647ab46e6abd5030f987a362e8e6fd06d3fd9b6dd1a571bf"
+    },
+    {
+      "path": "generated/text/endoscope-monitor-vi-vn/package.json",
+      "sha256": "2e35d1506acfc5bd8ee62c00ed900969c932c1bd0dc8609f7089df8a34d9d28d"
+    },
+    {
+      "path": "generated/text/endoscope-monitor-vi-vn/runs.bin",
+      "sha256": "7db496f19621b01189afcdf1f6506a151bcf873ccf52465e82f1657e30aedd22"
     },
     {
       "path": "generated/image/brand-mark/package.json",
@@ -70,32 +86,36 @@
     "surfaceWidth": 1280,
     "textPackages": [
       "generated/text/endoscope-monitor-en-us/package.json",
-      "generated/text/endoscope-monitor-fr-fr/package.json"
+      "generated/text/endoscope-monitor-fr-fr/package.json",
+      "generated/text/endoscope-monitor-ru-ru/package.json",
+      "generated/text/endoscope-monitor-vi-vn/package.json"
     ],
     "verification": {
       "locales": [
         "en-US",
-        "fr-FR"
+        "fr-FR",
+        "ru-RU",
+        "vi-VN"
       ]
     }
   },
   "outputs": [
     {
       "path": "goldens.json",
-      "sha256": "3593736e5664d3795a3b6aa80c0ddf3d55bd3fa2e6b956a66083dba5809db92d"
+      "sha256": "0c86aea19c6d451810812ac165af43d4882bda2ea1b41e3294d4b66d6ef08164"
     },
     {
       "path": "package.json",
-      "sha256": "87d2d8825f2f4661b003fd5426387e1e6d80fd8821a2269c2762259343bcfc04"
+      "sha256": "dad9aa66a24ba3b212724ad1a644bc0b73795a5dcd78521a456241429c6fb013"
     },
     {
       "path": "verification.json",
-      "sha256": "20a1399e15b7bc70467894729917bb18b5523b2ade7088ab1ae06d0741f05a65"
+      "sha256": "b986400ea8e3f7bb8008cc7a4e9f662ad73b32792be81a0ad0ce097bc062ad87"
     }
   ],
   "recipe": {
     "path": "recipes/screen/endoscope-monitor.toml",
-    "sha256": "21155e839bb2717f57ab1b56772d9dff732aecfbc15fe4a5d955220bfc561c7a"
+    "sha256": "956e5979503cac6a5f390b4e447140d8f937186406bf5a8efb68f0c763cf18c6"
   },
   "schemaVersion": 1,
   "stages": [

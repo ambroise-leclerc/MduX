@@ -86,6 +86,8 @@ fontPackage = "generated/font/dejavu-ui/package.json"
 packages    = [
     "generated/text/endoscope-monitor-en-us/package.json",
     "generated/text/endoscope-monitor-fr-fr/package.json",
+    "generated/text/endoscope-monitor-ru-ru/package.json",
+    "generated/text/endoscope-monitor-vi-vn/package.json",
 ]
 
 # QOI is decoded only by the host baker. The screen approves the canonical package identity and
