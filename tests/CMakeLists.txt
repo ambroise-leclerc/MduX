@@ -1060,6 +1060,7 @@ add_executable(medui_tools_spec
     medui/ParserTests.cpp
     medui/SemanticTests.cpp
     medui/LayoutTests.cpp
+    medui/ContainerLayoutTests.cpp
     medui/TextBudgetTests.cpp
     medui/GoldenTests.cpp
     medui/PackageTests.cpp

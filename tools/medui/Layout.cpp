@@ -91,6 +91,38 @@ namespace {
     return node.position;
 }
 
+/// Whether a component holds children. `Row` is the pinned container; the others are local
+/// extensions (A2-DRAFT-A6).
+[[nodiscard]] bool isContainer(const ast::Node& node) noexcept {
+    return node.component == "Row" || node.component == "Column" || node.component == "Grid" || node.component == "Overlay";
+}
+
+/// The most containers one node may sit inside; the parser enforces it for parsed sources, and
+/// layout checks it again for a directly-built AST.
+constexpr std::size_t maxContainerDepth = 4;
+
+/// A child's width. A `Row` carries no `width`: it spans whatever its parent gives it, which is
+/// `Fill`, so the rest of the solver can treat every node alike.
+[[nodiscard]] ast::Size widthOf(const ast::Node& node) {
+    if (node.component == "Row" && fieldFor(node, "width") == nullptr) {
+        return ast::Size{.fill = true, .pixels = 0, .position = node.position};
+    }
+    return sizeOf(node, "width");
+}
+
+/// Offset of a `size`-wide item inside `extent` by a logical `Start | Center | End` placement.
+/// Integer division rounds toward the start edge, so the same screen resolves identically on
+/// every host; `Start` is the logical leading edge, which F5 will mirror for right-to-left locales.
+[[nodiscard]] std::int64_t placed(std::string_view where, std::int64_t extent, std::int64_t size) noexcept {
+    if (where == "End" || where == "Bottom") {
+        return extent - size;
+    }
+    if (where == "Center") {
+        return (extent - size) / 2;
+    }
+    return 0;
+}
+
 /// Tests complete rectangle containment without overflow-prone edge addition.
 [[nodiscard]] bool contains(LayoutRect outer, LayoutRect inner) noexcept {
     if (inner.x < outer.x || inner.y < outer.y || inner.width < 0 || inner.height < 0) {
@@ -115,11 +147,11 @@ public:
     Solver(std::string file, LayoutInputs inputs)
         : file_{std::move(file)},
           inputs_{inputs},
-          result_{.surfaceWidth = inputs.surfaceWidth, .surfaceHeight = inputs.surfaceHeight, .nodes = {}, .diagnostics = {}} {}
+          result_{.surfaceWidth = inputs.surfaceWidth, .surfaceHeight = inputs.surfaceHeight, .nodes = {}, .diagnostics = {}} { }
 
     /// Resolves one semantically valid screen, returning no nodes on any diagnostic.
     [[nodiscard]] LayoutResult run(const ast::Screen& screen) {
-        assertSingleRowLevel(screen);
+        assertContainerTree(screen.nodes, 0, false);
         if (!preflightPositionedFill(screen.nodes)) {
             return std::move(result_);
         }
@@ -134,7 +166,7 @@ public:
 
         std::vector<const ast::Node*> flow;
         for (const ast::Node& node : screen.nodes) {
-            if (node.component == "Row" || positionOf(node) == nullptr) {
+            if (isContainer(node) || positionOf(node) == nullptr) {
                 flow.push_back(&node);
             }
         }
@@ -152,16 +184,6 @@ public:
         std::int64_t cursorY   = content.y;
         std::size_t  flowIndex = 0;
         for (const ast::Node& node : screen.nodes) {
-            if (node.component == "Row") {
-                const LayoutRect rowBounds{.x = content.x, .y = cursorY, .width = content.width, .height = (*resolvedHeights)[flowIndex]};
-                if (!resolveRow(node, rowBounds)) {
-                    return std::move(result_);
-                }
-                cursorY += rowBounds.height + spacing_;
-                ++flowIndex;
-                continue;
-            }
-
             if (const ast::Point* position = positionOf(node)) {
                 const LayoutRect bounds{.x = position->x, .y = position->y, .width = fixedSize(node, "width"), .height = fixedSize(node, "height")};
                 if (!contains(content, bounds)) {
@@ -177,7 +199,7 @@ public:
                 continue;
             }
 
-            const ast::Size&   width         = sizeOf(node, "width");
+            const ast::Size&   width         = widthOf(node);
             const std::int64_t resolvedWidth = width.fill ? content.width : width.pixels;
             if (resolvedWidth <= 0) {
                 // A non-positive resolved width; preflightPositiveDimensions already rejects a
@@ -193,7 +215,9 @@ public:
                 return std::move(result_);
             }
             const LayoutRect bounds{.x = content.x, .y = cursorY, .width = resolvedWidth, .height = (*resolvedHeights)[flowIndex]};
-            appendLeaf(node, bounds, false);
+            if (!place(node, bounds, false, 1)) {
+                return std::move(result_);
+            }
             cursorY += bounds.height + spacing_;
             ++flowIndex;
         }
@@ -205,17 +229,23 @@ public:
     }
 
 private:
-    /// Enforces the parser's one-level Row invariant for directly-built ASTs too.
-    void assertSingleRowLevel(const ast::Screen& screen) const {
-        for (const ast::Node& node : screen.nodes) {
-            if (node.component != "Row" && !node.children.empty()) {
-                throw std::logic_error(std::format("layout received children on non-Row component '{}'", node.component));
-            }
-            for (const ast::Node& child : node.children) {
-                if (child.component == "Row" || !child.children.empty()) {
-                    throw std::logic_error("layout received a nested Row; the parser must reject it before layout");
+    /// Enforces the parser's container rules for directly-built ASTs too: only a container has
+    /// children, nesting is bounded, and a Row never sits under a Row.
+    void assertContainerTree(std::span<const ast::Node> nodes, std::size_t depth, bool insideRow) const {
+        for (const ast::Node& node : nodes) {
+            if (!isContainer(node)) {
+                if (!node.children.empty()) {
+                    throw std::logic_error(std::format("layout received children on non-container component '{}'", node.component));
                 }
+                continue;
             }
+            if (depth + 1 > maxContainerDepth) {
+                throw std::logic_error("layout received containers nested deeper than the bound; the parser must reject it before layout");
+            }
+            if (node.component == "Row" && insideRow) {
+                throw std::logic_error("layout received a nested Row; the parser must reject it before layout");
+            }
+            assertContainerTree(node.children, depth + 1, insideRow || node.component == "Row");
         }
     }
 
@@ -252,11 +282,9 @@ private:
                 return true;
             };
 
-            if (node.component == "Row") {
-                if (!check("height") || !preflightPositiveDimensions(node.children)) {
-                    return false;
-                }
-            } else if (!check("width") || !check("height")) {
+            // A Row has no width of its own; every other component has both.
+            const bool sized = node.component == "Row" ? check("height") : check("width") && check("height");
+            if (!sized || !preflightPositiveDimensions(node.children)) {
                 return false;
             }
         }
@@ -353,28 +381,101 @@ private:
         return result;
     }
 
-    /// Resolves one Row to an optional Panel followed by its flat leaf children.
-    bool resolveRow(const ast::Node& row, LayoutRect bounds) {
-        const std::string rowId      = idOf(row);
-        std::int64_t      rowSpacing = 0;
-        if (const ast::Field* field = fieldFor(row, "spacing")) {
-            const ast::Value& value = valueOf(*field);
-            if (value.kind != ast::ValueKind::Size || value.size.fill || value.size.pixels < 0) {
-                report(Code::LayoutOverflow, value.position, std::format("Row '{}' spacing must be a non-negative pixel size", rowId));
-                return false;
-            }
-            rowSpacing = value.size.pixels;
+    /// Reads a container's optional non-negative `spacing`.
+    [[nodiscard]] std::optional<std::int64_t> spacingOf(const ast::Node& container) {
+        const ast::Field* field = fieldFor(container, "spacing");
+        if (field == nullptr) {
+            return 0;
         }
+        const ast::Value& value = valueOf(*field);
+        if (value.kind != ast::ValueKind::Size || value.size.fill || value.size.pixels < 0) {
+            report(Code::LayoutOverflow,
+                   value.position,
+                   std::format("{} '{}' spacing must be a non-negative pixel size", container.component, idOf(container)));
+            return std::nullopt;
+        }
+        return value.size.pixels;
+    }
 
-        if (fieldFor(row, "background") != nullptr) {
-            result_.nodes.push_back(
-                ResolvedNode{.id = rowId + "-background", .component = "Panel", .bounds = bounds, .source = row, .positioned = false, .synthetic = true});
+    /// The identifier a container's optional `align`, `distribute` or `valign` names, or `fallback`.
+    [[nodiscard]] static std::string_view choiceOf(const ast::Node& container, std::string_view name, std::string_view fallback) {
+        const ast::Field* field = fieldFor(container, name);
+        if (field == nullptr || field->value == nullptr || field->value->kind != ast::ValueKind::Identifier) {
+            return fallback;
         }
+        return field->value->text;
+    }
+
+    /// Places one node at `bounds`: a leaf is appended, a container emits its background and then
+    /// resolves its children inside `bounds`. `depth` counts the containers around the node,
+    /// itself included.
+    bool place(const ast::Node& node, LayoutRect bounds, bool positioned, std::size_t depth) {
+        if (!isContainer(node)) {
+            appendLeaf(node, bounds, positioned);
+            return true;
+        }
+        const std::string id = idOf(node);
+        if (fieldFor(node, "background") != nullptr) {
+            result_.nodes.push_back(
+                ResolvedNode{.id = id + "-background", .component = "Panel", .bounds = bounds, .source = node, .positioned = false, .synthetic = true});
+            groups_.push_back(overlays_);
+        }
+        const auto spacing = spacingOf(node);
+        if (!spacing) {
+            return false;
+        }
+        const bool overlay = node.component == "Overlay";
+        if (overlay) {
+            overlays_.push_back(overlayCount_++);
+        }
+        bool ok = false;
+        if (node.component == "Row") {
+            ok = resolveRow(node, bounds, *spacing, depth);
+        } else if (node.component == "Column") {
+            ok = resolveColumn(node, bounds, *spacing, depth);
+        } else if (node.component == "Grid") {
+            ok = resolveGrid(node, bounds, *spacing, depth);
+        } else {
+            ok = resolveOverlay(node, bounds, depth);
+        }
+        if (overlay) {
+            overlays_.pop_back();
+        }
+        return ok;
+    }
+
+    /// Places a positioned child at its absolute coordinates, which must lie inside `bounds`.
+    bool placePositioned(const ast::Node& child, const ast::Point& position, LayoutRect bounds, const ast::Node& parent) {
+        const LayoutRect childBounds{.x = position.x, .y = position.y, .width = fixedSize(child, "width"), .height = fixedSize(child, "height")};
+        if (!contains(bounds, childBounds)) {
+            report(Code::LayoutOverflow,
+                   positionFieldPosition(child),
+                   std::format("component '{}' escapes {} '{}'", idOf(child), parent.component, idOf(parent)));
+            return false;
+        }
+        appendLeaf(child, childBounds, true);
+        return true;
+    }
+
+    /// Resolves a child's size along one axis against the room its parent gives it; `Fill` takes it all.
+    [[nodiscard]] std::optional<std::int64_t>
+    extentOf(const ast::Node& child, const ast::Size& size, std::int64_t room, std::string_view what, const ast::Node& parent) {
+        const std::int64_t resolved = size.fill ? room : size.pixels;
+        if (resolved <= 0 || resolved > room) {
+            report(Code::LayoutOverflow, size.position, std::format("component '{}' is {} {} '{}'", idOf(child), what, parent.component, idOf(parent)));
+            return std::nullopt;
+        }
+        return resolved;
+    }
+
+    /// Resolves one Row: its children left to right, in the logical start-to-end direction.
+    bool resolveRow(const ast::Node& row, LayoutRect bounds, std::int64_t rowSpacing, std::size_t depth) {
+        const std::string rowId = idOf(row);
 
         std::vector<ast::Size> widths;
         for (const ast::Node& child : row.children) {
             if (positionOf(child) == nullptr) {
-                widths.push_back(sizeOf(child, "width"));
+                widths.push_back(widthOf(child));
             }
         }
         const auto resolvedWidths = resolveAxis(widths, bounds.width, rowSpacing, row.position, std::format("Row '{}'", rowId));
@@ -386,12 +487,9 @@ private:
         std::size_t  flowIndex = 0;
         for (const ast::Node& child : row.children) {
             if (const ast::Point* position = positionOf(child)) {
-                const LayoutRect childBounds{.x = position->x, .y = position->y, .width = fixedSize(child, "width"), .height = fixedSize(child, "height")};
-                if (!contains(bounds, childBounds)) {
-                    report(Code::LayoutOverflow, positionFieldPosition(child), std::format("component '{}' escapes Row '{}'", idOf(child), rowId));
+                if (!placePositioned(child, *position, bounds, row)) {
                     return false;
                 }
-                appendLeaf(child, childBounds, true);
                 continue;
             }
 
@@ -402,9 +500,152 @@ private:
                 return false;
             }
             const LayoutRect childBounds{.x = cursorX, .y = bounds.y, .width = (*resolvedWidths)[flowIndex], .height = resolvedHeight};
-            appendLeaf(child, childBounds, false);
+            if (!place(child, childBounds, false, depth + 1)) {
+                return false;
+            }
             cursorX += childBounds.width + rowSpacing;
             ++flowIndex;
+        }
+        return true;
+    }
+
+    /// Resolves one Column: children top to bottom, `distribute` placing the free space on the
+    /// main axis and `align` each child on the cross axis.
+    bool resolveColumn(const ast::Node& column, LayoutRect bounds, std::int64_t spacing, std::size_t depth) {
+        std::vector<ast::Size> heights;
+        for (const ast::Node& child : column.children) {
+            if (positionOf(child) == nullptr) {
+                heights.push_back(sizeOf(child, "height"));
+            }
+        }
+        const auto resolved = resolveAxis(heights, bounds.height, spacing, column.position, std::format("Column '{}'", idOf(column)));
+        if (!resolved) {
+            return false;
+        }
+
+        // Free space exists only when nothing is `Fill`: a Fill child takes all of it. The shares
+        // are integer, and an indivisible remainder stays at the end, as for Fill.
+        const bool             hasFill = std::ranges::any_of(heights, &ast::Size::fill);
+        const std::int64_t     count   = static_cast<std::int64_t>(resolved->size());
+        const std::int64_t     used    = std::accumulate(resolved->begin(), resolved->end(), std::int64_t{0}) + (count > 0 ? spacing * (count - 1) : 0);
+        const std::int64_t     free    = hasFill ? 0 : bounds.height - used;
+        const std::string_view how     = choiceOf(column, "distribute", "Start");
+        std::int64_t           cursorY = bounds.y;
+        std::int64_t           extra   = 0;
+        if (how == "Center") {
+            cursorY += free / 2;
+        } else if (how == "End") {
+            cursorY += free;
+        } else if (how == "SpaceBetween" && count > 1) {
+            extra = free / (count - 1);
+        }
+
+        const std::string_view align     = choiceOf(column, "align", "Start");
+        std::size_t            flowIndex = 0;
+        for (const ast::Node& child : column.children) {
+            if (const ast::Point* position = positionOf(child)) {
+                if (!placePositioned(child, *position, bounds, column)) {
+                    return false;
+                }
+                continue;
+            }
+            const auto width = extentOf(child, widthOf(child), bounds.width, "wider than", column);
+            if (!width) {
+                return false;
+            }
+            const LayoutRect childBounds{.x = bounds.x + placed(align, bounds.width, *width), .y = cursorY, .width = *width, .height = (*resolved)[flowIndex]};
+            if (!place(child, childBounds, false, depth + 1)) {
+                return false;
+            }
+            cursorY += childBounds.height + spacing + extra;
+            ++flowIndex;
+        }
+        return true;
+    }
+
+    /// Resolves one Grid: `columns` equal tracks, children filling cells in row-major order. Cell
+    /// sizes are integer shares; an indivisible remainder stays unused, as for Fill.
+    bool resolveGrid(const ast::Node& grid, LayoutRect bounds, std::int64_t spacing, std::size_t depth) {
+        const std::string id    = idOf(grid);
+        const ast::Field* field = fieldFor(grid, "columns");
+        if (field == nullptr || field->value == nullptr || field->value->kind != ast::ValueKind::Number || field->value->number <= 0) {
+            throw std::logic_error(std::format("layout received Grid '{}' without a validated columns count", id));
+        }
+        const std::int64_t columns = field->value->number;
+
+        std::int64_t flowCount = 0;
+        for (const ast::Node& child : grid.children) {
+            flowCount += positionOf(child) == nullptr ? 1 : 0;
+        }
+        const std::int64_t rows = flowCount == 0 ? 1 : (flowCount + columns - 1) / columns;
+
+        // `spacing * gaps` is checked by division so it cannot overflow before it is compared.
+        const auto fits = [&](std::int64_t gaps, std::int64_t room) {
+            return spacing == 0 || gaps <= room / spacing;
+        };
+        if (!fits(columns - 1, bounds.width) || !fits(rows - 1, bounds.height)) {
+            report(Code::LayoutOverflow, field->namePosition, std::format("Grid '{}' spacing exceeds its available space", id));
+            return false;
+        }
+        const std::int64_t cellWidth  = (bounds.width - spacing * (columns - 1)) / columns;
+        const std::int64_t cellHeight = (bounds.height - spacing * (rows - 1)) / rows;
+        if (cellWidth <= 0 || cellHeight <= 0) {
+            report(Code::LayoutOverflow, field->namePosition, std::format("Grid '{}' has no room for {} column(s) and {} row(s)", id, columns, rows));
+            return false;
+        }
+
+        const std::string_view align = choiceOf(grid, "align", "Start");
+        std::int64_t           index = 0;
+        for (const ast::Node& child : grid.children) {
+            if (const ast::Point* position = positionOf(child)) {
+                if (!placePositioned(child, *position, bounds, grid)) {
+                    return false;
+                }
+                continue;
+            }
+            const auto width  = extentOf(child, widthOf(child), cellWidth, "wider than a cell of", grid);
+            const auto height = extentOf(child, sizeOf(child, "height"), cellHeight, "taller than a cell of", grid);
+            if (!width || !height) {
+                return false;
+            }
+            const std::int64_t column = index % columns;
+            const std::int64_t row    = index / columns;
+            const LayoutRect   childBounds{.x      = bounds.x + column * (cellWidth + spacing) + placed(align, cellWidth, *width),
+                                           .y      = bounds.y + row * (cellHeight + spacing),
+                                           .width  = *width,
+                                           .height = *height};
+            if (!place(child, childBounds, false, depth + 1)) {
+                return false;
+            }
+            ++index;
+        }
+        return true;
+    }
+
+    /// Resolves one Overlay: every child is placed over the same box, by `align` and `valign`.
+    /// Children overlap by design; that is what an Overlay is for.
+    bool resolveOverlay(const ast::Node& overlay, LayoutRect bounds, std::size_t depth) {
+        const std::string_view align  = choiceOf(overlay, "align", "Start");
+        const std::string_view valign = choiceOf(overlay, "valign", "Top");
+        for (const ast::Node& child : overlay.children) {
+            if (const ast::Point* position = positionOf(child)) {
+                if (!placePositioned(child, *position, bounds, overlay)) {
+                    return false;
+                }
+                continue;
+            }
+            const auto width  = extentOf(child, widthOf(child), bounds.width, "wider than", overlay);
+            const auto height = extentOf(child, sizeOf(child, "height"), bounds.height, "taller than", overlay);
+            if (!width || !height) {
+                return false;
+            }
+            const LayoutRect childBounds{.x      = bounds.x + placed(align, bounds.width, *width),
+                                         .y      = bounds.y + placed(valign, bounds.height, *height),
+                                         .width  = *width,
+                                         .height = *height};
+            if (!place(child, childBounds, false, depth + 1)) {
+                return false;
+            }
         }
         return true;
     }
@@ -422,6 +663,7 @@ private:
     void appendLeaf(const ast::Node& node, LayoutRect bounds, bool positioned) {
         result_.nodes.push_back(
             ResolvedNode{.id = idOf(node), .component = node.component, .bounds = bounds, .source = node, .positioned = positioned, .synthetic = false});
+        groups_.push_back(overlays_);
     }
 
     /// Rechecks identifiers after synthetic background nodes have been added.
@@ -449,6 +691,14 @@ private:
                 if (a.synthetic || b.synthetic || (!a.positioned && !b.positioned) || !overlaps(a.bounds, b.bounds)) {
                     continue;
                 }
+                // Two nodes inside the same Overlay are meant to overlap.
+                const auto& sharedA = groups_[first];
+                const auto& sharedB = groups_[second];
+                if (std::ranges::any_of(sharedA, [&sharedB](std::size_t group) {
+                        return std::ranges::contains(sharedB, group);
+                    })) {
+                    continue;
+                }
                 const ResolvedNode& positioned = a.positioned ? a : b;
                 const ResolvedNode& other      = a.positioned ? b : a;
                 report(Code::LayoutOverflow,
@@ -471,6 +721,10 @@ private:
     LayoutResult result_{};
     std::int64_t spacing_{0};
     std::int64_t padding_{0};
+    /// The Overlays around the node being placed, and for each emitted node the ones it was under.
+    std::vector<std::size_t>              overlays_;
+    std::vector<std::vector<std::size_t>> groups_;
+    std::size_t                           overlayCount_{0};
 };
 
 }  // namespace

@@ -1,0 +1,14 @@
+[
+  {
+    "bounds": {
+      "height": 72,
+      "width": 240,
+      "x": 130,
+      "y": 190
+    },
+    "cvChecks": [
+      "Bounds"
+    ],
+    "nodeId": "badge-mark"
+  }
+]

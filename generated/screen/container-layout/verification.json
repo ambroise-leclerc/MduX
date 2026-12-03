@@ -1,0 +1,52 @@
+{
+  "id": "container-layout",
+  "inputs": [
+    {
+      "id": "container-layout",
+      "role": "screenPackage",
+      "sha256": "6fcbb5ab397f02af9b4c2b36c8b9adc113347f408e32d962edaa72194d7c99a7"
+    },
+    {
+      "id": "container-layout",
+      "role": "goldens",
+      "sha256": "e15bde007b0f9d4fa54edfd51d6c90048cffc826770bdbcc86097798ccebf170"
+    },
+    {
+      "id": "mdux-ui",
+      "role": "shaderPackage",
+      "sha256": "5389d2cdffeff9f971b925607a9be82d18cec559336fd420d8a440bd993cfb71"
+    },
+    {
+      "id": "brand-mark",
+      "role": "imagePackage",
+      "sha256": "f778b0361c8fd93b577094e505a328115f6d306451da0648c7e63d81e722eb22"
+    }
+  ],
+  "kind": "screen",
+  "outcomes": [
+    {
+      "candidateProfile": {
+        "check": {
+          "id": "extent-equality",
+          "version": 1
+        },
+        "profile": {
+          "id": "MEDUI-PROFILE-RENDERED",
+          "version": 1
+        }
+      },
+      "check": "Bounds",
+      "finding": "Held",
+      "nodeId": "badge-mark",
+      "observationProfile": {
+        "id": "mdux.local/extent-equality",
+        "version": 1
+      },
+      "scope": "(locale-free)"
+    }
+  ],
+  "renderScopes": [
+    "(locale-free)"
+  ],
+  "schemaVersion": 1
+}

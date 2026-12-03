@@ -1,0 +1,24 @@
+# A screen that exists to put nested containers on the committed-artifact path (issue #400, A6):
+# a Column holding a Grid and an Overlay, solved at build time to absolute rectangles and baked,
+# byte-compared and rendered like the endoscope monitor. It draws backgrounds and one baked image
+# and no text, so it needs no font or text package; ADR-011 and ADR-014 govern it as any screen.
+#
+# To change it, edit the .medui source and run
+#
+#   cmake --build <build-dir> --target mdux-bake-update
+#
+# then review the diff to generated/screen/container-layout/.
+
+[package]
+id            = "container-layout"
+source        = "recipes/screen/container-layout/ContainerLayout.medui"
+surfaceWidth  = 528
+surfaceHeight = 400
+
+[budget]
+maxVertices = 512
+maxIndices  = 768
+maxCommands = 16
+
+[images]
+packages = ["generated/image/brand-mark/package.json"]

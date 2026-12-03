@@ -83,9 +83,12 @@ struct LayoutResult {
  * already-resolved absolute band. A Row contributes one vertical flow item and its children are
  * resolved horizontally in the same single pass.
  *
- * The parser already rejects nested Row. Because the AST is public and can be built directly,
- * this function checks that invariant and throws `std::logic_error` if a caller bypassed the
- * parser. Other malformed-AST conditions are treated the same way: semantic analysis is a
+ * `Column`, `Grid` and `Overlay` (A2-DRAFT-A6) nest and are solved the same way; `align`,
+ * `distribute` and `valign` name logical edges, never left/right. Nodes inside one `Overlay` may
+ * overlap; overlap elsewhere is a diagnostic.
+ * The parser already rejects a Row under a Row and containers nested past four. Because the AST is
+ * public and can be built directly, this function checks those invariants and throws
+ * `std::logic_error` if a caller bypassed the parser. Other malformed-AST conditions are treated the same way: semantic analysis is a
  * required gate before layout.
  */
 [[nodiscard]] LayoutResult resolveLayout(const ast::Screen& screen, std::string file, LayoutInputs inputs);

@@ -43,6 +43,13 @@ enum class FieldDomain : std::uint8_t {
     /// `MEDUI-E034`, and an author fixes them differently.
     ClockFormatName,
     SystemEventName,
+    /// Local extension (A2-DRAFT-A6): logical placement on the cross axis, `Start | Center | End`.
+    /// Never left/right, so a mirrored layout (F5) needs no re-authoring.
+    AlignName,
+    /// Local extension (A2-DRAFT-A6): main-axis distribution of a container's flow children.
+    DistributeName,
+    /// Local extension (A2-DRAFT-A6): vertical placement inside an `Overlay`.
+    VerticalAlignName,
 };
 
 /// One field admitted by a component and the value form that field accepts.

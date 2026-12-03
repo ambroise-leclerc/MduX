@@ -296,8 +296,8 @@
         },
         "AC-08": {
           "status": "unmet",
-          "closedBy": "A6",
-          "note": "its background is drawn as a synthetic Panel the golden stage skips, and a Row carries neither requirement: nor position:, so no golden can name it"
+          "closedBy": "H1",
+          "note": "its background is drawn as a synthetic Panel the golden stage skips, and the pinned Row carries neither requirement: nor position:, so no golden can name it. A6 gave the new containers a nameable background; naming a Row's needs the contract to give Row a requirement:, which no child currently proposes"
         },
         "AC-09": {
           "status": "partial",
@@ -313,6 +313,231 @@
           "status": "partial",
           "closedBy": "H1",
           "note": "documented, in the grammar, serialized and previewed; no component gallery"
+        },
+        "AC-12": {
+          "status": "partial",
+          "closedBy": "H4",
+          "note": "no per-component requirement and hazard record"
+        }
+      }
+    },
+    {
+      "name": "Column",
+      "status": "provisional",
+      "contract": "local-extension",
+      "proposal": "A2-DRAFT-A6",
+      "workstream": "A",
+      "issue": 400,
+      "criteria": {
+        "AC-01": {
+          "status": "met",
+          "evidence": [
+            "medui-conformance.toml",
+            "docs/parity/requirements.md"
+          ],
+          "note": "a local extension, labelled in the manifest, the register and here; never part of a conformance claim"
+        },
+        "AC-02": {
+          "status": "met",
+          "evidence": [
+            "docs/medui/grammar.json",
+            "tools/medui/Layout.cppm",
+            "tools/medui/Semantic.cppm"
+          ],
+          "note": "a construct the compiler resolves entirely: no Column node reaches the artifact; it resolves into its children's rectangles and, with a background, one synthetic Panel"
+        },
+        "AC-03": {
+          "status": "unmet",
+          "closedBy": "H2",
+          "note": "no cost function; the recipe declares the budget and no diagnostic compares a screen with it"
+        },
+        "AC-04": {
+          "status": "met",
+          "evidence": [
+            "include/mdux/medui/Screen.cppm"
+          ]
+        },
+        "AC-05": {
+          "status": "not-applicable",
+          "reason": "a layout construct the compiler resolves; no value reaches it at run time"
+        },
+        "AC-06": {
+          "status": "not-applicable",
+          "reason": "takes neither focus nor input; nothing in it can be pressed or edited"
+        },
+        "AC-07": {
+          "status": "not-applicable",
+          "reason": "neither actionable nor bound, so it has no interaction state and no data whose quality could be shown"
+        },
+        "AC-08": {
+          "status": "partial",
+          "closedBy": "H1",
+          "note": "an annotated Column with a background has a golden naming that background, covered by tests/medui/LayoutTests.cpp and GoldenTests.cpp; no committed screen carries one yet"
+        },
+        "AC-09": {
+          "status": "partial",
+          "closedBy": "F5",
+          "note": "placement is by logical Start/End, never left/right, so a mirrored layout needs no re-authoring; mirroring itself is F5"
+        },
+        "AC-10": {
+          "status": "partial",
+          "closedBy": "H2",
+          "note": "layout, parser and golden unit tests exist; no committed screen is rendered with it, and the pinned corpus has no vectors for a local extension"
+        },
+        "AC-11": {
+          "status": "partial",
+          "closedBy": "H1",
+          "note": "documented, in the grammar and in the authoring skill; no component gallery"
+        },
+        "AC-12": {
+          "status": "partial",
+          "closedBy": "H4",
+          "note": "no per-component requirement and hazard record"
+        }
+      }
+    },
+    {
+      "name": "Grid",
+      "status": "provisional",
+      "contract": "local-extension",
+      "proposal": "A2-DRAFT-A6",
+      "workstream": "A",
+      "issue": 400,
+      "criteria": {
+        "AC-01": {
+          "status": "met",
+          "evidence": [
+            "medui-conformance.toml",
+            "docs/parity/requirements.md"
+          ],
+          "note": "a local extension, labelled in the manifest, the register and here; never part of a conformance claim"
+        },
+        "AC-02": {
+          "status": "met",
+          "evidence": [
+            "docs/medui/grammar.json",
+            "tools/medui/Layout.cppm",
+            "tools/medui/Semantic.cppm"
+          ],
+          "note": "a construct the compiler resolves entirely: no Grid node reaches the artifact; it resolves into its children's rectangles and, with a background, one synthetic Panel"
+        },
+        "AC-03": {
+          "status": "unmet",
+          "closedBy": "H2",
+          "note": "no cost function; the recipe declares the budget and no diagnostic compares a screen with it"
+        },
+        "AC-04": {
+          "status": "met",
+          "evidence": [
+            "include/mdux/medui/Screen.cppm"
+          ]
+        },
+        "AC-05": {
+          "status": "not-applicable",
+          "reason": "a layout construct the compiler resolves; no value reaches it at run time"
+        },
+        "AC-06": {
+          "status": "not-applicable",
+          "reason": "takes neither focus nor input; nothing in it can be pressed or edited"
+        },
+        "AC-07": {
+          "status": "not-applicable",
+          "reason": "neither actionable nor bound, so it has no interaction state and no data whose quality could be shown"
+        },
+        "AC-08": {
+          "status": "partial",
+          "closedBy": "H1",
+          "note": "an annotated Grid with a background has a golden naming that background, covered by tests/medui/LayoutTests.cpp and GoldenTests.cpp; no committed screen carries one yet"
+        },
+        "AC-09": {
+          "status": "partial",
+          "closedBy": "F5",
+          "note": "placement is by logical Start/End, never left/right, so a mirrored layout needs no re-authoring; mirroring itself is F5"
+        },
+        "AC-10": {
+          "status": "partial",
+          "closedBy": "H2",
+          "note": "layout, parser and golden unit tests exist; no committed screen is rendered with it, and the pinned corpus has no vectors for a local extension"
+        },
+        "AC-11": {
+          "status": "partial",
+          "closedBy": "H1",
+          "note": "documented, in the grammar and in the authoring skill; no component gallery"
+        },
+        "AC-12": {
+          "status": "partial",
+          "closedBy": "H4",
+          "note": "no per-component requirement and hazard record"
+        }
+      }
+    },
+    {
+      "name": "Overlay",
+      "status": "provisional",
+      "contract": "local-extension",
+      "proposal": "A2-DRAFT-A6",
+      "workstream": "A",
+      "issue": 400,
+      "criteria": {
+        "AC-01": {
+          "status": "met",
+          "evidence": [
+            "medui-conformance.toml",
+            "docs/parity/requirements.md"
+          ],
+          "note": "a local extension, labelled in the manifest, the register and here; never part of a conformance claim"
+        },
+        "AC-02": {
+          "status": "met",
+          "evidence": [
+            "docs/medui/grammar.json",
+            "tools/medui/Layout.cppm",
+            "tools/medui/Semantic.cppm"
+          ],
+          "note": "a construct the compiler resolves entirely: no Overlay node reaches the artifact; it resolves into its children's rectangles and, with a background, one synthetic Panel"
+        },
+        "AC-03": {
+          "status": "unmet",
+          "closedBy": "H2",
+          "note": "no cost function; the recipe declares the budget and no diagnostic compares a screen with it"
+        },
+        "AC-04": {
+          "status": "met",
+          "evidence": [
+            "include/mdux/medui/Screen.cppm"
+          ]
+        },
+        "AC-05": {
+          "status": "not-applicable",
+          "reason": "a layout construct the compiler resolves; no value reaches it at run time"
+        },
+        "AC-06": {
+          "status": "not-applicable",
+          "reason": "takes neither focus nor input; nothing in it can be pressed or edited"
+        },
+        "AC-07": {
+          "status": "not-applicable",
+          "reason": "neither actionable nor bound, so it has no interaction state and no data whose quality could be shown"
+        },
+        "AC-08": {
+          "status": "partial",
+          "closedBy": "H1",
+          "note": "an annotated Overlay with a background has a golden naming that background, covered by tests/medui/LayoutTests.cpp and GoldenTests.cpp; no committed screen carries one yet"
+        },
+        "AC-09": {
+          "status": "partial",
+          "closedBy": "F5",
+          "note": "placement is by logical Start/End, never left/right, so a mirrored layout needs no re-authoring; mirroring itself is F5"
+        },
+        "AC-10": {
+          "status": "partial",
+          "closedBy": "H2",
+          "note": "layout, parser and golden unit tests exist; no committed screen is rendered with it, and the pinned corpus has no vectors for a local extension"
+        },
+        "AC-11": {
+          "status": "partial",
+          "closedBy": "H1",
+          "note": "documented, in the grammar and in the authoring skill; no component gallery"
         },
         "AC-12": {
           "status": "partial",

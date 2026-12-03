@@ -197,6 +197,16 @@ private:
     }
 
     void validateAnnotation(const ast::Node& node, const ast::Annotation& annotation) {
+        // A container has no rectangle of its own in the compiled screen, only its background does.
+        // An annotated Column, Grid or Overlay without one would select a node that does not exist,
+        // so it is refused rather than silently producing no golden (A2-DRAFT-A6).
+        if ((node.component == "Column" || node.component == "Grid" || node.component == "Overlay") && fieldFor(node, "background") == nullptr) {
+            report(Code::MissingRequiredField,
+                   annotation.position,
+                   std::format("{} is annotated @safety_critical but declares no background: a golden names the container's background, "
+                               "so without one it would select no node",
+                               node.component));
+        }
         // Reported at the annotation rather than at the node: the annotation is the claim that
         // needs a requirement behind it, and the shared case pins that position.
         validateRequirement(node, annotation);
@@ -332,12 +342,12 @@ std::vector<GoldenReference> collectGoldens(const LayoutResult& layout) {
     std::vector<GoldenReference> references;
 
     for (const ResolvedNode& node : layout.nodes) {
-        // Goldens describe authored nodes. The only synthetic node the solver produces is a Row's
-        // background, and a Row cannot be annotated - the pinned dictionary gives it no
-        // `requirement:`, so `validateSafetyAnnotations()` rejects the annotation before layout runs
-        // - nor positioned, since `position:` is not one of its fields either. Skipping it states
-        // that rather than leaving a reader to derive it from two other files.
-        if (node.synthetic) {
+        // A synthetic node is a container's background. A Row cannot be annotated - the pinned
+        // dictionary gives it no `requirement:`, so `validateSafetyAnnotations()` rejects the
+        // annotation before layout runs - so its background is skipped. A Column, Grid or Overlay
+        // (A2-DRAFT-A6) can be, and then its background is the node a golden names: the container's
+        // rectangle, under the id `<id>-background`, pinned like any other annotated node.
+        if (node.synthetic && node.source.annotations.empty()) {
             continue;
         }
 

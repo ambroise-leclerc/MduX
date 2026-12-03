@@ -101,10 +101,11 @@ struct Annotation {
 /**
  * @brief A component instance, or a `Row`.
  *
- * `children` is non-empty only for `Row`. The parser rejects a `Row` inside a `Row` (`MEDUI-E015`),
- * so this is one level deep by construction rather than by convention - #194's solver relies on
- * that, and ADR-011 decision 5 records why the restriction is a solver argument rather than a
- * budget one.
+ * `children` is non-empty only for a container: `Row`, and the local extensions `Column`, `Grid` and
+ * `Overlay` (A2-DRAFT-A6). The parser rejects a `Row` anywhere under a `Row` (`MEDUI-E015`) and a tree
+ * of containers nested deeper than four, so the tree is bounded by construction rather than by
+ * convention - the layout solver relies on that, and ADR-011 decision 5 records why the Row
+ * restriction is a solver argument rather than a budget one.
  */
 struct Node {
     std::string component;   ///< as written; not checked against the dictionary here

@@ -25,6 +25,25 @@ because the history is unavailable.
 
 ## Unreleased
 
+### Layout: nested containers, Grid, Overlay and logical edges (#400, A6)
+
+- **`Column`, `Grid` and `Overlay` are new `.medui` containers**, and they nest to four deep. All
+  three are **local extensions** (ADR-027 D3, draft `A2-DRAFT-A6`): labelled in
+  `medui-conformance.toml`, the parity register and the component inventory, and no part of any
+  conformance claim. The compiler still solves everything at build time to absolute rectangles with
+  integer arithmetic; no runtime layout and no governed-runtime change.
+- **Logical edges only.** `align` (`Start | Center | End`), `distribute` and `valign` never say
+  left/right, so a mirrored layout (F5) needs no re-authoring. The pinned rule that a `Row` cannot
+  hold a `Row` (`MEDUI-E015`) is kept and now applies at any depth.
+- **Nodes inside one `Overlay` may overlap**; overlap anywhere else is still `MEDUI-E051`. A
+  container nested past four is `MEDUI-E010`; no new diagnostic code was allocated.
+- **A container's background can be a golden.** `@safety_critical` on a `Column`, `Grid` or
+  `Overlay` names its `<id>-background` node; without a `background:` it is `MEDUI-E012`. `Row`
+  stays unannotatable as at the pin, so Row's AC-08 shortfall is not closed by this change and the
+  inventory says what would close it.
+- **`recipes/screen/container-layout`** is a new committed, byte-compared and rendered screen using
+  a Column, a Grid and an Overlay.
+
 ### Compiler cache: cppmcache 0.5.0 (#414)
 
 - **CI moves from cppmcache 0.4.0 to 0.5.0**: the setup action's commit, the version and the three
