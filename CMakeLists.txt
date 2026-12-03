@@ -698,6 +698,10 @@ mdux_bake_artifact(
         generated/text/endoscope-monitor-en-us/runs.bin
         generated/text/endoscope-monitor-fr-fr/package.json
         generated/text/endoscope-monitor-fr-fr/runs.bin
+        generated/text/endoscope-monitor-ru-ru/package.json
+        generated/text/endoscope-monitor-ru-ru/runs.bin
+        generated/text/endoscope-monitor-vi-vn/package.json
+        generated/text/endoscope-monitor-vi-vn/runs.bin
         generated/image/brand-mark/package.json
         generated/image/brand-mark/pixels.rgba
     OUTPUTS
