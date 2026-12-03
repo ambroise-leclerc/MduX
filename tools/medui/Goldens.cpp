@@ -111,6 +111,12 @@ constexpr std::string_view cvCheckArgument = "cv_check";
 /// varying part. It is left unread for the same reason `states:` is: a golden pins the tint a
 /// verifier can rely on, and a component that legitimately changes tint has none.
 [[nodiscard]] std::string colorTokenOf(const ast::Node& node) {
+    // A container's background lies under its children, which paint other colours inside the very
+    // rectangle a golden would pin, so no single tint can be expected of it (A2-DRAFT-A6). It is
+    // left empty, which makes `ColorHash` on a container refuse as underivable and leaves `Bounds`.
+    if (node.component == "Column" || node.component == "Grid" || node.component == "Overlay") {
+        return {};
+    }
     const ast::Field* field = fieldOfDomain(node, FieldDomain::ColorToken);
     if (field == nullptr || field->value == nullptr || field->value->kind != ast::ValueKind::ColorToken) {
         return {};

@@ -372,7 +372,7 @@
         "AC-08": {
           "status": "partial",
           "closedBy": "H1",
-          "note": "an annotated Column with a background has a golden naming that background, covered by tests/medui/LayoutTests.cpp and GoldenTests.cpp; no committed screen carries one yet"
+          "note": "an annotated Column with a background has a golden naming that background (Bounds only: children paint over it), covered by tests/medui/LayoutTests.cpp and GoldenTests.cpp; no committed screen carries one yet"
         },
         "AC-09": {
           "status": "partial",
@@ -447,7 +447,7 @@
         "AC-08": {
           "status": "partial",
           "closedBy": "H1",
-          "note": "an annotated Grid with a background has a golden naming that background, covered by tests/medui/LayoutTests.cpp and GoldenTests.cpp; no committed screen carries one yet"
+          "note": "an annotated Grid with a background has a golden naming that background (Bounds only: children paint over it), covered by tests/medui/LayoutTests.cpp and GoldenTests.cpp; no committed screen carries one yet"
         },
         "AC-09": {
           "status": "partial",
@@ -522,7 +522,7 @@
         "AC-08": {
           "status": "partial",
           "closedBy": "H1",
-          "note": "an annotated Overlay with a background has a golden naming that background, covered by tests/medui/LayoutTests.cpp and GoldenTests.cpp; no committed screen carries one yet"
+          "note": "an annotated Overlay with a background has a golden naming that background (Bounds only: children paint over it), covered by tests/medui/LayoutTests.cpp and GoldenTests.cpp; no committed screen carries one yet"
         },
         "AC-09": {
           "status": "partial",

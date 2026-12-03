@@ -38,7 +38,8 @@ because the history is unavailable.
 - **Nodes inside one `Overlay` may overlap**; overlap anywhere else is still `MEDUI-E051`. A
   container nested past four is `MEDUI-E010`; no new diagnostic code was allocated.
 - **A container's background can be a golden.** `@safety_critical` on a `Column`, `Grid` or
-  `Overlay` names its `<id>-background` node; without a `background:` it is `MEDUI-E012`. `Row`
+  `Overlay` names its `<id>-background` node, for `Bounds` only (`ColorHash` is refused: children
+  paint over a container's background); without a `background:` it is `MEDUI-E012`. `Row`
   stays unannotatable as at the pin, so Row's AC-08 shortfall is not closed by this change and the
   inventory says what would close it.
 - **`recipes/screen/container-layout`** is a new committed, byte-compared and rendered screen using

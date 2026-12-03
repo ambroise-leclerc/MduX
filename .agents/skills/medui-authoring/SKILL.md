@@ -203,7 +203,7 @@ Screen NeuroSense500 {
   (`Top | Center | Bottom`, an Overlay) use **logical** edges, never left/right. A `Grid` takes
   `columns: N` and fills equal cells row by row. Children of an `Overlay` overlap by design;
   overlap anywhere else is `MEDUI-E051`. A container with `background:` emits a synthetic
-  `<id>-background` node, which `@safety_critical` on the container names for a golden (and a
+  `<id>-background` node, which `@safety_critical` on the container names for a golden (for `Bounds` only, children paint over the background; and a
   container annotated without a `background:` is `MEDUI-E012`). `recipes/screen/container-layout/`
   is the committed example.
 - Text is **always** `t("STR-KEY")` against an approved text package. Hardcoded strings are a

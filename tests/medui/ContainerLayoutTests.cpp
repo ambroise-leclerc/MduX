@@ -325,7 +325,7 @@ const mdux::spec::Register annotatedContainerBackgroundIsNameable{
                   [] {
                       mdux::spec::Checks checks;
                       const auto         annotated = [](std::string_view extra) {
-                          return screenWith(std::format("    @safety_critical(cv_check: [Bounds, ColorHash])\n"
+                          return screenWith(std::format("    @safety_critical(cv_check: Bounds)\n"
                                                         "    Column {{ id: bar; width: 60px; height: 30px; requirement: \"REQ-1\"; {}\n{}    }}\n",
                                                         extra,
                                                         label("a", "Fill", "Fill")));
@@ -340,8 +340,20 @@ const mdux::spec::Register annotatedContainerBackgroundIsNameable{
                                                                                   {.surfaceWidth = 100, .surfaceHeight = 100});
                               const auto             goldens  = md::collectGoldens(resolved);
                               checks.expect(goldens.size() == 1 && goldens.front().nodeId == "bar-background"
-                                                && goldens.front().bounds == md::LayoutRect{0, 0, 60, 30} && goldens.front().colorToken == "Theme.Colors.Title",
-                                            "one golden names the background, with its rectangle and colour token");
+                                                && goldens.front().bounds == md::LayoutRect{0, 0, 60, 30} && goldens.front().colorToken.empty(),
+                                            "one golden names the background, with its rectangle and no colour token");
+                          }
+                      }
+                      {
+                          // Children paint over a container's background, so a tint cannot be expected of it.
+                          md::ParseResult parsed = parseSource(
+                              screenWith("    @safety_critical(cv_check: [Bounds, ColorHash])\n"
+                                         "    Column { id: bar; width: 60px; height: 30px; requirement: \"REQ-1\"; background: Theme.Colors.Title;\n"
+                                         + label("a", "Fill", "Fill") + "    }\n"));
+                          checks.expect(parsed.screen.has_value(), "the ColorHash-annotated Column parses");
+                          if (parsed.screen) {
+                              checks.expect(reports(md::validateSafetyAnnotations(*parsed.screen, "containers.medui").diagnostics, md::Code::UnknownCvCheck),
+                                            "ColorHash on a container is refused");
                           }
                       }
                       {
