@@ -426,7 +426,7 @@ private:
         }
         const bool overlay = node.component == "Overlay";
         if (overlay) {
-            overlays_.push_back(overlayCount_++);
+            overlays_.emplace_back(overlayCount_++, 0);
         }
         bool ok = false;
         if (node.component == "Row") {
@@ -577,7 +577,7 @@ private:
         for (const ast::Node& child : grid.children) {
             flowCount += positionOf(child) == nullptr ? 1 : 0;
         }
-        const std::int64_t rows = flowCount == 0 ? 1 : (flowCount + columns - 1) / columns;
+        const std::int64_t rows = flowCount == 0 ? 1 : flowCount / columns + (flowCount % columns == 0 ? 0 : 1);
 
         // `spacing * gaps` is checked by division so it cannot overflow before it is compared.
         const auto fits = [&](std::int64_t gaps, std::int64_t room) {
@@ -627,7 +627,11 @@ private:
     bool resolveOverlay(const ast::Node& overlay, LayoutRect bounds, std::size_t depth) {
         const std::string_view align  = choiceOf(overlay, "align", "Start");
         const std::string_view valign = choiceOf(overlay, "valign", "Top");
+        std::size_t            branch = 0;
         for (const ast::Node& child : overlay.children) {
+            // Everything under one child of this Overlay is one branch; only different branches
+            // are meant to overlap, so two nodes inside the same branch are still checked.
+            overlays_.back().second = branch++;
             if (const ast::Point* position = positionOf(child)) {
                 if (!placePositioned(child, *position, bounds, overlay)) {
                     return false;
@@ -691,11 +695,13 @@ private:
                 if (a.synthetic || b.synthetic || (!a.positioned && !b.positioned) || !overlaps(a.bounds, b.bounds)) {
                     continue;
                 }
-                // Two nodes inside the same Overlay are meant to overlap.
-                const auto& sharedA = groups_[first];
-                const auto& sharedB = groups_[second];
-                if (std::ranges::any_of(sharedA, [&sharedB](std::size_t group) {
-                        return std::ranges::contains(sharedB, group);
+                // Two nodes under different children of the same Overlay are meant to overlap.
+                const auto& branchesA = groups_[first];
+                const auto& branchesB = groups_[second];
+                if (std::ranges::any_of(branchesA, [&branchesB](const auto& under) {
+                        return std::ranges::any_of(branchesB, [&under](const auto& other) {
+                            return other.first == under.first && other.second != under.second;
+                        });
                     })) {
                     continue;
                 }
@@ -722,9 +728,9 @@ private:
     std::int64_t spacing_{0};
     std::int64_t padding_{0};
     /// The Overlays around the node being placed, and for each emitted node the ones it was under.
-    std::vector<std::size_t>              overlays_;
-    std::vector<std::vector<std::size_t>> groups_;
-    std::size_t                           overlayCount_{0};
+    std::vector<std::pair<std::size_t, std::size_t>>              overlays_;
+    std::vector<std::vector<std::pair<std::size_t, std::size_t>>> groups_;
+    std::size_t                                                   overlayCount_{0};
 };
 
 }  // namespace

@@ -239,6 +239,9 @@ const mdux::spec::Register unsatisfiableContainersAreRefused{
                           "Column { id: col; width: Fill; height: Fill;\n" + label("a", "Fill", "60px") + label("b", "Fill", "60px") + "}\n",
                           "Grid { id: g; width: Fill; height: Fill; columns: 200;\n" + label("a", "Fill", "Fill") + "}\n",
                           "Overlay { id: ov; width: Fill; height: Fill;\n" + label("a", "120px", "10px") + "}\n",
+                          // The row count is rounded up without adding `columns` to the child count.
+                          "Grid { id: g; width: Fill; height: Fill; columns: 9223372036854775807;\n" + label("a", "Fill", "Fill") + label("b", "Fill", "Fill")
+                              + "}\n",
                       };
                       for (std::size_t i = 0; i < sources.size(); ++i) {
                           const md::LayoutResult result = layout(sources[i]);
