@@ -786,6 +786,87 @@ const mdux::spec::Register aTextInputOnlyScreenCompiles{
             .Execute();
     }};
 
+const mdux::spec::Register multiLineTextIsBudgetedInEveryLocale{
+    "A multi-line text is budgeted for width, height and line count in every approved locale (#402)",
+    "evidence-unit",
+    [] {
+        return speclab::Test("medui-compile-multiline-budget")
+            .Given("the committed notice-panel screen and its four locale packages", [] {})
+            .When("it is compiled as committed, then with a box too short and a box too narrow", [] {})
+            .Then("it records more than one line, and either shortfall fails the build as MEDUI-E050",
+                  [] {
+                      mdux::spec::Checks             checks;
+                      mdux::test::TemporaryDirectory root{"mdux-meduic-multiline"};
+                      const auto                     copy = [&](std::string_view relative) {
+                          const std::filesystem::path destination = root.path() / relative;
+                          std::filesystem::create_directories(destination.parent_path());
+                          std::filesystem::copy_file(repoRoot() / relative, destination, std::filesystem::copy_options::overwrite_existing);
+                      };
+                      copy("generated/font/dejavu-ui/package.json");
+                      for (const char* locale : {"en-us", "fr-fr", "ru-ru", "vi-vn"}) {
+                          copy(std::format("generated/text/endoscope-monitor-{}/package.json", locale));
+                          copy(std::format("generated/text/endoscope-monitor-{}/runs.bin", locale));
+                      }
+                      copy("recipes/screen/notice-panel.toml");
+                      copy("recipes/screen/notice-panel/NoticePanel.medui");
+
+                      const std::string recipeText = contentsOf(root.path() / "recipes/screen/notice-panel.toml");
+                      const auto        compileWith = [&](std::string_view width, std::string_view height, std::vector<cli::Diagnostic>& diagnostics)
+                          -> std::optional<md::CompileOutputs> {
+                          const std::filesystem::path source = root.path() / "recipes/screen/notice-panel/NoticePanel.medui";
+                          std::string                 text   = contentsOf(repoRoot() / "recipes/screen/notice-panel/NoticePanel.medui");
+                          const auto replace = [&text](std::string_view from, std::string_view to) {
+                              const auto at = text.find(from);
+                              if (at != std::string::npos) {
+                                  text.replace(at, from.size(), to);
+                              }
+                          };
+                          replace("        width: 480px;", std::format("        width: {};", width));
+                          replace("        height: 64px;", std::format("        height: {};", height));
+                          {
+                              std::ofstream out{source, std::ios::binary};
+                              out << text;
+                          }
+                          const auto recipe = md::parseRecipe(recipeText, "recipes/screen/notice-panel.toml", diagnostics);
+                          if (!recipe.has_value()) {
+                              return std::nullopt;
+                          }
+                          return md::run(*recipe, "recipes/screen/notice-panel.toml", asBytes(recipeText), root.path(), diagnostics);
+                      };
+
+                      std::vector<cli::Diagnostic> diagnostics;
+                      const auto                   committed = compileWith("480px", "64px", diagnostics);
+                      checks.expect(committed.has_value(), std::format("the committed screen compiles, got '{}'", firstCode(diagnostics)));
+                      if (committed.has_value()) {
+                          const auto ir = mdux::evidence::json::parse(committed->irJson);
+                          bool       multi = false;
+                          if (ir.has_value()) {
+                              if (const auto* rows = ir->find("textBudgets"); rows != nullptr) {
+                                  for (const auto& row : rows->elements()) {
+                                      const auto* lines = row.find("lines");
+                                      multi             = multi || (lines != nullptr && lines->asInt().value_or(0) > 1);
+                                  }
+                              }
+                          }
+                          checks.expect(multi, "the IR records a text budget of more than one line");
+                      }
+
+                      // One line of ink is about 16px and three lines about 56px, so 30px holds neither
+                      // the second line nor the third: a translation that grows is a build error, never
+                      // a truncation.
+                      std::vector<cli::Diagnostic> shortDiagnostics;
+                      const auto                   tooShort = compileWith("480px", "30px", shortDiagnostics);
+                      checks.expect(!tooShort.has_value() && firstCode(shortDiagnostics) == "MEDUI-E050",
+                                    std::format("a box too short for the lines is MEDUI-E050, got '{}'", firstCode(shortDiagnostics)));
+                      std::vector<cli::Diagnostic> narrowDiagnostics;
+                      const auto                   tooNarrow = compileWith("300px", "64px", narrowDiagnostics);
+                      checks.expect(!tooNarrow.has_value() && firstCode(narrowDiagnostics) == "MEDUI-E050",
+                                    std::format("a box narrower than the committed lines is MEDUI-E050, got '{}'", firstCode(narrowDiagnostics)));
+                      checks.raise();
+                  })
+            .Execute();
+    }};
+
 const mdux::spec::Register noncanonicalTextPackageIsRefused{
     "A valid but noncanonical text package is refused where an author can rebake it",
     "evidence-unit",

@@ -10,35 +10,35 @@
     },
     {
       "path": "generated/text/endoscope-monitor-en-us/package.json",
-      "sha256": "e260e350260598444907e04980b3ad27e263dcbcc1d3c2c8e5335bf1f0e6e0bf"
+      "sha256": "71fceb50334bd32b054c1b144b96c4551099f145163b1a14221f4da599db4fe0"
     },
     {
       "path": "generated/text/endoscope-monitor-en-us/runs.bin",
-      "sha256": "fa0061a5680ce96d3d1d384e3038c0491e177f0f5b149ae481de3af504b553a8"
+      "sha256": "e6b732cbb41a8f303a990cd75fd9fddbd50b80cba34b7d6fea78297b06f21ffd"
     },
     {
       "path": "generated/text/endoscope-monitor-fr-fr/package.json",
-      "sha256": "f9abfd5a63e940443bd8f9a4c64003e84355d2be4173d9ffbb5634212bf99bc8"
+      "sha256": "55593be13f80d1d5ab4cb171cfbc3e691e4f3fa949fa2dae7005c542300ae9a3"
     },
     {
       "path": "generated/text/endoscope-monitor-fr-fr/runs.bin",
-      "sha256": "ed62f1e96298a3d3b55a32ba24606cff7076e53058295f53ae289a85a5292ccf"
+      "sha256": "7715c833293cd35971ac62ab40b7c5c323b74a8650aa7ff059d3bf5a7da62e7c"
     },
     {
       "path": "generated/text/endoscope-monitor-ru-ru/package.json",
-      "sha256": "d5ace4bbf95b78a56ab0e83eea745ebf79bdf3691e766a9298fedb4c45812166"
+      "sha256": "4cb5abff6109660db08096cf2d16ff885eb2e68bbbccbb01e93e5db82e94cd4c"
     },
     {
       "path": "generated/text/endoscope-monitor-ru-ru/runs.bin",
-      "sha256": "4f0a483497489dab647ab46e6abd5030f987a362e8e6fd06d3fd9b6dd1a571bf"
+      "sha256": "de00d8a9ec3db934be6a18db40b51905a39a40f733c68bdee357f5ea8743291e"
     },
     {
       "path": "generated/text/endoscope-monitor-vi-vn/package.json",
-      "sha256": "2e35d1506acfc5bd8ee62c00ed900969c932c1bd0dc8609f7089df8a34d9d28d"
+      "sha256": "3afb1a9d2fccf9a76fe572b9e61852f12a2e998565d7283b26892681fa798ba0"
     },
     {
       "path": "generated/text/endoscope-monitor-vi-vn/runs.bin",
-      "sha256": "7db496f19621b01189afcdf1f6506a151bcf873ccf52465e82f1657e30aedd22"
+      "sha256": "d1a925c2dcf81c49ab4be74da97930ffdd9cb934def7e5cf2d18b0b86870e308"
     },
     {
       "path": "generated/image/brand-mark/package.json",
@@ -106,11 +106,11 @@
     },
     {
       "path": "package.json",
-      "sha256": "dad9aa66a24ba3b212724ad1a644bc0b73795a5dcd78521a456241429c6fb013"
+      "sha256": "f99ccfa3608f8add19b18898b445dda32e8cbdcf3f04e0442255e53c7f5866c1"
     },
     {
       "path": "verification.json",
-      "sha256": "b986400ea8e3f7bb8008cc7a4e9f662ad73b32792be81a0ad0ce097bc062ad87"
+      "sha256": "daaee8251d5605a7ed80bf72fc0c16a6a93e7c246f4871e40c97258ec1c3827a"
     }
   ],
   "recipe": {

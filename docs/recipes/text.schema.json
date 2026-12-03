@@ -42,6 +42,37 @@
       "type": "integer",
       "description": "How many keys the package carries. A count rather than the keys themselves: the keys are in the package, and a report records what the bake did rather than duplicating its output.",
       "minimum": 0
+    },
+    "lineAdvance": {
+      "type": "integer",
+      "description": "Pixels between the baselines of consecutive lines of a wrapped string (#402). Present only when the recipe carries a `[wrap]` table, so every report written before F9 stays as it was.",
+      "minimum": 1,
+      "maximum": 1024
+    },
+    "wrap": {
+      "type": "array",
+      "description": "The strings broken into lines at build time, with the widest line each may have, in recipe order (#402). Present only with `lineAdvance`. The breaks themselves are committed as glyph records with a per-line `y`; this records what decided them.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "maxWidth"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A `[strings]` key."
+          },
+          "maxWidth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32767,
+            "description": "The widest line, in pixels, a break may produce. A word wider than this fails the bake."
+          }
+        }
+      }
     }
   },
   "examples": [

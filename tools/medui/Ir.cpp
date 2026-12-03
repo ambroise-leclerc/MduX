@@ -225,6 +225,7 @@ void put(json::Value& object, std::string key, json::Value value) {
     // says so, and repeating it here keeps a reader of the dump from concluding otherwise.
     put(row, "widestLocale", text(measurement.locale));
     put(row, "extent", std::move(extent));
+    put(row, "lines", integer(measurement.lines));
     return row;
 }
 

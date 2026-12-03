@@ -160,6 +160,18 @@ struct TextString {
     std::string text;
 };
 
+/// How the recipe asks for build-time line breaking (#402, F9).
+///
+/// `keys[i]` is wrapped to at most `maxWidths[i]` pixels, one line `lineAdvance` pixels below the
+/// last. Breaking is done here, in the host baker, and committed as ordinary glyph records whose
+/// `y` differs per line: the governed runtime already draws a record at its own `y`, so it gained
+/// no line-breaking code (ADR-010 decision 4, ADR-011).
+struct WrapSpec {
+    std::int32_t              lineAdvance{0};
+    std::vector<std::string>  keys;
+    std::vector<std::int32_t> maxWidths;
+};
+
 /// A parsed and resolved recipe. Every default is expanded here rather than at the point of use,
 /// so `report.json`'s `options` records what the bake actually did - ADR-007's rule that a
 /// silently changed default must not leave every report looking unchanged.
@@ -176,6 +188,10 @@ struct Recipe {
     /// The strings to position, in recipe order - which is the order their runs appear in the
     /// sidecar, so the file reads in the order the recipe was written.
     std::vector<TextString> strings;
+
+    /// Set when the recipe carries a `[wrap]` table (#402). Absent for every recipe before it, so
+    /// their reports are unchanged.
+    std::optional<WrapSpec> wrap{};
 
     /// Set when this recipe carries a `[charset]` table, which is what makes it a font recipe.
     /// `run()` dispatches on it.

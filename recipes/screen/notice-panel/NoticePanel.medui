@@ -1,0 +1,18 @@
+// A message longer than one line (#402, F9).
+//
+// The box is 480px by 64px: three lines of the monitor's 16px font at a 20px advance, which is the
+// room the widest approved translation needs. The line breaks are not here and not on the device -
+// the text baker committed them per locale - so this source states only how much room the message
+// may have. A translation that needs a fourth line, or a word wider than 480px, fails the build.
+Screen NoticePanel {
+    layout: Vertical { spacing: 0px; padding: 0px; }
+    surface: 480px, 64px;
+
+    Label {
+        id: notice;
+        width: 480px;
+        height: 64px;
+        text: t("STR-EM-NOTICE");
+        color: Theme.Colors.Title;
+    }
+}

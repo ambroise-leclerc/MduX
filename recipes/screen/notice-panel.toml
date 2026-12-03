@@ -1,0 +1,27 @@
+# A screen whose only node is a message longer than one line (#402, F9).
+#
+# `STR-EM-NOTICE` is broken into lines by the text baker (see the `[wrap]` table in each
+# `recipes/text/endoscope-monitor-*.toml`), so the compiler measures a box against the committed
+# lines of every approved locale - width, height and line count - and the device draws them with the
+# `y` the baker wrote. It shares the monitor's four locale packages and font: a screen names the
+# packages it approves, it does not own them.
+
+[package]
+id            = "notice-panel"
+source        = "recipes/screen/notice-panel/NoticePanel.medui"
+surfaceWidth  = 480
+surfaceHeight = 64
+
+[budget]
+maxVertices = 512
+maxIndices  = 768
+maxCommands = 16
+
+[text]
+fontPackage = "generated/font/dejavu-ui/package.json"
+packages    = [
+    "generated/text/endoscope-monitor-en-us/package.json",
+    "generated/text/endoscope-monitor-fr-fr/package.json",
+    "generated/text/endoscope-monitor-ru-ru/package.json",
+    "generated/text/endoscope-monitor-vi-vn/package.json",
+]

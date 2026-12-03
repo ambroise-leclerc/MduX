@@ -25,6 +25,24 @@ because the history is unavailable.
 
 ## Unreleased
 
+### Text: multi-line text with build-time line breaking (#402, F9, partial)
+
+- **`mdux-textbake` breaks lines.** A `[wrap]` table (`lineAdvance`, parallel `keys` / `maxWidths`)
+  splits a string at spaces and after hyphens, greedily, into lines no wider than the key's width.
+  The breaks are committed as ordinary glyph records with a per-line `y`, so **the governed
+  runtime, `mdux.text.draw` and the record format are unchanged**: no line-breaking code reached the
+  device (ADR-010 amendment). A word wider than its line is `TXT030`, never split or truncated; a
+  malformed table is `TXT029`.
+- **The text budget reports line count.** `TextMeasurement` and the IR carry `lines`; width and
+  height were already measured over the run's ink, so a multi-line run is checked against its box
+  in every approved locale and an overflow is `MEDUI-E050`.
+- **`recipes/screen/notice-panel`** is a committed, byte-compared screen carrying `STR-EM-NOTICE`
+  in all four locales, rendered and verified (`InkContainment` included) in each.
+- **Not done:** a per-node overflow policy for non-critical text (this compiler has no truncation or
+  ellipsis, so every overflow is an error, which is the stricter rule), a separate `Paragraph`
+  component, and line breaking beyond spaces and hyphens. Notice wording in vi-VN and ru-RU is a
+  draft not reviewed by a native reader.
+
 ### Fonts: Tier 1 scripts and two new locales (#401, F2, partial)
 
 - **`dejavu-ui` now approves 573 glyphs**: all of Latin Extended-A, the Romanian comma-below and

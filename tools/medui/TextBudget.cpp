@@ -197,6 +197,21 @@ constexpr std::array dynamicFields{
     return TextExtent{.width = right - left, .height = bottom - top};
 }
 
+/// How many lines a run occupies: the number of distinct baselines (`y`) among its records, which the
+/// baker writes in non-decreasing order, one value per line (#402). An empty run is one line.
+[[nodiscard]] std::int64_t countLines(std::span<const std::byte> records) {
+    std::int64_t lines{0};
+    std::optional<std::int16_t> previous;
+    for (std::size_t offset = 0; offset + mdux::text::draw::recordSize <= records.size(); offset += mdux::text::draw::recordSize) {
+        const auto placement = mdux::text::draw::decodeRecord(records.subspan(offset, mdux::text::draw::recordSize));
+        if (placement.has_value() && (!previous.has_value() || *previous != placement->y)) {
+            ++lines;
+            previous = placement->y;
+        }
+    }
+    return std::max<std::int64_t>(lines, 1);
+}
+
 /// One fail-closed budget pass over a resolved screen.
 class Checker {
 public:
@@ -372,9 +387,11 @@ private:
         // with a narrower one. Under-reporting the worst case is the one direction a budget check
         // must not fail in.
         bool measured{false};
+        std::int64_t worstLines{1};
 
         for (const LocaleText& locale : inputs_.locales) {
             const TextExtent extent = measure(locale, value.text);
+            worstLines              = std::max(worstLines, linesOf(locale, value.text));
 
             if (extent.width > node.bounds.width) {
                 report(Code::TextBudgetExceeded,
@@ -406,7 +423,13 @@ private:
         }
 
         measurements_.push_back(
-            TextMeasurement{.nodeId = node.id, .field = field.name, .textKey = value.text, .locale = std::move(widestLocale), .extent = worst});
+            TextMeasurement{.nodeId = node.id, .field = field.name, .textKey = value.text, .locale = std::move(widestLocale), .extent = worst, .lines = worstLines});
+    }
+
+    /// The line count of one key in one locale; `measure()` has already proved the run is in range.
+    [[nodiscard]] std::int64_t linesOf(const LocaleText& locale, std::string_view key) const {
+        const mdux::text::TextRun* run = locale.package->find(key);
+        return countLines(locale.sidecar.subspan(static_cast<std::size_t>(run->byteOffset), static_cast<std::size_t>(run->byteLength)));
     }
 
     /// Measures one key against one locale's committed package.

@@ -1310,3 +1310,120 @@ values = ["A"])";
                   })
             .Execute();
     }};
+
+// ---------------------------------------------------------------------------
+// Build-time line breaking (#402, F9)
+// ---------------------------------------------------------------------------
+
+namespace {
+
+/// The fixture text recipe plus a `[wrap]` table. One pixel is 100 font units, so every width below
+/// can be read off the advances (A 700, B 650, space 250, kern(A,B) -50).
+[[nodiscard]] std::string wrappedRecipeText(std::string_view fontPath, std::string_view wrapBody) {
+    return textRecipeText(fontPath, R"(keys   = ["MSG", "ONE"]
+values = ["AB AB AB", "AB AB AB"])") + std::format("\n[wrap]\n{}\n", wrapBody);
+}
+
+}  // namespace
+
+const mdux::spec::Register wrapBreaksIntoLinesAtBuildTime{
+    "A [wrap] key is broken into lines at spaces, one baseline per line, and the rest stay on one line", "evidence-unit", [] {
+        return speclab::Test("text-bake-wrap-lines")
+            .Given("the fixture font and a recipe wrapping MSG to 30px at a 12px advance", [] {})
+            .When("the recipe is baked", [] {})
+            .Then("MSG's records restart at x=0 on a second baseline and ONE is untouched",
+                  [] {
+                      mdux::spec::Checks checks;
+                      const auto         dir      = freshTempDir("wrap");
+                      const auto         fontName = FixtureFont::writeInto(dir);
+                      const std::string  src      = wrappedRecipeText(fontName, "lineAdvance = 12\nkeys = [\"MSG\"]\nmaxWidths = [30]");
+
+                      std::vector<cli::Diagnostic> diagnostics;
+                      const auto                   recipe = bake::parseRecipe(src, "fixture.toml", diagnostics);
+                      checks.expect(recipe.has_value() && recipe->wrap.has_value(), "the recipe parses with its [wrap] table");
+                      if (recipe.has_value()) {
+                          const auto bytes = std::as_bytes(std::span{src.data(), src.size()});
+                          const auto out   = bake::run(*recipe, "fixture.toml", bytes, dir, diagnostics);
+                          checks.expect(out.has_value(), "the bake succeeds");
+                          if (out.has_value()) {
+                              // "AB AB" is 29px, a third "AB" would reach 44px. Line two restarts the pen,
+                              // and the space that ended line one is dropped rather than drawn.
+                              //   line 1: A x=0, B x=7, ' ' x=13, A x=16, B x=22   (y = 0)
+                              //   line 2: A x=0, B x=7                              (y = 12)
+                              const std::vector<std::uint8_t> msg{
+                                  0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x07, 0x00, 0x00, 0x00,
+                                  0x00, 0x00, 0x0D, 0x00, 0x00, 0x00, 0x01, 0x00, 0x10, 0x00, 0x00, 0x00,
+                                  0x02, 0x00, 0x16, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x0C, 0x00,
+                                  0x02, 0x00, 0x07, 0x00, 0x0C, 0x00,
+                              };
+                              std::vector<std::byte> want;
+                              for (const std::uint8_t b : msg) {
+                                  want.push_back(static_cast<std::byte>(b));
+                              }
+                              const std::span<const std::byte> got{out->sidecar.data(), std::min(out->sidecar.size(), want.size())};
+                              checks.expect(std::ranges::equal(got, want), std::format("MSG records are [{}], got [{}]", hexBytes(want), hexBytes(got)));
+                              // ONE has no [wrap] entry: a single baseline, 8 glyphs of 6 bytes.
+                              checks.expect(out->sidecar.size() == want.size() + 8 * text::recordSize,
+                                            std::format("ONE stays one line, sidecar is {} bytes", out->sidecar.size()));
+                              if (out->sidecar.size() == want.size() + 8 * text::recordSize) {
+                                  bool oneLine = true;
+                                  for (std::size_t i = want.size(); i < out->sidecar.size(); i += text::recordSize) {
+                                      oneLine = oneLine && out->sidecar[i + 4] == std::byte{0} && out->sidecar[i + 5] == std::byte{0};
+                                  }
+                                  checks.expect(oneLine, "every ONE record sits on y=0");
+                              }
+                              // The bake is a pure function of the recipe and the font: twice, same bytes.
+                              std::vector<cli::Diagnostic> again;
+                              const auto second = bake::run(*recipe, "fixture.toml", bytes, dir, again);
+                              checks.expect(second.has_value() && second->sidecar == out->sidecar && second->packageJson == out->packageJson,
+                                            "a second bake is byte-identical");
+                          }
+                      }
+                      std::error_code ignored;
+                      std::filesystem::remove_all(dir, ignored);
+                      checks.raise();
+                  })
+            .Execute();
+    }};
+
+const mdux::spec::Register wrapRefusesWhatItCouldNotBreakSafely{
+    "A word wider than its line, and a malformed [wrap] table, fail the bake with their own codes", "evidence-unit", [] {
+        return speclab::Test("text-bake-wrap-rejections")
+            .Given("a corpus of [wrap] tables", [] {})
+            .When("each is parsed and baked against the fixture font", [] {})
+            .Then("a word that does not fit is TXT030 and never truncated, a bad table is TXT029",
+                  [] {
+                      struct Case {
+                          std::string_view what;
+                          std::string_view expectedCode;
+                          std::string      recipe;
+                      };
+                      mdux::spec::Checks checks;
+                      const auto         dir      = freshTempDir("wrap-bad");
+                      const auto         fontName = FixtureFont::writeInto(dir);
+                      const std::vector<Case> cases{
+                          {"a word wider than the line", "TXT030", wrappedRecipeText(fontName, "lineAdvance = 12\nkeys = [\"MSG\"]\nmaxWidths = [10]")},
+                          {"a key that is not a string", "TXT029", wrappedRecipeText(fontName, "lineAdvance = 12\nkeys = [\"NOPE\"]\nmaxWidths = [30]")},
+                          {"a key named twice", "TXT029", wrappedRecipeText(fontName, "lineAdvance = 12\nkeys = [\"MSG\", \"MSG\"]\nmaxWidths = [30, 30]")},
+                          {"mismatched arrays", "TXT029", wrappedRecipeText(fontName, "lineAdvance = 12\nkeys = [\"MSG\"]\nmaxWidths = [30, 40]")},
+                          {"a zero width", "TXT029", wrappedRecipeText(fontName, "lineAdvance = 12\nkeys = [\"MSG\"]\nmaxWidths = [0]")},
+                          {"a zero line advance", "TXT029", wrappedRecipeText(fontName, "lineAdvance = 0\nkeys = [\"MSG\"]\nmaxWidths = [30]")},
+                      };
+                      for (const Case& entry : cases) {
+                          std::vector<cli::Diagnostic> diagnostics;
+                          auto recipe = bake::parseRecipe(entry.recipe, "fixture.toml", diagnostics);
+                          if (recipe.has_value()) {
+                              const auto bytes = std::as_bytes(std::span{entry.recipe.data(), entry.recipe.size()});
+                              const auto out   = bake::run(*recipe, "fixture.toml", bytes, dir, diagnostics);
+                              checks.expect(!out.has_value(), std::format("{}: the bake succeeded unexpectedly", entry.what));
+                          }
+                          checks.expect(std::ranges::any_of(diagnostics, [&entry](const cli::Diagnostic& d) { return d.code == entry.expectedCode; }),
+                                        std::format("{}: expected {}, got [{}]", entry.what, entry.expectedCode,
+                                                    diagnostics.empty() ? std::string{"none"} : diagnostics.front().code));
+                      }
+                      std::error_code ignored;
+                      std::filesystem::remove_all(dir, ignored);
+                      checks.raise();
+                  })
+            .Execute();
+    }};
