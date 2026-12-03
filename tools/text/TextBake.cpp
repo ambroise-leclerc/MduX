@@ -1271,26 +1271,38 @@ constexpr std::array<RepertoireRange, 9> v1Repertoire{{
  *     or ellipsised: a clinical word with a hole in it is worse than a stopped build.
  *
  * It is integer arithmetic over the committed font package's advances and kerning, in code-point
- * order, so the same inputs give the same bytes on every toolchain (ADR-007). Width is measured with
+ * order, so the same inputs give the same bytes on every toolchain (ADR-007). Width is the larger of the pen advance and the ink span, measured with
  * the same rounding `positionRun()` places glyphs with.
  */
 [[nodiscard]] std::optional<std::vector<std::pair<std::size_t, std::size_t>>>
 breakLines(const fontpkg::FontPackage& font, const std::vector<char32_t>& points, std::int32_t maxWidth,
            std::string_view key, std::string_view recipePath, std::vector<cli::Diagnostic>& diagnostics) {
-    // The pen after the last glyph of [begin, end), in font units. A glyph the font lacks counts as
-    // zero: positionRun() refuses it with its own diagnostic, which is the one an author needs.
+    // How wide [begin, end) is as a line: the larger of the pen after its last glyph and the span of
+    // the ink its glyph bitmaps paint, both in pixels. The ink term is what the text budget measures a
+    // box against, so a glyph overhanging its advance cannot make an accepted line fail that check. A
+    // glyph the font lacks counts as zero: positionRun() refuses it with its own diagnostic.
     const auto widthPx = [&](std::size_t begin, std::size_t end) {
         std::int64_t pen = 0;
+        std::int64_t inkLeft{0};
+        std::int64_t inkRight{0};
+        bool         inked{false};
         for (std::size_t i = begin; i < end; ++i) {
             const fontpkg::GlyphRecord* glyph = font.find(points[i]);
             if (glyph != nullptr) {
+                if (!glyph->isBlank() && pen >= 0) {
+                    const std::int64_t x = toPixels(pen, font.pixelSize, font.unitsPerEm) + glyph->bitmapOriginX;
+                    inkLeft              = inked ? std::min(inkLeft, x) : x;
+                    inkRight             = inked ? std::max(inkRight, x + glyph->width) : x + glyph->width;
+                    inked                = true;
+                }
                 pen += glyph->advanceWidth;
             }
             if (i + 1 < end) {
                 pen += font.kerningFor(points[i], points[i + 1]);
             }
         }
-        return pen < 0 ? std::int64_t{0} : toPixels(pen, font.pixelSize, font.unitsPerEm);
+        const std::int64_t advance = pen < 0 ? std::int64_t{0} : toPixels(pen, font.pixelSize, font.unitsPerEm);
+        return std::max(advance, inked ? inkRight - inkLeft : std::int64_t{0});
     };
 
     struct Chunk {
