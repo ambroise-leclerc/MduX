@@ -1247,6 +1247,16 @@ constexpr std::array<RepertoireRange, 9> v1Repertoire{{
     });
 }
 
+/// Whether a hyphen followed by `point` is a break opportunity: only before a letter or a digit.
+/// ASCII is tested exactly; outside it every code point of the v1 repertoire at or above U+00C0 is a
+/// letter except the two Latin-1 operators, and U+00A0..U+00BF are punctuation and symbols.
+[[nodiscard]] constexpr bool startsWord(char32_t point) noexcept {
+    if (point < 0x80) {
+        return (point >= U'0' && point <= U'9') || (point >= U'A' && point <= U'Z') || (point >= U'a' && point <= U'z');
+    }
+    return point >= 0x00C0 && point != 0x00D7 && point != 0x00F7;
+}
+
 /**
  * @brief Splits a string into lines no wider than `maxWidth` pixels (#402, F9).
  *
@@ -1290,13 +1300,18 @@ breakLines(const fontpkg::FontPackage& font, const std::vector<char32_t>& points
     };
     std::vector<Chunk> chunks;
     std::size_t i = 0;
-    while (i < points.size() && points[i] == U' ') {
-        ++i;
+    if (!points.empty() && points[0] == U' ') {
+        // Indentation is not something this breaker can honour: it would either be dropped, changing
+        // the text, or kept on a line it did not choose. Refused so the author removes it.
+        report(diagnostics, std::string{recipePath}, 0, recipeWrapMalformed,
+               std::format("the wrapped value for '{}' begins with a space", key),
+               "A wrapped string may not start with spaces; remove them, or leave the key out of [wrap].");
+        return std::nullopt;
     }
     while (i < points.size()) {
         const std::size_t begin = i;
         while (i < points.size() && points[i] != U' ') {
-            const bool hyphenBreak = points[i] == U'-' && i + 1 < points.size() && points[i + 1] != U' ' && points[i + 1] != U'-' && i > begin;
+            const bool hyphenBreak = points[i] == U'-' && i > begin && i + 1 < points.size() && startsWord(points[i + 1]);
             ++i;
             if (hyphenBreak) {
                 break;

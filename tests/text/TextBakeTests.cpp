@@ -1406,6 +1406,8 @@ const mdux::spec::Register wrapRefusesWhatItCouldNotBreakSafely{
                           {"a key that is not a string", "TXT029", wrappedRecipeText(fontName, "lineAdvance = 12\nkeys = [\"NOPE\"]\nmaxWidths = [30]")},
                           {"a key named twice", "TXT029", wrappedRecipeText(fontName, "lineAdvance = 12\nkeys = [\"MSG\", \"MSG\"]\nmaxWidths = [30, 30]")},
                           {"mismatched arrays", "TXT029", wrappedRecipeText(fontName, "lineAdvance = 12\nkeys = [\"MSG\"]\nmaxWidths = [30, 40]")},
+                          {"a wrapped value that begins with a space", "TXT029",
+                           textRecipeText(fontName, "keys = [\"MSG\"]\nvalues = [\" AB\"]\n\n[wrap]\nlineAdvance = 12\nkeys = [\"MSG\"]\nmaxWidths = [30]")},
                           {"a zero width", "TXT029", wrappedRecipeText(fontName, "lineAdvance = 12\nkeys = [\"MSG\"]\nmaxWidths = [0]")},
                           {"a zero line advance", "TXT029", wrappedRecipeText(fontName, "lineAdvance = 0\nkeys = [\"MSG\"]\nmaxWidths = [30]")},
                       };
